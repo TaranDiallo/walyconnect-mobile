@@ -10,7 +10,7 @@ import { activeMission } from "@/data/marketplace";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
-import type { RootStackParamList } from "@/navigation/types";
+import type { RootStackParamList } from "@/core/navigation/types";
 
 const steps = ["Demande confirmée", "Travailleur en route", "Validation"];
 type MissionRoute = RouteProp<RootStackParamList, "MissionTracking">;

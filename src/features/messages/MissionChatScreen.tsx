@@ -7,7 +7,7 @@ import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { activeMission, missionMessages, type MissionMessage } from "@/data/marketplace";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
-import type { RootStackParamList } from "@/navigation/types";
+import type { RootStackParamList } from "@/core/navigation/types";
 
 type ChatRoute = RouteProp<RootStackParamList, "MissionChat">;
 

@@ -11,7 +11,7 @@ import { serviceCategories } from "@/data/marketplace";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
-import type { RootStackParamList } from "@/navigation/types";
+import type { RootStackParamList } from "@/core/navigation/types";
 
 type RequestRoute = RouteProp<RootStackParamList, "RequestDetails">;
 

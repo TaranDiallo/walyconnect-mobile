@@ -1,7 +1,7 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { StatusBar } from "expo-status-bar";
 import { AppProviders } from "@/core/providers/AppProviders";
-import { RootNavigator } from "@/navigation/RootNavigator";
+import { RootNavigator } from "@/core/navigation";
 import { colors } from "@/shared/theme/colors";
 
 export default function App() {
