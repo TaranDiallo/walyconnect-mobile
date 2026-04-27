@@ -15,7 +15,7 @@ const pillColors: Record<PillVariant, { bg: string; text: string }> = {
   neutral: { bg: colors.surfaceAlt, text: colors.textSecondary },
   active: { bg: colors.primarySubtle, text: colors.primaryText },
   success: { bg: colors.successSubtle, text: colors.successText },
-  warning: { bg: colors.warningSubtle, text: colors.warning },
+  warning: { bg: colors.warningSubtle, text: colors.warningText },
   danger: { bg: colors.dangerSubtle, text: colors.dangerText },
 };
 
