@@ -1,5 +1,13 @@
-export type RootStackParamList = {
+export type AuthStackParamList = {
   Welcome: undefined;
+  Login: undefined;
+  SignupRole: undefined;
+  SignupClient: { role: "client" };
+  SignupWorker: { role: "worker" };
+};
+
+export type RootStackParamList = {
+  Auth: undefined;
   ClientTabs: undefined;
   WorkerTabs: undefined;
   RequestDetails: { categoryId?: string; workerId?: string } | undefined;
