@@ -41,7 +41,7 @@ export function ProfileScreen() {
           <Text style={styles.name}>Alpha Diallo</Text>
           <Text style={styles.meta}>Compte WalyConnect</Text>
         </View>
-        <StatusPill label={roleLabel} tone="active" />
+        <StatusPill label={roleLabel} variant="active" />
       </Card>
 
       <Card style={styles.card}>

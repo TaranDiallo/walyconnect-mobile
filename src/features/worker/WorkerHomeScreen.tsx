@@ -20,7 +20,7 @@ export function WorkerHomeScreen() {
       <ScreenHeader
         title="Demandes"
         subtitle="Ratoma · Rayon 8 km"
-        right={<StatusPill label={available ? "Disponible" : "Hors ligne"} tone={available ? "success" : "neutral"} />}
+        right={<StatusPill label={available ? "Disponible" : "Hors ligne"} variant={available ? "success" : "neutral"} />}
       />
 
       <Card style={styles.availabilityCard}>

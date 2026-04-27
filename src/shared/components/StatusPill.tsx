@@ -1,35 +1,47 @@
+import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/shared/theme/colors";
+import { radii, spacing } from "@/shared/theme/spacing";
 
-type StatusTone = "neutral" | "active" | "success" | "warning" | "danger";
+type PillVariant = "neutral" | "active" | "success" | "warning" | "danger";
 
-const toneMap = {
-  neutral: { bg: colors.surfaceAlt, text: colors.muted },
-  active: { bg: colors.brandSubtle, text: colors.brand },
-  success: { bg: colors.successSubtle, text: colors.success },
-  warning: { bg: colors.warningSubtle, text: colors.warning },
-  danger: { bg: colors.dangerSubtle, text: colors.danger }
+type StatusPillProps = {
+  label: string;
+  variant?: PillVariant;
+  icon?: keyof typeof Ionicons.glyphMap;
 };
 
-export function StatusPill({ label, tone = "neutral" }: { label: string; tone?: StatusTone }) {
-  const selected = toneMap[tone];
+const pillColors: Record<PillVariant, { bg: string; text: string }> = {
+  neutral: { bg: colors.surfaceAlt, text: colors.textSecondary },
+  active: { bg: colors.primarySubtle, text: colors.primaryText },
+  success: { bg: colors.successSubtle, text: colors.successText },
+  warning: { bg: colors.warningSubtle, text: colors.warning },
+  danger: { bg: colors.dangerSubtle, text: colors.dangerText },
+};
 
+export function StatusPill({ label, variant = "neutral", icon }: StatusPillProps) {
+  const { bg, text } = pillColors[variant];
   return (
-    <View style={[styles.pill, { backgroundColor: selected.bg }]}>
-      <Text style={[styles.label, { color: selected.text }]}>{label}</Text>
+    <View style={[styles.pill, { backgroundColor: bg }]}>
+      {icon ? <Ionicons name={icon} size={12} color={text} /> : null}
+      <Text style={[styles.label, { color: text }]}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs - 1,
+    borderRadius: radii.pill,
     alignSelf: "flex-start",
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6
   },
   label: {
-    fontSize: 11,
-    fontWeight: "900"
-  }
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 16,
+  },
 });

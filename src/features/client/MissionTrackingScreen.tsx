@@ -22,7 +22,7 @@ export function MissionTrackingScreen() {
 
   return (
     <Screen contentStyle={styles.screen}>
-      <ScreenHeader title="Mission en cours" subtitle={activeMission.address} right={<StatusPill label="En route" tone="active" />} />
+      <ScreenHeader title="Mission en cours" subtitle={activeMission.address} right={<StatusPill label="En route" variant="active" />} />
 
       <ArrivalMap etaMinutes={activeMission.etaMinutes} />
 

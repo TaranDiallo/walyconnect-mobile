@@ -25,7 +25,7 @@ export function WorkerProfileScreen() {
           <Text style={styles.name}>Mamadou Diallo</Text>
           <Text style={styles.meta}>Plombier · Conakry</Text>
         </View>
-        <StatusPill label="À vérifier" tone="warning" />
+        <StatusPill label="À vérifier" variant="warning" />
       </Card>
 
       <Card style={styles.sectionCard}>
@@ -56,12 +56,12 @@ export function WorkerProfileScreen() {
         <View style={styles.documentRow}>
           <Ionicons name="id-card-outline" color={colors.text} size={20} />
           <Text style={styles.documentText}>{"Pièce d'identité"}</Text>
-          <StatusPill label="Reçu" tone="active" />
+          <StatusPill label="Reçu" variant="active" />
         </View>
         <View style={styles.documentRow}>
           <Ionicons name="images-outline" color={colors.text} size={20} />
           <Text style={styles.documentText}>Photos de réalisations</Text>
-          <StatusPill label="3" tone="neutral" />
+          <StatusPill label="3" variant="neutral" />
         </View>
       </Card>
 

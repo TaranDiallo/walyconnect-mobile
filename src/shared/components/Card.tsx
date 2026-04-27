@@ -1,28 +1,47 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
+import { shadows } from "@/shared/theme/shadows";
+
+type CardVariant = "default" | "elevated" | "flat" | "outlined";
 
 type CardProps = {
   children: ReactNode;
+  variant?: CardVariant;
   style?: StyleProp<ViewStyle>;
+  padding?: number;
 };
 
-export function Card({ children, style }: CardProps) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function Card({ children, variant = "default", style, padding = spacing.lg }: CardProps) {
+  return (
+    <View style={[styles.base, variantStyles[variant], { padding }, style]}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  base: {
+    borderRadius: radii.lg,
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
+  },
+});
+
+const variantStyles = StyleSheet.create({
+  default: {
+    ...shadows.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 16,
-    shadowColor: colors.ink,
-    shadowOpacity: 0.02,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1
-  }
+  },
+  elevated: {
+    ...shadows.md,
+  },
+  flat: {
+    backgroundColor: colors.surfaceAlt,
+  },
+  outlined: {
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 });

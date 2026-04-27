@@ -47,7 +47,7 @@ export function WorkerWalletScreen() {
             </View>
             <View style={styles.transactionRight}>
               <Text style={styles.amount}>{transaction.amount}</Text>
-              <StatusPill label={transaction.status} tone={transaction.status === "Payé" ? "success" : "warning"} />
+              <StatusPill label={transaction.status} variant={transaction.status === "Payé" ? "success" : "warning"} />
             </View>
           </View>
         ))}
