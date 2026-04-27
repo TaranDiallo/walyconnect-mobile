@@ -6,19 +6,32 @@ import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { clientProfileSettings, workerAccountSettings } from "@/data/marketplace";
 import { useAuth } from "@/core/auth/AuthProvider";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
+const CLIENT_SETTINGS = [
+  { label: "Adresses enregistrées", value: "Maison · Nongo" },
+  { label: "Téléphone", value: "+224 6XX XX XX XX" },
+  { label: "Notifications", value: "Activées" },
+  { label: "Moyen de paiement", value: "À configurer" },
+];
+
+const WORKER_SETTINGS = [
+  { label: "Disponibilité", value: "Active" },
+  { label: "Rayon d'intervention", value: "8 km" },
+  { label: "Mode de paiement", value: "Orange Money" },
+  { label: "Vérification", value: "En attente" },
+];
+
 export function ProfileScreen() {
   const navigation = useNavigation<any>();
   const { demoRole, signOut } = useAuth();
   const { data: profile } = useProfile();
   const roleLabel = demoRole === "worker" ? "Travailleur" : "Client";
-  const roleSettings = demoRole === "worker" ? workerAccountSettings : clientProfileSettings;
+  const roleSettings = demoRole === "worker" ? WORKER_SETTINGS : CLIENT_SETTINGS;
 
   const displayName = profile?.full_name ?? "—";
   const displayPhone = profile?.phone ?? "—";
