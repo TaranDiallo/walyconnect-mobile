@@ -6,7 +6,8 @@ import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { activeMission } from "@/data/marketplace";
+import { fixedActiveMission } from "@/data/fixtures";
+import { useMissionTracking } from "@/features/client/hooks/useMissionTracking";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -19,6 +20,8 @@ export function MissionTrackingScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<MissionRoute>();
   const source = route.params?.source ?? "client";
+  const { data: missionData } = useMissionTracking();
+  const activeMission = missionData ?? fixedActiveMission;
 
   return (
     <Screen contentStyle={styles.screen}>

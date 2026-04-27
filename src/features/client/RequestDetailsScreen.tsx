@@ -7,7 +7,8 @@ import { Card } from "@/shared/components/Card";
 import { IconBadge } from "@/shared/components/IconBadge";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
-import { serviceCategories } from "@/data/marketplace";
+import { fixedServiceCategories } from "@/data/fixtures";
+import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -21,10 +22,12 @@ export function RequestDetailsScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<RequestRoute>();
   const [urgency, setUrgency] = useState<(typeof urgencyOptions)[number]>("Maintenant");
+  const { data: categories } = useServiceCategories();
+  const serviceCategories = categories ?? fixedServiceCategories;
 
   const selectedCategory = useMemo(() => {
     return serviceCategories.find((category) => category.id === route.params?.categoryId) ?? serviceCategories[0];
-  }, [route.params?.categoryId]);
+  }, [serviceCategories, route.params?.categoryId]);
 
   return (
     <Screen contentStyle={styles.screen}>

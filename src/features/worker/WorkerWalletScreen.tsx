@@ -5,12 +5,16 @@ import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { walletSummary } from "@/data/marketplace";
+import { fixedWalletSummary } from "@/data/fixtures";
+import { useWallet } from "@/features/worker/hooks/useWallet";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
 export function WorkerWalletScreen() {
+  const { data: wallet } = useWallet();
+  const walletSummary = wallet ?? fixedWalletSummary;
+
   return (
     <Screen contentStyle={styles.screen}>
       <ScreenHeader title="Portefeuille" subtitle="Suivi des gains et retraits." />
