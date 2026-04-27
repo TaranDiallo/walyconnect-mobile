@@ -8,21 +8,27 @@ import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { clientProfileSettings, workerAccountSettings } from "@/data/marketplace";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
-const rows = [
-  { icon: "call-outline", label: "Téléphone", value: "+224 6XX XX XX XX" },
-  { icon: "mail-outline", label: "Email", value: "alpha@walyconnect.com" },
-  { icon: "location-outline", label: "Ville", value: "Conakry, Guinée" }
-] as const;
-
 export function ProfileScreen() {
   const navigation = useNavigation<any>();
   const { demoRole, signOut } = useAuth();
+  const { data: profile } = useProfile();
   const roleLabel = demoRole === "worker" ? "Travailleur" : "Client";
   const roleSettings = demoRole === "worker" ? workerAccountSettings : clientProfileSettings;
+
+  const displayName = profile?.full_name ?? "—";
+  const displayPhone = profile?.phone ?? "—";
+  const displayCity = profile?.city ?? "—";
+
+  const rows = [
+    { icon: "call-outline" as const, label: "Téléphone", value: displayPhone },
+    { icon: "mail-outline" as const, label: "Email", value: "alpha@walyconnect.com" },
+    { icon: "location-outline" as const, label: "Ville", value: displayCity },
+  ];
 
   const handleSignOut = async () => {
     await signOut();
@@ -38,7 +44,7 @@ export function ProfileScreen() {
           <Text style={styles.avatarText}>A</Text>
         </View>
         <View style={styles.identityCopy}>
-          <Text style={styles.name}>Alpha Diallo</Text>
+          <Text style={styles.name}>{displayName}</Text>
           <Text style={styles.meta}>Compte WalyConnect</Text>
         </View>
         <StatusPill label={roleLabel} variant="active" />

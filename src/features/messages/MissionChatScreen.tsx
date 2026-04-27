@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
-import { activeMission, missionMessages, type MissionMessage } from "@/data/marketplace";
+import { useMissionMessages } from "@/features/messages/hooks/useMissionMessages";
 import { colors } from "@/shared/theme/colors";
 import { radii } from "@/shared/theme/spacing";
 import type { RootStackParamList } from "@/core/navigation/types";
@@ -15,15 +15,17 @@ export function MissionChatScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<ChatRoute>();
   const currentRole = route.params?.source ?? "client";
+  const requestId = route.params?.requestId;
   const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<MissionMessage[]>(missionMessages);
 
-  const recipientName = currentRole === "client" ? activeMission.workerName : "Alpha Diallo";
+  const { data: messages, send } = useMissionMessages(requestId);
+
+  const recipientName = currentRole === "client" ? "Mamadou Diallo" : "Alpha Diallo";
 
   const canSend = draft.trim().length > 0;
 
   const chatTitle = useMemo(() => {
-    return currentRole === "client" ? activeMission.workerName : "Client";
+    return currentRole === "client" ? "Mamadou Diallo" : "Client";
   }, [currentRole]);
 
   const sendMessage = () => {
@@ -31,16 +33,7 @@ export function MissionChatScreen() {
       return;
     }
 
-    setMessages((current) => [
-      ...current,
-      {
-        id: `local-${Date.now()}`,
-        sender: currentRole,
-        authorName: currentRole === "client" ? "Alpha Diallo" : activeMission.workerName,
-        text: draft.trim(),
-        time: "Maintenant"
-      }
-    ]);
+    send.mutate(draft.trim());
     setDraft("");
   };
 
@@ -48,7 +41,7 @@ export function MissionChatScreen() {
     <Screen scroll={false} contentStyle={styles.screen}>
       <ScreenHeader
         title={chatTitle}
-        subtitle={`Mission · ${activeMission.category}`}
+        subtitle="Mission en cours"
         onBack={() => navigation.goBack()}
       />
 
@@ -63,7 +56,7 @@ export function MissionChatScreen() {
         </View>
 
         <ScrollView contentContainerStyle={styles.messages} showsVerticalScrollIndicator={false}>
-          {messages.map((message) => {
+          {(messages ?? []).map((message) => {
             const mine = message.sender === currentRole;
 
             return (

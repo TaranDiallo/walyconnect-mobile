@@ -1,145 +1,164 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { useState } from "react";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { StyleSheet, Switch, Text, View } from "react-native";
+import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
+import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import type { RootStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { Screen } from "@/shared/components/Screen";
-import { ScreenHeader } from "@/shared/components/ScreenHeader";
+import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { incomingRequests } from "@/data/marketplace";
 import { colors } from "@/shared/theme/colors";
+import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
+type Nav = NativeStackNavigationProp<RootStackParamList>;
+
+const URGENCY_VARIANT: Record<string, "danger" | "warning" | "neutral"> = {
+  "Maintenant": "danger",
+  "Aujourd'hui": "warning",
+  "Planifié": "neutral",
+};
+
 export function WorkerHomeScreen() {
-  const navigation = useNavigation<any>();
-  const [available, setAvailable] = useState(true);
+  const navigation = useNavigation<Nav>();
+  const { data: profile } = useWorkerProfile();
+  const { data: requests, isLoading } = useIncomingRequests();
+  const toggle = useToggleAvailability();
+
+  const isAvailable = profile?.is_available ?? false;
+  const count = requests?.length ?? 0;
 
   return (
     <Screen contentStyle={styles.screen}>
-      <ScreenHeader
-        title="Demandes"
-        subtitle="Ratoma · Rayon 8 km"
-        right={<StatusPill label={available ? "Disponible" : "Hors ligne"} variant={available ? "success" : "neutral"} />}
-      />
-
-      <Card style={styles.availabilityCard}>
-        <View style={styles.availabilityRow}>
-          <View style={styles.availabilityCopy}>
-            <Text style={styles.cardTitle}>Recevoir des demandes</Text>
-            <Text style={styles.cardText}>Activez votre disponibilité quand vous pouvez intervenir.</Text>
-          </View>
+      {/* Header */}
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.eyebrow}>Tableau de bord</Text>
+          <Text style={styles.title}>Demandes proches</Text>
+        </View>
+        <View style={styles.availChip}>
+          <Text style={[styles.availLabel, { color: isAvailable ? colors.successText : colors.textSecondary }]}>
+            {isAvailable ? "Disponible" : "Hors ligne"}
+          </Text>
           <Switch
-            value={available}
-            onValueChange={setAvailable}
-            trackColor={{ false: colors.border, true: colors.primarySubtle }}
-            thumbColor={available ? colors.primary : colors.mutedSoft}
+            value={isAvailable}
+            onValueChange={(v) => toggle.mutate(v)}
+            trackColor={{ false: colors.borderStrong, true: colors.success }}
+            thumbColor={colors.white}
           />
+        </View>
+      </View>
+
+      {/* Zone */}
+      <Card variant="flat" style={styles.zoneCard} padding={spacing.md}>
+        <View style={styles.zoneRow}>
+          <Ionicons name="location-outline" size={16} color={colors.primary} />
+          <Text style={styles.zoneText}>Ratoma, Conakry</Text>
+          <View style={styles.dot} />
+          <Ionicons name="radio-button-on" size={14} color={colors.primary} />
+          <Text style={styles.zoneText}>{profile?.service_radius_km ?? 8} km</Text>
         </View>
       </Card>
 
-      <Text style={styles.sectionTitle}>Proches de vous</Text>
+      {/* List */}
+      <Text style={styles.sectionTitle}>
+        {count} demande{count !== 1 ? "s" : ""} disponible{count !== 1 ? "s" : ""}
+      </Text>
 
-      {incomingRequests.map((request) => (
-        <Card key={request.id} style={styles.requestCard}>
-          <View style={styles.requestTop}>
-            <View style={styles.requestCopy}>
-              <Text style={styles.requestTitle}>{request.title}</Text>
-              <Text style={styles.requestMeta}>{request.category} · {request.address}</Text>
+      {isLoading ? (
+        <>
+          <SkeletonCard />
+          <SkeletonCard />
+        </>
+      ) : count === 0 ? (
+        <EmptyState
+          icon="briefcase-outline"
+          title="Aucune demande pour l'instant"
+          description={
+            isAvailable
+              ? "Les nouvelles demandes dans votre zone apparaîtront ici."
+              : "Activez votre disponibilité pour recevoir des demandes."
+          }
+        />
+      ) : (
+        requests!.map((req) => (
+          <Card key={req.id} variant="elevated" style={styles.requestCard}>
+            <View style={styles.reqHeader}>
+              <View style={styles.reqHeaderLeft}>
+                <Text style={styles.reqCategory}>{req.category}</Text>
+                <Text style={styles.reqTitle}>{req.title}</Text>
+              </View>
+              <StatusPill
+                label={req.urgency}
+                variant={URGENCY_VARIANT[req.urgency] ?? "neutral"}
+              />
             </View>
-            <Text style={styles.distance}>{request.distanceKm} km</Text>
-          </View>
-
-          <View style={styles.priceRow}>
-            <Ionicons name="cash-outline" color={colors.muted} size={17} />
-            <Text style={styles.priceText}>{request.budget}</Text>
-          </View>
-
-          <View style={styles.actions}>
-            <AppButton label="Refuser" variant="outline" style={styles.actionButton} />
-            <AppButton
-              label="Accepter"
-              style={styles.actionButton}
-              onPress={() => navigation.navigate("MissionTracking", { source: "worker" })}
-            />
-          </View>
-        </Card>
-      ))}
+            <View style={styles.reqMeta}>
+              <View style={styles.metaRow}>
+                <Ionicons name="location-outline" size={14} color={colors.textTertiary} />
+                <Text style={styles.metaText}>
+                  {req.address} · {req.distanceKm} km
+                </Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Ionicons name="cash-outline" size={14} color={colors.textTertiary} />
+                <Text style={styles.metaText}>{req.budget}</Text>
+              </View>
+            </View>
+            <View style={styles.actions}>
+              <AppButton
+                label="Accepter"
+                onPress={() => navigation.navigate("MissionTracking", { source: "worker" })}
+                style={styles.actionBtn}
+              />
+              <AppButton
+                label="Refuser"
+                variant="outline"
+                onPress={() => {}}
+                style={styles.actionBtn}
+              />
+            </View>
+          </Card>
+        ))
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    paddingTop: 16
-  },
-  availabilityCard: {
-    marginBottom: 24
-  },
-  availabilityRow: {
+  screen: { paddingTop: spacing.lg },
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12
+    justifyContent: "space-between",
+    marginBottom: spacing.xl,
   },
-  availabilityCopy: {
-    flex: 1
-  },
-  cardTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "900"
-  },
-  cardText: {
-    color: colors.muted,
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 3
-  },
-  sectionTitle: {
-    ...typography.h2,
-    color: colors.text,
-    marginBottom: 12
-  },
-  requestCard: {
-    marginBottom: 12
-  },
-  requestTop: {
+  eyebrow: { ...typography.overline, color: colors.textTertiary, marginBottom: 4 },
+  title: { ...typography.h1, color: colors.text },
+  availChip: { alignItems: "flex-end", gap: 4 },
+  availLabel: { ...typography.captionStrong },
+  zoneCard: { marginBottom: spacing.xl },
+  zoneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.borderStrong },
+  zoneText: { ...typography.caption, color: colors.textSecondary },
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+  requestCard: { marginBottom: spacing.md },
+  reqHeader: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "flex-start",
-    gap: 12
+    marginBottom: spacing.sm,
   },
-  requestCopy: {
-    flex: 1
-  },
-  requestTitle: {
-    color: colors.text,
-    fontSize: 17,
-    fontWeight: "900"
-  },
-  requestMeta: {
-    color: colors.muted,
-    marginTop: 4
-  },
-  distance: {
-    color: colors.text,
-    fontWeight: "900"
-  },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: 14
-  },
-  priceText: {
-    color: colors.text,
-    fontWeight: "800"
-  },
-  actions: {
-    flexDirection: "row",
-    gap: 10,
-    marginTop: 16
-  },
-  actionButton: {
-    flex: 1
-  }
+  reqHeaderLeft: { flex: 1, marginRight: spacing.sm },
+  reqCategory: { ...typography.overline, color: colors.primary, marginBottom: 3 },
+  reqTitle: { ...typography.h3, color: colors.text },
+  reqMeta: { gap: spacing.xs, marginBottom: spacing.md },
+  metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  metaText: { ...typography.caption, color: colors.textSecondary },
+  actions: { flexDirection: "row", gap: 10 },
+  actionBtn: { flex: 1, minHeight: 44 },
 });

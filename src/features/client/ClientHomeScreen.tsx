@@ -1,242 +1,208 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
+import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
+import { useAuth } from "@/core/auth/AuthProvider";
+import type { RootStackParamList } from "@/core/navigation/types";
+import { Avatar } from "@/shared/components/Avatar";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { IconBadge } from "@/shared/components/IconBadge";
+import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
-import { nearbyWorkers, serviceCategories } from "@/data/marketplace";
+import { SkeletonCard } from "@/shared/components/Skeleton";
+import { StatusPill } from "@/shared/components/StatusPill";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
+type Nav = NativeStackNavigationProp<RootStackParamList>;
+
 export function ClientHomeScreen() {
-  const navigation = useNavigation<any>();
-  const availableWorkers = nearbyWorkers.filter((worker) => worker.available);
+  const navigation = useNavigation<Nav>();
+  const { user } = useAuth();
+  const [search, setSearch] = useState("");
+
+  const { data: workers, isLoading } = useNearbyWorkers();
+  const { data: categories } = useServiceCategories();
+  const availableWorkers = (workers ?? []).filter((w) => w.available);
+
+  const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "Alpha";
 
   return (
     <Screen contentStyle={styles.screen}>
+      {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.eyebrow}>Bonjour Alpha</Text>
+          <Text style={styles.eyebrow}>Bonjour {firstName}</Text>
           <Text style={styles.title}>De quoi avez-vous besoin ?</Text>
         </View>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>A</Text>
-        </View>
+        <Avatar name={user?.user_metadata?.full_name as string ?? firstName} size={42} />
       </View>
 
+      {/* Location */}
       <Pressable style={({ pressed }) => [styles.locationBox, pressed && styles.pressed]}>
-        <Ionicons name="location" color={colors.text} size={20} />
+        <Ionicons name="location" color={colors.primary} size={20} />
         <View style={styles.locationCopy}>
           <Text style={styles.locationLabel}>Intervention à</Text>
           <Text style={styles.locationText}>Nongo, Conakry</Text>
         </View>
-        <Ionicons name="chevron-forward" color={colors.mutedSoft} size={20} />
+        <Ionicons name="chevron-forward" color={colors.textTertiary} size={18} />
       </Pressable>
 
-      <View style={styles.searchBox}>
-        <Ionicons name="search" color={colors.mutedSoft} size={20} />
-        <TextInput
-          placeholder="Rechercher un service"
-          placeholderTextColor={colors.mutedSoft}
-          style={styles.searchInput}
-        />
-      </View>
+      {/* Search */}
+      <Input
+        placeholder="Rechercher un service…"
+        value={search}
+        onChangeText={setSearch}
+        style={styles.searchInput}
+      />
 
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Services</Text>
-      </View>
-
+      {/* Categories */}
+      <Text style={[styles.sectionTitle, { marginBottom: spacing.md }]}>Services</Text>
       <View style={styles.categoryGrid}>
-        {serviceCategories.slice(0, 4).map((category) => (
+        {(categories ?? []).map((cat) => (
           <Pressable
-            key={category.id}
+            key={cat.id}
             style={({ pressed }) => [styles.categoryCard, pressed && styles.pressed]}
-            onPress={() => navigation.navigate("RequestDetails", { categoryId: category.id })}
+            onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id })}
           >
             <IconBadge
-              name={category.icon as keyof typeof Ionicons.glyphMap}
-              color={colors.text}
-              backgroundColor={colors.surfaceAlt}
+              name={cat.icon as keyof typeof Ionicons.glyphMap}
+              color={colors.primary}
+              backgroundColor={colors.primarySubtle}
               size={40}
               iconSize={20}
             />
-            <Text style={styles.categoryName}>{category.name}</Text>
+            <Text style={styles.categoryName}>{cat.name}</Text>
+            <Text style={styles.categoryDesc}>{cat.description}</Text>
           </Pressable>
         ))}
       </View>
 
-      <View style={styles.sectionHeader}>
+      {/* Workers */}
+      <View style={styles.sectionRow}>
         <Text style={styles.sectionTitle}>Disponibles maintenant</Text>
+        <StatusPill
+          label={`${availableWorkers.length} en ligne`}
+          variant="success"
+          icon="radio-button-on"
+        />
       </View>
 
-      {availableWorkers.map((worker) => (
-        <Card key={worker.id} style={styles.workerCard}>
-          <View style={styles.workerRow}>
-            <View style={styles.workerAvatar}>
-              <Text style={styles.workerAvatarText}>{worker.name.slice(0, 1)}</Text>
+      {isLoading ? (
+        <>
+          <SkeletonCard />
+          <SkeletonCard />
+        </>
+      ) : availableWorkers.length === 0 ? (
+        <EmptyState
+          icon="people-outline"
+          title="Aucun travailleur disponible"
+          description="Réessayez dans quelques minutes."
+        />
+      ) : (
+        availableWorkers.map((worker) => (
+          <Card key={worker.id} variant="elevated" style={styles.workerCard}>
+            <View style={styles.workerRow}>
+              <Avatar name={worker.name} size={48} />
+              <View style={styles.workerCopy}>
+                <Text style={styles.workerName}>{worker.name}</Text>
+                <Text style={styles.workerMeta}>{worker.trade}</Text>
+                <View style={styles.workerStats}>
+                  <Ionicons name="star" size={12} color="#f59e0b" />
+                  <Text style={styles.rating}>{worker.rating}</Text>
+                  <Text style={styles.dot}>·</Text>
+                  <Ionicons name="location-outline" size={12} color={colors.textTertiary} />
+                  <Text style={styles.distance}>
+                    {worker.distanceKm} km · {worker.etaMinutes} min
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.workerPrice}>{worker.priceHint}</Text>
             </View>
-            <View style={styles.workerCopy}>
-              <Text style={styles.workerName}>{worker.name}</Text>
-              <Text style={styles.workerMeta}>{worker.trade} · {worker.etaMinutes} min</Text>
-            </View>
-            <Text style={styles.workerPrice}>{worker.priceHint}</Text>
-          </View>
-          <AppButton
-            label="Réserver"
-            onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
-            style={styles.workerButton}
-          />
-        </Card>
-      ))}
+            <AppButton
+              label="Réserver"
+              onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
+              style={styles.workerButton}
+            />
+          </Card>
+        ))
+      )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    paddingTop: 16
-  },
+  screen: { paddingTop: spacing.lg },
   header: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 22
+    marginBottom: spacing.xl,
   },
-  eyebrow: {
-    ...typography.caption,
-    color: colors.muted,
-    marginBottom: 4
-  },
-  title: {
-    ...typography.h1,
-    color: colors.text
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.sm,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  avatarText: {
-    color: colors.white,
-    fontWeight: "900"
-  },
+  eyebrow: { ...typography.overline, color: colors.textTertiary, marginBottom: 4 },
+  title: { ...typography.h1, color: colors.text },
   locationBox: {
-    minHeight: 66,
+    height: 60,
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 14,
+    paddingHorizontal: spacing.lg,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 12
+    gap: spacing.md,
+    marginBottom: spacing.md,
   },
-  locationCopy: {
-    flex: 1
-  },
-  locationLabel: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: "700"
-  },
-  locationText: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "900",
-    marginTop: 2
-  },
-  searchBox: {
-    height: 52,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
+  locationCopy: { flex: 1 },
+  locationLabel: { ...typography.overline, color: colors.textTertiary },
+  locationText: { ...typography.bodyMedium, color: colors.text, marginTop: 2 },
+  searchInput: { height: 50, marginBottom: spacing.xxl, borderRadius: radii.md },
+  sectionRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 24
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
   },
-  searchInput: {
-    flex: 1,
-    marginLeft: 10,
-    color: colors.text,
-    fontSize: 15
-  },
-  sectionHeader: {
-    marginBottom: 12
-  },
-  sectionTitle: {
-    ...typography.h2,
-    color: colors.text
-  },
+  sectionTitle: { ...typography.h2, color: colors.text },
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 10,
-    marginBottom: 26
+    marginBottom: spacing.xxl,
   },
   categoryCard: {
-    width: "48.5%",
-    minHeight: 92,
+    width: "31%",
+    minHeight: 100,
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 14,
-    justifyContent: "space-between"
+    padding: 12,
+    gap: spacing.sm,
   },
-  categoryName: {
-    color: colors.text,
-    fontWeight: "900"
-  },
-  workerCard: {
-    marginBottom: 12
-  },
-  workerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12
-  },
-  workerAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  workerAvatarText: {
-    color: colors.text,
-    fontWeight: "900"
-  },
-  workerCopy: {
-    flex: 1
-  },
-  workerName: {
-    color: colors.text,
-    fontWeight: "900"
-  },
-  workerMeta: {
-    color: colors.muted,
-    marginTop: 3
-  },
+  categoryName: { ...typography.captionStrong, color: colors.text },
+  categoryDesc: { ...typography.caption, color: colors.textTertiary },
+  workerCard: { marginBottom: spacing.md },
+  workerRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
+  workerCopy: { flex: 1 },
+  workerName: { ...typography.bodyMedium, color: colors.text },
+  workerMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
+  workerStats: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
+  rating: { ...typography.captionStrong, color: colors.text },
+  dot: { color: colors.textTertiary },
+  distance: { ...typography.caption, color: colors.textTertiary },
   workerPrice: {
+    ...typography.captionStrong,
     color: colors.text,
-    fontSize: 12,
-    fontWeight: "800",
-    maxWidth: 92,
-    textAlign: "right"
+    maxWidth: 90,
+    textAlign: "right",
   },
-  workerButton: {
-    marginTop: 14
-  },
-  pressed: {
-    opacity: 0.75
-  }
+  workerButton: { marginTop: spacing.md },
+  pressed: { opacity: 0.75 },
 });
