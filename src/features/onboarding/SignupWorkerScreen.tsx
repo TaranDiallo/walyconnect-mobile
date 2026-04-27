@@ -94,6 +94,7 @@ export function SignupWorkerScreen() {
           onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          autoComplete="email"
           textContentType="emailAddress"
         />
         <Input
@@ -103,10 +104,10 @@ export function SignupWorkerScreen() {
           value={password}
           onChangeText={setPassword}
           textContentType="newPassword"
-          error={error ?? undefined}
         />
       </View>
 
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <AppButton
         label={"Créer mon compte"}
         onPress={handleSignup}
@@ -131,6 +132,7 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
   form: { gap: spacing.lg, marginBottom: spacing.xl },
+  errorText: { ...typography.caption, color: colors.danger, textAlign: "center", marginBottom: spacing.md },
   cta: { marginBottom: spacing.xl },
   footer: { flexDirection: "row", justifyContent: "center" },
   footerText: { ...typography.body, color: colors.textSecondary },

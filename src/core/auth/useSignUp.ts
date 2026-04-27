@@ -14,7 +14,7 @@ type SignUpInput = {
 export function useSignUp() {
   return useMutation({
     mutationFn: async ({ email, password, fullName, phone, accountType, specialty }: SignUpInput) => {
-      if (!hasSupabaseConfig || !supabase) return null;
+      if (!hasSupabaseConfig || !supabase) throw new Error("Inscription non disponible en mode démo.");
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
