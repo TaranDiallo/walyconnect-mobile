@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "WalyConnect",
+    "slug": "walyconnect-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.walyconnect.mobile",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "WalyConnect utilise votre position pour proposer des travailleurs disponibles à proximité.",
+        "NSPhotoLibraryUsageDescription": "WalyConnect utilise vos photos pour ajouter des images à une demande ou à un profil travailleur."
+      }
+    },
+    "android": {
+      "package": "com.walyconnect.mobile",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/icons/walyconnect_icon.svg"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font",
+      "expo-image-picker"
+    ]
+  }
+}
