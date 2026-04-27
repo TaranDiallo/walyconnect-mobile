@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/shared/theme/colors";
 import { shadows } from "@/shared/theme/shadows";
@@ -7,9 +7,11 @@ import { floatingTabBottom, floatingTabHeight } from "@/shared/theme/spacing";
 import { useTabBar } from "./TabBarContext";
 
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { tabBarTranslation } = useTabBar();
+  const { scrollY } = useTabBar();
   const insets = useSafeAreaInsets();
   const bottomOffset = floatingTabBottom + insets.bottom;
+  const tabTravel = floatingTabHeight + floatingTabBottom + insets.bottom;
+  const tabBarTranslation = Animated.diffClamp(scrollY, 0, tabTravel);
 
   return (
     <Animated.View
@@ -48,9 +50,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             onPress={onPress}
             accessibilityRole="button"
             accessibilityState={{ selected: isFocused }}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
           >
-            <View style={styles.iconWrap}>{iconComponent}</View>
+            {iconComponent}
             <Text style={[styles.label, isFocused && styles.labelActive]}>{label}</Text>
           </Pressable>
         );
@@ -81,7 +83,6 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   tabPressed: { opacity: 0.65 },
-  iconWrap: {},
   label: {
     fontSize: 10,
     fontWeight: "600",
