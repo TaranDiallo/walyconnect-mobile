@@ -13,7 +13,7 @@ type InputProps = TextInputProps & {
 };
 
 export function Input({ label, error, style, leftIcon, secureToggle, secureTextEntry, ...props }: InputProps) {
-  const [hidden, setHidden] = useState(secureTextEntry ?? secureToggle ?? false);
+  const [hidden, setHidden] = useState(secureToggle ?? false);
 
   return (
     <View style={styles.wrapper}>
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   rowError: { borderColor: colors.danger },
-  leftIcon: { paddingLeft: spacing.lg },
+  leftIcon: { marginLeft: spacing.lg },
   input: {
     flex: 1,
     paddingHorizontal: spacing.lg,
