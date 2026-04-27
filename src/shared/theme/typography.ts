@@ -1,42 +1,66 @@
 export const typography = {
   display: {
     fontSize: 32,
-    lineHeight: 38,
-    fontWeight: "900" as const
+    lineHeight: 40,
+    fontWeight: "800" as const,
+    letterSpacing: -0.5,
   },
   title: {
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: "900" as const
+    fontSize: 26,
+    lineHeight: 32,
+    fontWeight: "700" as const,
+    letterSpacing: -0.3,
   },
   h1: {
-    fontSize: 23,
-    lineHeight: 29,
-    fontWeight: "900" as const
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: "700" as const,
+    letterSpacing: -0.2,
   },
   h2: {
-    fontSize: 17,
-    lineHeight: 23,
-    fontWeight: "800" as const
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: "700" as const,
   },
   h3: {
     fontSize: 16,
     lineHeight: 22,
-    fontWeight: "800" as const
+    fontWeight: "600" as const,
+  },
+  bodyLarge: {
+    fontSize: 16,
+    lineHeight: 24,
+    fontWeight: "400" as const,
   },
   body: {
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: "400" as const
+    fontWeight: "400" as const,
+  },
+  bodyMedium: {
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: "500" as const,
+  },
+  label: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600" as const,
   },
   caption: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "700" as const
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "400" as const,
+  },
+  captionStrong: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "600" as const,
   },
   overline: {
     fontSize: 11,
     lineHeight: 14,
-    fontWeight: "900" as const
-  }
+    fontWeight: "700" as const,
+    letterSpacing: 0.5,
+  },
 } as const;
