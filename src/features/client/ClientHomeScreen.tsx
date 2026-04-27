@@ -114,7 +114,7 @@ export function ClientHomeScreen() {
                 <Text style={styles.workerName}>{worker.name}</Text>
                 <Text style={styles.workerMeta}>{worker.trade}</Text>
                 <View style={styles.workerStats}>
-                  <Ionicons name="star" size={12} color="#f59e0b" />
+                  <Ionicons name="star" size={12} color={colors.rating} />
                   <Text style={styles.rating}>{worker.rating}</Text>
                   <Text style={styles.dot}>·</Text>
                   <Ionicons name="location-outline" size={12} color={colors.textTertiary} />

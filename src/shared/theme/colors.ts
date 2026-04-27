@@ -44,6 +44,7 @@ export const colors = {
   white: "#ffffff",
   black: "#000000",
   transparent: "transparent" as string,
+  rating: "#f59e0b",
 
   // ── Legacy aliases (keep to avoid breaking existing screens) ──
   muted: "#576070",

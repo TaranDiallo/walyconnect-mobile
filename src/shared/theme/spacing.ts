@@ -17,3 +17,6 @@ export const radii = {
   xl: 14,
   pill: 999
 } as const;
+
+export const floatingTabHeight = 62;
+export const floatingTabBottom = 16;
