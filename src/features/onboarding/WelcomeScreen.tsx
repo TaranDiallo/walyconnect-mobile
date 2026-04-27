@@ -1,19 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "@/core/auth/AuthProvider";
-import type { RootStackParamList } from "@/core/navigation/types";
 import { Screen } from "@/shared/components/Screen";
 import { colors } from "@/shared/theme/colors";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { shadows } from "@/shared/theme/shadows";
 import { typography } from "@/shared/theme/typography";
 
-type Nav = NativeStackNavigationProp<RootStackParamList>;
-
 export function WelcomeScreen() {
-  const navigation = useNavigation<Nav>();
   const { setDemoRole } = useAuth();
 
   const enterAs = (role: "client" | "worker") => {
@@ -35,7 +29,7 @@ export function WelcomeScreen() {
       <View style={styles.hero}>
         <Text style={styles.heroTitle}>Services à domicile,{"\n"}sans friction.</Text>
         <Text style={styles.heroSub}>
-          Trouvez un artisan disponible près de vous, suivez son arrivée, validez quand c'est fait.
+          {"Trouvez un artisan disponible près de vous, suivez son arrivée, validez quand c'est fait."}
         </Text>
       </View>
 
@@ -58,7 +52,7 @@ export function WelcomeScreen() {
 
       {/* Legal note */}
       <Text style={styles.legal}>
-        En continuant, vous acceptez les conditions d'utilisation.
+        {"En continuant, vous acceptez les conditions d'utilisation."}
       </Text>
     </Screen>
   );

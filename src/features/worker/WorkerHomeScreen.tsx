@@ -12,7 +12,7 @@ import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { colors } from "@/shared/theme/colors";
-import { radii, spacing } from "@/shared/theme/spacing";
+import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
