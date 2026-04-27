@@ -18,18 +18,11 @@ export function useSignUp() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, specialty } },
+        options: {
+          data: { full_name: fullName, phone, account_type: accountType, specialty },
+        },
       });
       if (error) throw error;
-      if (data.user) {
-        const { error: profileError } = await supabase.from("profiles").upsert({
-          user_id: data.user.id,
-          full_name: fullName,
-          phone,
-          account_type: accountType,
-        });
-        if (profileError) throw profileError;
-      }
       return data.user;
     },
   });

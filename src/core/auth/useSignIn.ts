@@ -9,6 +9,7 @@ export function useSignIn() {
       if (!hasSupabaseConfig || !supabase) return null;
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      return null;
     },
   });
 }
