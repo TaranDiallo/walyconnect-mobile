@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef } from "react";
+import { createContext, useContext, useMemo, useRef } from "react";
 import { Animated } from "react-native";
 import { floatingTabBottom, floatingTabHeight } from "@/shared/theme/spacing";
 
@@ -13,7 +13,10 @@ const TabBarContext = createContext<TabBarContextValue | null>(null);
 
 export function TabBarProvider({ children }: { children: React.ReactNode }) {
   const scrollY = useRef(new Animated.Value(0)).current;
-  const tabBarTranslation = Animated.diffClamp(scrollY, 0, TAB_TRAVEL);
+  const tabBarTranslation = useMemo(
+    () => Animated.diffClamp(scrollY, 0, TAB_TRAVEL),
+    [scrollY],
+  );
 
   return (
     <TabBarContext.Provider value={{ scrollY, tabBarTranslation }}>
