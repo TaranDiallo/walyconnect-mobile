@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { useTabBarScrollHandler } from "@/core/navigation/TabBarContext";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { Avatar } from "@/shared/components/Avatar";
 import { AppButton } from "@/shared/components/AppButton";
@@ -32,9 +33,10 @@ export function ClientHomeScreen() {
   const availableWorkers = (workers ?? []).filter((w) => w.available);
 
   const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "Alpha";
+  const onScroll = useTabBarScrollHandler();
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll}>
       {/* Header */}
       <View style={styles.header}>
         <View>

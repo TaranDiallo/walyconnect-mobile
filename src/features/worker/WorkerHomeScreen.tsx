@@ -5,6 +5,7 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
 import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import type { RootStackParamList } from "@/core/navigation/types";
+import { useTabBarScrollHandler } from "@/core/navigation/TabBarContext";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -31,9 +32,10 @@ export function WorkerHomeScreen() {
 
   const isAvailable = profile?.is_available ?? false;
   const count = requests?.length ?? 0;
+  const onScroll = useTabBarScrollHandler();
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll}>
       {/* Header */}
       <View style={styles.header}>
         <View>

@@ -24,7 +24,7 @@ export function MissionTrackingScreen() {
   const activeMission = missionData ?? fixedActiveMission;
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader title="Mission en cours" subtitle={activeMission.address} right={<StatusPill label="En route" variant="active" />} />
 
       <ArrivalMap etaMinutes={activeMission.etaMinutes} />

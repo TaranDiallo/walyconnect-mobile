@@ -14,7 +14,7 @@ const zones = ["Ratoma", "Kipé", "Nongo"];
 
 export function WorkerProfileScreen() {
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader title="Profil métier" subtitle="Ce que les clients voient avant de réserver." />
 
       <Card style={styles.identityCard}>

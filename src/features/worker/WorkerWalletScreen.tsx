@@ -16,7 +16,7 @@ export function WorkerWalletScreen() {
   const walletSummary = wallet ?? fixedWalletSummary;
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader title="Portefeuille" subtitle="Suivi des gains et retraits." />
 
       <Card style={styles.balanceCard}>

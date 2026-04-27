@@ -49,7 +49,7 @@ export function ProfileScreen() {
   };
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader title="Compte" />
 
       <Card style={styles.identityCard}>
