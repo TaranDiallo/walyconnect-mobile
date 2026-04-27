@@ -30,7 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
       return (
         <View style={styles.container}>
-          <Text style={styles.title}>Quelque chose s'est mal passé</Text>
+          <Text style={styles.title}>{"Quelque chose s'est mal passé"}</Text>
           <Text style={styles.message}>{this.state.message}</Text>
           <AppButton label="Réessayer" onPress={this.reset} variant="outline" style={styles.btn} />
         </View>

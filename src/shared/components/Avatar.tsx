@@ -1,6 +1,5 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
 
 type AvatarProps = {
   name: string;
