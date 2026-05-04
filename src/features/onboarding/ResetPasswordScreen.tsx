@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
@@ -30,7 +30,10 @@ export function ResetPasswordScreen() {
       setError("Les mots de passe ne correspondent pas.");
       return;
     }
-    if (!hasSupabaseConfig || !supabase) return;
+    if (!hasSupabaseConfig || !supabase) {
+      setError("Non disponible en mode démo.");
+      return;
+    }
     setLoading(true);
     const { error: err } = await supabase.auth.updateUser({ password });
     setLoading(false);
@@ -43,6 +46,12 @@ export function ResetPasswordScreen() {
 
   return (
     <Screen contentStyle={styles.screen}>
+      <View style={styles.closeRow}>
+        <Pressable onPress={() => navigation.goBack()} hitSlop={12}>
+          <Text style={styles.closeText}>{"✕"}</Text>
+        </Pressable>
+      </View>
+
       <Image
         source={require("../../../assets/logos/walyConnect_logo.png")}
         style={styles.logo}
@@ -83,7 +92,9 @@ export function ResetPasswordScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.xxxl },
+  screen: { paddingTop: spacing.lg },
+  closeRow: { alignItems: "flex-end", marginBottom: spacing.lg },
+  closeText: { ...typography.body, color: colors.textSecondary },
   logo: { width: 140, height: 32, marginBottom: spacing.xxl },
   title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },

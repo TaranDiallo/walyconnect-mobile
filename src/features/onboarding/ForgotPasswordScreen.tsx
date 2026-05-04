@@ -88,7 +88,6 @@ export function ForgotPasswordScreen() {
               textContentType="emailAddress"
             />
           </View>
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
           <AppButton
             label="Envoyer le lien"
             onPress={handleSend}
@@ -97,6 +96,8 @@ export function ForgotPasswordScreen() {
           />
         </>
       )}
+
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
       <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8}>
         <Text style={styles.footerLink}>{"← Retour à la connexion"}</Text>
