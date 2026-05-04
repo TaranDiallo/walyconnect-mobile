@@ -11,8 +11,10 @@ type AuthContextValue = {
   loading: boolean;
   accountType: AccountType | null;
   demoRole: DemoRole;
+  emailConfirmed: boolean;
   setDemoRole: (role: DemoRole) => void;
   signOut: () => Promise<void>;
+  resendConfirmationEmail: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue>({
@@ -21,8 +23,10 @@ const AuthContext = createContext<AuthContextValue>({
   loading: true,
   accountType: null,
   demoRole: null,
+  emailConfirmed: false,
   setDemoRole: () => {},
   signOut: async () => {},
+  resendConfirmationEmail: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -69,12 +73,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       accountType,
       demoRole,
+      emailConfirmed: Boolean(session?.user.email_confirmed_at),
       setDemoRole,
       signOut: async () => {
         setDemoRole(null);
         setAccountType(null);
         if (hasSupabaseConfig && supabase) await supabase.auth.signOut();
         setSession(null);
+      },
+      resendConfirmationEmail: async () => {
+        if (!hasSupabaseConfig || !supabase || !session?.user.email) return;
+        await supabase.auth.resend({ type: "signup", email: session.user.email });
       },
     }),
     [accountType, demoRole, loading, session]
