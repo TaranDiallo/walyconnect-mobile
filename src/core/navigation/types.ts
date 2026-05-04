@@ -4,6 +4,7 @@ export type AuthStackParamList = {
   SignupRole: undefined;
   SignupClient: { role: "client" };
   SignupWorker: { role: "worker" };
+  ForgotPassword: undefined;
 };
 
 export type RootStackParamList = {
@@ -14,6 +15,7 @@ export type RootStackParamList = {
   MissionTracking: { source?: "client" | "worker" } | undefined;
   MissionChat: { source?: "client" | "worker"; requestId?: string } | undefined;
   WorkerProfile: undefined;
+  ResetPassword: undefined;
 };
 
 export type ClientTabParamList = {
