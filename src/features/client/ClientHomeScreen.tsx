@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { useRequireEmailConfirmed } from "@/core/auth";
 import { useTabBarScrollHandler } from "@/core/navigation/TabBarContext";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { Avatar } from "@/shared/components/Avatar";
@@ -14,6 +15,7 @@ import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { IconBadge } from "@/shared/components/IconBadge";
 import { Input } from "@/shared/components/Input";
+import { EmailConfirmationBanner } from "@/shared/components/EmailConfirmationBanner";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -34,9 +36,10 @@ export function ClientHomeScreen() {
 
   const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "Alpha";
   const onScroll = useTabBarScrollHandler();
+  const requireEmailConfirmed = useRequireEmailConfirmed();
 
   return (
-    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll}>
+    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll} banner={<EmailConfirmationBanner />}>
       {/* Header */}
       <View style={styles.header}>
         <View>
@@ -71,7 +74,7 @@ export function ClientHomeScreen() {
           <Pressable
             key={cat.id}
             style={({ pressed }) => [styles.categoryCard, pressed && styles.pressed]}
-            onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id })}
+            onPress={() => requireEmailConfirmed(() => navigation.navigate("RequestDetails", { categoryId: cat.id }))}
           >
             <IconBadge
               name={cat.icon as keyof typeof Ionicons.glyphMap}
@@ -129,7 +132,7 @@ export function ClientHomeScreen() {
             </View>
             <AppButton
               label="Réserver"
-              onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
+              onPress={() => requireEmailConfirmed(() => navigation.navigate("RequestDetails", { workerId: worker.id }))}
               style={styles.workerButton}
             />
           </Card>

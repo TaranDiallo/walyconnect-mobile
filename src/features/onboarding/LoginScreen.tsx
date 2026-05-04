@@ -81,6 +81,14 @@ export function LoginScreen() {
         style={styles.cta}
       />
 
+      <Pressable
+        onPress={() => navigation.navigate("ForgotPassword")}
+        hitSlop={8}
+        style={styles.forgotLink}
+      >
+        <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
+      </Pressable>
+
       <View style={styles.footer}>
         <Text style={styles.footerText}>{"Pas encore de compte ? "}</Text>
         <Pressable onPress={() => navigation.navigate("SignupRole")} hitSlop={8}>
@@ -100,6 +108,8 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
   form: { gap: spacing.lg, marginBottom: spacing.xl },
   cta: { marginBottom: spacing.xl },
+  forgotLink: { alignItems: "flex-end", marginBottom: spacing.xl },
+  forgotText: { ...typography.caption, color: colors.primary },
   footer: { flexDirection: "row", justifyContent: "center" },
   footerText: { ...typography.body, color: colors.textSecondary },
   footerLink: { ...typography.bodyMedium, color: colors.primary },
