@@ -83,7 +83,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       },
       resendConfirmationEmail: async () => {
         if (!hasSupabaseConfig || !supabase || !session?.user.email) return;
-        await supabase.auth.resend({ type: "signup", email: session.user.email });
+        const { error } = await supabase.auth.resend({ type: "signup", email: session.user.email });
+        if (error) console.warn("[AuthProvider] resendConfirmationEmail failed:", error.message);
       },
     }),
     [accountType, demoRole, loading, session]
