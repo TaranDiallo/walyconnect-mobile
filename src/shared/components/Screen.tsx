@@ -17,6 +17,8 @@ type ScreenProps = {
   floatingTabBar?: boolean;
   /** Animated.event from useTabBarScrollHandler() — drives tab bar hide on scroll */
   onScroll?: (event: unknown) => void;
+  /** Full-width element rendered above the scroll area, inside SafeAreaView */
+  banner?: ReactNode;
 };
 
 export function Screen({
@@ -27,6 +29,7 @@ export function Screen({
   contentStyle,
   floatingTabBar,
   onScroll,
+  banner,
 }: ScreenProps) {
   const content = (
     <View style={[padded && styles.padded, contentStyle]}>{children}</View>
@@ -35,6 +38,7 @@ export function Screen({
   return (
     <ErrorBoundary>
       <SafeAreaView style={[styles.safeArea, style]} edges={["top", "left", "right"]}>
+        {banner}
         {scroll ? (
           <Animated.ScrollView
             contentContainerStyle={[
