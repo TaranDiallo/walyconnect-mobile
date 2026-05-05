@@ -56,15 +56,15 @@ export function PhoneEntryScreen() {
         {requestOtp.error ? (
           <Text style={styles.errorText}>{requestOtp.error.message}</Text>
         ) : null}
-      </View>
 
-      <AppButton
-        label="Recevoir le code"
-        onPress={handleSend}
-        loading={requestOtp.isPending}
-        disabled={digits.length < 9}
-        style={styles.cta}
-      />
+        <AppButton
+          label="Continuer"
+          onPress={handleSend}
+          loading={requestOtp.isPending}
+          disabled={digits.length < 9}
+          style={styles.cta}
+        />
+      </View>
     </Screen>
   );
 }
