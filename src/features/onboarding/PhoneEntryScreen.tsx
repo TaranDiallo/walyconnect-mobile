@@ -31,32 +31,33 @@ export function PhoneEntryScreen() {
         <Text style={styles.backText}>{"← Retour"}</Text>
       </Pressable>
 
-      <Text style={styles.title}>{"Mon numéro"}</Text>
-      <Text style={styles.subtitle}>
-        {"Entrez votre numéro pour recevoir un code de vérification par SMS."}
-      </Text>
+      <View style={styles.content}>
+        <Text style={styles.title}>{"Mon numéro"}</Text>
+        <Text style={styles.subtitle}>
+          {"Entrez votre numéro pour recevoir un code de vérification par SMS."}
+        </Text>
 
-      <Text style={styles.label}>{"Numéro de téléphone"}</Text>
-      <View style={styles.phoneRow}>
-        <View style={styles.prefix}>
-          <Text style={styles.prefixText}>{"🇬🇳 +224"}</Text>
+        <View style={styles.phoneRow}>
+          <View style={styles.prefix}>
+            <Text style={styles.prefixText}>{"+224"}</Text>
+          </View>
+          <View style={styles.divider} />
+          <TextInput
+            style={styles.digitInput}
+            value={digits}
+            onChangeText={(t) => setDigits(t.replace(/\D/g, ""))}
+            keyboardType="phone-pad"
+            maxLength={9}
+            placeholder="6XX XXX XXX"
+            placeholderTextColor={colors.textTertiary}
+            autoFocus
+          />
         </View>
-        <View style={styles.divider} />
-        <TextInput
-          style={styles.digitInput}
-          value={digits}
-          onChangeText={(t) => setDigits(t.replace(/\D/g, ""))}
-          keyboardType="phone-pad"
-          maxLength={9}
-          placeholder="6XX XXX XXX"
-          placeholderTextColor={colors.textTertiary}
-          autoFocus
-        />
-      </View>
 
-      {requestOtp.error ? (
-        <Text style={styles.errorText}>{requestOtp.error.message}</Text>
-      ) : null}
+        {requestOtp.error ? (
+          <Text style={styles.errorText}>{requestOtp.error.message}</Text>
+        ) : null}
+      </View>
 
       <AppButton
         label="Recevoir le code"
@@ -65,19 +66,26 @@ export function PhoneEntryScreen() {
         disabled={digits.length < 9}
         style={styles.cta}
       />
-
-      <Text style={styles.hint}>{"Un SMS vous sera envoyé via Nimba SMS"}</Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.lg },
+  screen: { flex: 1, paddingTop: spacing.lg },
   back: { marginBottom: spacing.xxl },
   backText: { ...typography.body, color: colors.primary },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
-  label: { ...typography.label, color: colors.text, marginBottom: spacing.xs },
+  content: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm, textAlign: "center" },
+  subtitle: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginBottom: spacing.xl,
+    textAlign: "center",
+  },
   phoneRow: {
     height: 52,
     flexDirection: "row",
@@ -86,7 +94,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    marginBottom: spacing.xl,
+    alignSelf: "stretch",
+    marginBottom: spacing.md,
   },
   prefix: { paddingHorizontal: spacing.md },
   prefixText: { ...typography.body, color: colors.text },
@@ -101,8 +110,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.danger,
     textAlign: "center",
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   cta: { marginBottom: spacing.lg },
-  hint: { ...typography.caption, color: colors.textTertiary, textAlign: "center" },
 });

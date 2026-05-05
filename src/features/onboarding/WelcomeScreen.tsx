@@ -31,25 +31,24 @@ export function WelcomeScreen() {
         <Text style={styles.heroSub}>
           {"Trouvez un artisan disponible près de vous, suivez son arrivée, validez quand c'est fait."}
         </Text>
-      </View>
-
-      <View style={styles.actions}>
-        {hasSupabaseConfig ? (
-          <AppButton
-            label="Continuer avec mon numéro"
-            onPress={() => navigation.navigate("PhoneEntry")}
-          />
-        ) : (
-          <>
-            <Text style={styles.demoNote}>Mode démo — choisissez un rôle</Text>
-            <AppButton label="Entrer comme client" onPress={() => setDemoRole("client")} />
+        <View style={styles.actions}>
+          {hasSupabaseConfig ? (
             <AppButton
-              label="Entrer comme artisan"
-              variant="outline"
-              onPress={() => setDemoRole("worker")}
+              label="Commencer"
+              onPress={() => navigation.navigate("PhoneEntry")}
             />
-          </>
-        )}
+          ) : (
+            <>
+              <Text style={styles.demoNote}>Mode démo — choisissez un rôle</Text>
+              <AppButton label="Entrer comme client" onPress={() => setDemoRole("client")} />
+              <AppButton
+                label="Entrer comme artisan"
+                variant="outline"
+                onPress={() => setDemoRole("worker")}
+              />
+            </>
+          )}
+        </View>
       </View>
 
       <Text style={styles.legal}>
@@ -68,7 +67,7 @@ const styles = StyleSheet.create({
   },
   brandRow: { marginBottom: spacing.huge },
   logo: { width: 176, height: 40 },
-  hero: { flex: 1, justifyContent: "center", paddingBottom: spacing.xxxl },
+  hero: { flex: 1, justifyContent: "center" },
   heroTitle: {
     ...typography.display,
     color: colors.text,
@@ -77,8 +76,9 @@ const styles = StyleSheet.create({
   heroSub: {
     ...typography.bodyLarge,
     color: colors.textSecondary,
+    marginBottom: spacing.xl,
   },
-  actions: { gap: spacing.md, marginBottom: spacing.xl },
+  actions: { gap: spacing.md },
   demoNote: {
     ...typography.caption,
     color: colors.textTertiary,
