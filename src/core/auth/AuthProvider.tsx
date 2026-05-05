@@ -10,11 +10,11 @@ type AuthContextValue = {
   session: Session | null;
   loading: boolean;
   accountType: AccountType | null;
+  onboardingComplete: boolean;
   demoRole: DemoRole;
-  emailConfirmed: boolean;
   setDemoRole: (role: DemoRole) => void;
+  markOnboardingComplete: () => void;
   signOut: () => Promise<void>;
-  resendConfirmationEmail: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue>({
@@ -22,49 +22,66 @@ const AuthContext = createContext<AuthContextValue>({
   session: null,
   loading: true,
   accountType: null,
+  onboardingComplete: false,
   demoRole: null,
-  emailConfirmed: false,
   setDemoRole: () => {},
+  markOnboardingComplete: () => {},
   signOut: async () => {},
-  resendConfirmationEmail: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [demoRole, setDemoRole] = useState<DemoRole>(null);
   const [accountType, setAccountType] = useState<AccountType | null>(null);
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
 
+  // Profile fetch — runs whenever session changes.
+  // Sets profileLoaded=true immediately when there is no session (nothing to fetch).
   useEffect(() => {
     if (!session?.user || !hasSupabaseConfig || !supabase) {
       setAccountType(null);
+      setOnboardingComplete(false);
+      setProfileLoaded(true);
       return;
     }
+    setProfileLoaded(false);
     supabase
       .from("profiles")
-      .select("account_type")
+      .select("account_type, onboarding_complete")
       .eq("user_id", session.user.id)
       .single()
       .then(({ data }) => {
         setAccountType((data?.account_type as AccountType) ?? null);
+        setOnboardingComplete(data?.onboarding_complete ?? false);
+        setProfileLoaded(true);
       });
   }, [session]);
 
+  // Auth session listener
   useEffect(() => {
     if (!hasSupabaseConfig || !supabase) {
-      setLoading(false);
+      setSessionLoaded(true);
       return;
     }
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      setLoading(false);
+      setSessionLoaded(true);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
-      setLoading(false);
+      setSessionLoaded(true);
+      if (!nextSession) {
+        setAccountType(null);
+        setOnboardingComplete(false);
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  const loading =
+    !sessionLoaded || (Boolean(session) && hasSupabaseConfig && !profileLoaded);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -72,22 +89,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       session,
       loading,
       accountType,
+      onboardingComplete,
       demoRole,
-      emailConfirmed: Boolean(session?.user.email_confirmed_at),
       setDemoRole,
+      markOnboardingComplete: () => setOnboardingComplete(true),
       signOut: async () => {
         setDemoRole(null);
         setAccountType(null);
+        setOnboardingComplete(false);
         if (hasSupabaseConfig && supabase) await supabase.auth.signOut();
         setSession(null);
       },
-      resendConfirmationEmail: async () => {
-        if (!hasSupabaseConfig || !supabase || !session?.user.email) return;
-        const { error } = await supabase.auth.resend({ type: "signup", email: session.user.email });
-        if (error) console.warn("[AuthProvider] resendConfirmationEmail failed:", error.message);
-      },
     }),
-    [accountType, demoRole, loading, session]
+    [accountType, demoRole, loading, onboardingComplete, session]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
