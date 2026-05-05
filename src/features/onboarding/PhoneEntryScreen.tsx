@@ -26,7 +26,7 @@ export function PhoneEntryScreen() {
   };
 
   return (
-    <Screen contentStyle={styles.screen}>
+    <Screen scroll={false} contentStyle={styles.screen}>
       <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={12}>
         <Text style={styles.backText}>{"← Retour"}</Text>
       </Pressable>
@@ -50,7 +50,6 @@ export function PhoneEntryScreen() {
             maxLength={9}
             placeholder="6XX XXX XXX"
             placeholderTextColor={colors.textTertiary}
-            autoFocus
           />
         </View>
 
