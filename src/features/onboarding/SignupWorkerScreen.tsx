@@ -1,9 +1,10 @@
-import { useNavigation, useRoute } from "@react-navigation/native";
-import type { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSignUp } from "@/core/auth";
-import type { AuthStackParamList } from "@/core/navigation/types";
+import { useAuth } from "@/core/auth";
+import type { OnboardingStackParamList } from "@/core/navigation/types";
+import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
 import { AppButton } from "@/shared/components/AppButton";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
@@ -11,43 +12,52 @@ import { colors } from "@/shared/theme/colors";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
-type Props = NativeStackScreenProps<AuthStackParamList, "SignupWorker">;
-type Nav = NativeStackNavigationProp<AuthStackParamList>;
+type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupWorkerScreen() {
   const navigation = useNavigation<Nav>();
-  const route = useRoute<Props["route"]>();
-  const { mutateAsync: signUp, isPending } = useSignUp();
-
+  const { user, markOnboardingComplete } = useAuth();
   const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [specialty, setSpecialty] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [trade, setTrade] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleSignup = async () => {
+  const handleSubmit = async () => {
     setError(null);
-    if (!fullName.trim() || !phone.trim() || !specialty.trim() || !email.trim() || !password) {
+    if (!fullName.trim() || !trade.trim()) {
       setError("Tous les champs sont obligatoires.");
       return;
     }
-    if (password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+    if (!hasSupabaseConfig || !supabase || !user) {
+      setError("Non disponible en mode démo.");
       return;
     }
+    setLoading(true);
     try {
-      await signUp({
-        email: email.trim(),
-        password,
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        accountType: route.params.role,
-        specialty: specialty.trim(),
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({
+          full_name: fullName.trim(),
+          account_type: "worker",
+          phone: user.phone ?? null,
+          onboarding_complete: true,
+        })
+        .eq("user_id", user.id);
+      if (profileError) throw profileError;
+
+      const { error: wpError } = await supabase.from("worker_profiles").upsert({
+        user_id: user.id,
+        headline: trade.trim(),
+        is_available: false,
+        verification_status: "pending",
       });
-      // AuthProvider onAuthStateChange updates session → RootNavigator shows app
+      if (wpError) console.warn("[SignupWorkerScreen] worker_profiles upsert:", wpError.message);
+
+      markOnboardingComplete();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erreur lors de l'inscription.");
+      setError(e instanceof Error ? e.message : "Erreur lors de la création du profil.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -72,55 +82,22 @@ export function SignupWorkerScreen() {
           textContentType="name"
         />
         <Input
-          label="Numéro de téléphone"
-          leftIcon="call-outline"
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          textContentType="telephoneNumber"
-        />
-        <Input
           label={"Votre spécialité"}
           leftIcon="construct-outline"
-          value={specialty}
-          onChangeText={setSpecialty}
+          value={trade}
+          onChangeText={setTrade}
           placeholder={"Ex: Plombier, Électricien, Menuisier…"}
           autoCapitalize="words"
-        />
-        <Input
-          label="Email"
-          leftIcon="mail-outline"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          textContentType="emailAddress"
-        />
-        <Input
-          label="Mot de passe"
-          leftIcon="lock-closed-outline"
-          secureToggle
-          value={password}
-          onChangeText={setPassword}
-          textContentType="newPassword"
         />
       </View>
 
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <AppButton
         label={"Créer mon compte"}
-        onPress={handleSignup}
-        loading={isPending}
+        onPress={handleSubmit}
+        loading={loading}
         style={styles.cta}
       />
-
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>{"Déjà un compte ? "}</Text>
-        <Pressable onPress={() => navigation.navigate("Login")} hitSlop={8}>
-          <Text style={styles.footerLink}>Se connecter</Text>
-        </Pressable>
-      </View>
     </Screen>
   );
 }
@@ -132,9 +109,11 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
   subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
   form: { gap: spacing.lg, marginBottom: spacing.xl },
-  errorText: { ...typography.caption, color: colors.danger, textAlign: "center", marginBottom: spacing.md },
+  errorText: {
+    ...typography.caption,
+    color: colors.danger,
+    textAlign: "center",
+    marginBottom: spacing.md,
+  },
   cta: { marginBottom: spacing.xl },
-  footer: { flexDirection: "row", justifyContent: "center" },
-  footerText: { ...typography.body, color: colors.textSecondary },
-  footerLink: { ...typography.bodyMedium, color: colors.primary },
 });

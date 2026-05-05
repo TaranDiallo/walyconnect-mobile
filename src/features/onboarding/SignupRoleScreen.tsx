@@ -2,14 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { AuthStackParamList } from "@/core/navigation/types";
+import type { OnboardingStackParamList } from "@/core/navigation/types";
 import { Screen } from "@/shared/components/Screen";
 import { colors } from "@/shared/theme/colors";
 import { shadows } from "@/shared/theme/shadows";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
-type Nav = NativeStackNavigationProp<AuthStackParamList>;
+type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupRoleScreen() {
   const navigation = useNavigation<Nav>();
