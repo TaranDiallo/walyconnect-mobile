@@ -55,11 +55,13 @@ Supabase Auth
 
 - Path: `src/features/onboarding/PhoneEntryScreen.tsx`
 - Follows existing visual pattern: `← Retour`, logo, title, subtitle, `Input`, `AppButton`
-- Fixed prefix `🇬🇳 +224`, input accepts the remaining 9 digits
-- Full phone stored as `+224XXXXXXXXX` before calling `useRequestOtp`
+- Single `TextInput` displaying the full number as the user types; `+224` is rendered as non-editable inline text to the left of the input cursor — implemented as a `View` with a fixed `<Text>+224</Text>` followed by a `TextInput` for the digits only
+- The `+224` portion is never part of the `TextInput` value and cannot be deleted — `onChangeText` receives only the digits the user typed
+- `keyboardType="phone-pad"`, `maxLength={9}` on the digit input
+- Full phone assembled as `` `+224${digits}` `` before calling `useRequestOtp`
 - Shows inline error on mutation failure
-- Disabled button while mutation is pending
-- On success → navigate to `OtpVerify` with `{ phone }` param
+- Button disabled while mutation is pending or digits.length < 9
+- On success → navigate to `OtpVerify` with `{ phone: "+224${digits}" }` param
 
 ### New: OtpVerifyScreen
 
