@@ -35,14 +35,10 @@ export function WelcomeScreen() {
 
       <View style={styles.actions}>
         {hasSupabaseConfig ? (
-          <>
-            <AppButton label="Se connecter" onPress={() => navigation.navigate("Login")} />
-            <AppButton
-              label={"Créer un compte"}
-              variant="outline"
-              onPress={() => navigation.navigate("SignupRole")}
-            />
-          </>
+          <AppButton
+            label="Continuer avec mon numéro"
+            onPress={() => navigation.navigate("PhoneEntry")}
+          />
         ) : (
           <>
             <Text style={styles.demoNote}>Mode démo — choisissez un rôle</Text>
