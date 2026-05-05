@@ -77,14 +77,12 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     justifyContent: "center",
-    alignItems: "center",
   },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm, textAlign: "center" },
+  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
   subtitle: {
     ...typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
-    textAlign: "center",
   },
   phoneRow: {
     height: 52,

@@ -18,15 +18,12 @@ export function WelcomeScreen() {
 
   return (
     <Screen scroll={false} padded={false} contentStyle={styles.screen}>
-      <View style={styles.brandRow}>
+      <View style={styles.hero}>
         <Image
           source={require("../../../assets/logos/walyConnect_logo.png")}
           style={styles.logo}
           resizeMode="contain"
         />
-      </View>
-
-      <View style={styles.hero}>
         <Text style={styles.heroTitle}>{"Services à domicile,\nsans friction."}</Text>
         <Text style={styles.heroSub}>
           {"Trouvez un artisan disponible près de vous, suivez son arrivée, validez quand c'est fait."}
@@ -48,12 +45,11 @@ export function WelcomeScreen() {
               />
             </>
           )}
+          <Text style={styles.legal}>
+            {"En continuant, vous acceptez les conditions d'utilisation."}
+          </Text>
         </View>
       </View>
-
-      <Text style={styles.legal}>
-        {"En continuant, vous acceptez les conditions d'utilisation."}
-      </Text>
     </Screen>
   );
 }
@@ -61,24 +57,28 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    paddingTop: spacing.xxl,
     paddingHorizontal: spacing.xl,
-    justifyContent: "space-between",
+    paddingVertical: spacing.xxl,
   },
-  brandRow: { marginBottom: spacing.huge },
-  logo: { width: 176, height: 40 },
-  hero: { flex: 1, justifyContent: "center" },
+  hero: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  logo: { width: 240, height: 56, marginBottom: spacing.xxxl },
   heroTitle: {
     ...typography.display,
     color: colors.text,
     marginBottom: spacing.lg,
+    alignSelf: "stretch",
   },
   heroSub: {
     ...typography.bodyLarge,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
+    alignSelf: "stretch",
   },
-  actions: { gap: spacing.md },
+  actions: { gap: spacing.md, alignSelf: "stretch" },
   demoNote: {
     ...typography.caption,
     color: colors.textTertiary,
@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textTertiary,
     textAlign: "center",
-    marginBottom: spacing.sm,
+    marginTop: spacing.sm,
   },
 });
