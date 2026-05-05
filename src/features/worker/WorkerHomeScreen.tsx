@@ -4,13 +4,11 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { StyleSheet, Switch, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
 import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
-import { useRequireEmailConfirmed } from "@/core/auth";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useTabBarScrollHandler } from "@/core/navigation/TabBarContext";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
-import { EmailConfirmationBanner } from "@/shared/components/EmailConfirmationBanner";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -35,10 +33,9 @@ export function WorkerHomeScreen() {
   const isAvailable = profile?.is_available ?? false;
   const count = requests?.length ?? 0;
   const onScroll = useTabBarScrollHandler();
-  const requireEmailConfirmed = useRequireEmailConfirmed();
 
   return (
-    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll} banner={<EmailConfirmationBanner />}>
+    <Screen contentStyle={styles.screen} floatingTabBar onScroll={onScroll}>
       {/* Header */}
       <View style={styles.header}>
         <View>
@@ -51,7 +48,7 @@ export function WorkerHomeScreen() {
           </Text>
           <Switch
             value={isAvailable}
-            onValueChange={(v) => requireEmailConfirmed(() => toggle.mutate(v))}
+            onValueChange={(v) => toggle.mutate(v)}
             trackColor={{ false: colors.borderStrong, true: colors.success }}
             thumbColor={colors.white}
           />
