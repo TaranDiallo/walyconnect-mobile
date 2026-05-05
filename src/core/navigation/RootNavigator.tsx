@@ -1,5 +1,3 @@
-import * as Linking from "expo-linking";
-import { useEffect } from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuth } from "@/core/auth";
@@ -7,9 +5,8 @@ import { ClientHomeScreen } from "@/features/client/ClientHomeScreen";
 import { MissionTrackingScreen } from "@/features/client/MissionTrackingScreen";
 import { RequestDetailsScreen } from "@/features/client/RequestDetailsScreen";
 import { MissionChatScreen } from "@/features/messages/MissionChatScreen";
-import { ForgotPasswordScreen } from "@/features/onboarding/ForgotPasswordScreen";
-import { LoginScreen } from "@/features/onboarding/LoginScreen";
-import { ResetPasswordScreen } from "@/features/onboarding/ResetPasswordScreen";
+import { OtpVerifyScreen } from "@/features/onboarding/OtpVerifyScreen";
+import { PhoneEntryScreen } from "@/features/onboarding/PhoneEntryScreen";
 import { SignupClientScreen } from "@/features/onboarding/SignupClientScreen";
 import { SignupRoleScreen } from "@/features/onboarding/SignupRoleScreen";
 import { SignupWorkerScreen } from "@/features/onboarding/SignupWorkerScreen";
@@ -18,19 +15,19 @@ import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
 import { WorkerProfileScreen } from "@/features/worker/WorkerProfileScreen";
 import { WorkerWalletScreen } from "@/features/worker/WorkerWalletScreen";
-import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
-import { navigationRef } from "./navigationRef";
 import { FloatingTabBar } from "./FloatingTabBar";
 import { tabIcon } from "./tabIcon";
 import type {
   AuthStackParamList,
   ClientTabParamList,
+  OnboardingStackParamList,
   RootStackParamList,
   WorkerTabParamList,
 } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const OnboardingStack = createNativeStackNavigator<OnboardingStackParamList>();
 const ClientTab = createBottomTabNavigator<ClientTabParamList>();
 const WorkerTab = createBottomTabNavigator<WorkerTabParamList>();
 
@@ -38,12 +35,19 @@ function AuthNavigator() {
   return (
     <AuthStack.Navigator screenOptions={{ headerShown: false }}>
       <AuthStack.Screen name="Welcome" component={WelcomeScreen} />
-      <AuthStack.Screen name="Login" component={LoginScreen} />
-      <AuthStack.Screen name="SignupRole" component={SignupRoleScreen} />
-      <AuthStack.Screen name="SignupClient" component={SignupClientScreen} />
-      <AuthStack.Screen name="SignupWorker" component={SignupWorkerScreen} />
-      <AuthStack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+      <AuthStack.Screen name="PhoneEntry" component={PhoneEntryScreen} />
+      <AuthStack.Screen name="OtpVerify" component={OtpVerifyScreen} />
     </AuthStack.Navigator>
+  );
+}
+
+function OnboardingNavigator() {
+  return (
+    <OnboardingStack.Navigator screenOptions={{ headerShown: false }}>
+      <OnboardingStack.Screen name="SignupRole" component={SignupRoleScreen} />
+      <OnboardingStack.Screen name="SignupClient" component={SignupClientScreen} />
+      <OnboardingStack.Screen name="SignupWorker" component={SignupWorkerScreen} />
+    </OnboardingStack.Navigator>
   );
 }
 
@@ -103,55 +107,54 @@ function WorkerTabs() {
 }
 
 export function RootNavigator() {
-  const { session, demoRole, loading, accountType } = useAuth();
-
-  useEffect(() => {
-    if (!hasSupabaseConfig || !supabase) return;
-
-    const handleUrl = async (url: string) => {
-      if (!url.startsWith("walyconnect://auth/")) return;
-      const isReset = url.includes("/auth/reset");
-      const parsed = Linking.parse(url);
-      const code = parsed.queryParams?.code as string | undefined;
-
-      if (code) {
-        await supabase!.auth.exchangeCodeForSession(code).catch(() => {});
-      } else {
-        const fragment = url.split("#")[1];
-        if (fragment) {
-          const params = Object.fromEntries(new URLSearchParams(fragment));
-          const { access_token, refresh_token } = params;
-          if (access_token && refresh_token) {
-            await supabase!.auth.setSession({ access_token, refresh_token }).catch(() => {});
-          }
-        }
-      }
-
-      if (isReset && navigationRef.isReady()) {
-        navigationRef.navigate("ResetPassword");
-      }
-    };
-
-    Linking.getInitialURL().then((url: string | null) => {
-      if (url) handleUrl(url);
-    });
-
-    const sub = Linking.addEventListener("url", ({ url }: { url: string }) => {
-      handleUrl(url);
-    });
-    return () => sub.remove();
-  }, []);
+  const { session, demoRole, loading, accountType, onboardingComplete } = useAuth();
 
   if (loading) return null;
 
-  const isAuthenticated = Boolean(session || demoRole);
-  const isWorker = demoRole === "worker" || accountType === "worker";
+  // No Supabase config — demo mode bypasses OTP entirely
+  if (demoRole) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {demoRole === "worker" ? (
+          <>
+            <Stack.Screen name="WorkerTabs" component={WorkerTabs} />
+            <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
+            <Stack.Screen name="MissionChat" component={MissionChatScreen} />
+            <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
+          </>
+        ) : (
+          <>
+            <Stack.Screen name="ClientTabs" component={ClientTabs} />
+            <Stack.Screen name="RequestDetails" component={RequestDetailsScreen} />
+            <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
+            <Stack.Screen name="MissionChat" component={MissionChatScreen} />
+            <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
+          </>
+        )}
+      </Stack.Navigator>
+    );
+  }
 
+  if (!session) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+      </Stack.Navigator>
+    );
+  }
+
+  if (!onboardingComplete) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
+      </Stack.Navigator>
+    );
+  }
+
+  const isWorker = accountType === "worker";
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {!isAuthenticated ? (
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-      ) : isWorker ? (
+      {isWorker ? (
         <>
           <Stack.Screen name="WorkerTabs" component={WorkerTabs} />
           <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
@@ -167,11 +170,6 @@ export function RootNavigator() {
           <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
         </>
       )}
-      <Stack.Screen
-        name="ResetPassword"
-        component={ResetPasswordScreen}
-        options={{ presentation: "modal" }}
-      />
     </Stack.Navigator>
   );
 }
