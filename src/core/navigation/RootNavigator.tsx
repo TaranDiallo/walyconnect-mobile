@@ -111,50 +111,15 @@ export function RootNavigator() {
 
   if (loading) return null;
 
-  // No Supabase config — demo mode bypasses OTP entirely
-  if (demoRole) {
-    return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {demoRole === "worker" ? (
-          <>
-            <Stack.Screen name="WorkerTabs" component={WorkerTabs} />
-            <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
-            <Stack.Screen name="MissionChat" component={MissionChatScreen} />
-            <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
-          </>
-        ) : (
-          <>
-            <Stack.Screen name="ClientTabs" component={ClientTabs} />
-            <Stack.Screen name="RequestDetails" component={RequestDetailsScreen} />
-            <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
-            <Stack.Screen name="MissionChat" component={MissionChatScreen} />
-            <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
-          </>
-        )}
-      </Stack.Navigator>
-    );
-  }
+  const isWorker = demoRole === "worker" || accountType === "worker";
 
-  if (!session) {
-    return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Auth" component={AuthNavigator} />
-      </Stack.Navigator>
-    );
-  }
-
-  if (!onboardingComplete) {
-    return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
-      </Stack.Navigator>
-    );
-  }
-
-  const isWorker = accountType === "worker";
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      {isWorker ? (
+      {!demoRole && !session ? (
+        <Stack.Screen name="Auth" component={AuthNavigator} />
+      ) : !demoRole && !onboardingComplete ? (
+        <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
+      ) : isWorker ? (
         <>
           <Stack.Screen name="WorkerTabs" component={WorkerTabs} />
           <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
