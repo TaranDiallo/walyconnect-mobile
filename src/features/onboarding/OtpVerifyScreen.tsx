@@ -24,35 +24,33 @@ export function OtpVerifyScreen() {
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_DELAY);
   const inputs = useRef<(TextInput | null)[]>([]);
+  const digitsRef = useRef(digits);
+  digitsRef.current = digits;
 
   const requestOtp = useRequestOtp();
   const verifyOtp = useVerifyOtp();
 
   useEffect(() => {
     if (secondsLeft === 0) return;
-    const id = setInterval(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => clearInterval(id);
+    const id = setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearTimeout(id);
   }, [secondsLeft]);
 
-  const handleChange = useCallback(
-    (text: string, index: number) => {
-      const digit = text.replace(/\D/g, "").slice(-1);
-      const next = [...digits];
+  const handleChange = useCallback((text: string, index: number) => {
+    const digit = text.replace(/\D/g, "").slice(-1);
+    setDigits((prev) => {
+      const next = [...prev];
       next[index] = digit;
-      setDigits(next);
-      if (digit && index < 5) inputs.current[index + 1]?.focus();
-    },
-    [digits]
-  );
+      return next;
+    });
+    if (digit && index < 5) inputs.current[index + 1]?.focus();
+  }, []);
 
-  const handleKeyPress = useCallback(
-    (key: string, index: number) => {
-      if (key === "Backspace" && !digits[index] && index > 0) {
-        inputs.current[index - 1]?.focus();
-      }
-    },
-    [digits]
-  );
+  const handleKeyPress = useCallback((key: string, index: number) => {
+    if (key === "Backspace" && !digitsRef.current[index] && index > 0) {
+      inputs.current[index - 1]?.focus();
+    }
+  }, []);
 
   const otp = digits.join("");
   const isComplete = otp.length === 6;
