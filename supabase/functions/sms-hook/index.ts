@@ -3,6 +3,16 @@ import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 const NIMBA_API_URL = "https://api.nimbasms.com/v1/messages";
 
 serve(async (req: Request) => {
+  // Verify the request comes from Supabase Auth
+  const hookSecret = Deno.env.get("HOOK_SECRET") ?? "";
+  const authHeader = req.headers.get("Authorization") ?? "";
+  if (!hookSecret || authHeader !== `Bearer ${hookSecret}`) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   const payload = await req.json();
 
   const phone: string = payload.user?.phone ?? "";
