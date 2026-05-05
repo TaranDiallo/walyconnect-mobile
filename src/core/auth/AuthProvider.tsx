@@ -47,19 +47,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setProfileLoaded(false);
-    supabase
-      .from("profiles")
-      .select("account_type, onboarding_complete")
-      .eq("user_id", session.user.id)
-      .single()
-      .then(({ data }) => {
+    void (async () => {
+      try {
+        const { data } = await supabase
+          .from("profiles")
+          .select("account_type, onboarding_complete")
+          .eq("user_id", session.user.id)
+          .single();
         setAccountType((data?.account_type as AccountType) ?? null);
         setOnboardingComplete(data?.onboarding_complete ?? false);
+      } finally {
         setProfileLoaded(true);
-      })
-      .catch(() => {
-        setProfileLoaded(true);
-      });
+      }
+    })();
   }, [session]);
 
   // Auth session listener

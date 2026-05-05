@@ -3,7 +3,6 @@ export { ArrivalMap } from "./ArrivalMap";
 export { Avatar } from "./Avatar";
 export { BrandMark } from "./BrandMark";
 export { Card } from "./Card";
-export { EmailConfirmationBanner } from "./EmailConfirmationBanner";
 export { Divider } from "./Divider";
 export { EmptyState } from "./EmptyState";
 export { ErrorBoundary } from "./ErrorBoundary";
