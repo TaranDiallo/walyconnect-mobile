@@ -12,6 +12,14 @@ import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<AuthStackParamList>;
 
+// "622930024" → "622 93 00 24"
+function formatPhone(raw: string): string {
+  if (raw.length <= 3) return raw;
+  if (raw.length <= 5) return `${raw.slice(0, 3)} ${raw.slice(3)}`;
+  if (raw.length <= 7) return `${raw.slice(0, 3)} ${raw.slice(3, 5)} ${raw.slice(5)}`;
+  return `${raw.slice(0, 3)} ${raw.slice(3, 5)} ${raw.slice(5, 7)} ${raw.slice(7)}`;
+}
+
 export function PhoneEntryScreen() {
   const navigation = useNavigation<Nav>();
   const [digits, setDigits] = useState("");
@@ -44,11 +52,11 @@ export function PhoneEntryScreen() {
           <View style={styles.divider} />
           <TextInput
             style={styles.digitInput}
-            value={digits}
-            onChangeText={(t) => setDigits(t.replace(/\D/g, ""))}
+            value={formatPhone(digits)}
+            onChangeText={(t) => setDigits(t.replace(/\D/g, "").slice(0, 9))}
             keyboardType="phone-pad"
-            maxLength={9}
-            placeholder="6XX XXX XXX"
+            maxLength={12}
+            placeholder="6XX XX XX XX"
             placeholderTextColor={colors.textTertiary}
           />
         </View>
