@@ -27,8 +27,12 @@ export function SignupClientScreen() {
       setError("Veuillez entrer votre nom complet.");
       return;
     }
-    if (!hasSupabaseConfig || !supabase || !user) {
+    if (!hasSupabaseConfig || !supabase) {
       setError("Non disponible en mode démo.");
+      return;
+    }
+    if (!user) {
+      console.error("[SignupClientScreen] handleSubmit called with no authenticated user");
       return;
     }
     setLoading(true);

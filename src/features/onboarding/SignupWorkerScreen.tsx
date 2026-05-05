@@ -28,8 +28,12 @@ export function SignupWorkerScreen() {
       setError("Tous les champs sont obligatoires.");
       return;
     }
-    if (!hasSupabaseConfig || !supabase || !user) {
+    if (!hasSupabaseConfig || !supabase) {
       setError("Non disponible en mode démo.");
+      return;
+    }
+    if (!user) {
+      console.error("[SignupWorkerScreen] handleSubmit called with no authenticated user");
       return;
     }
     setLoading(true);
@@ -45,12 +49,15 @@ export function SignupWorkerScreen() {
         .eq("user_id", user.id);
       if (profileError) throw profileError;
 
-      const { error: wpError } = await supabase.from("worker_profiles").upsert({
-        user_id: user.id,
-        headline: trade.trim(),
-        is_available: false,
-        verification_status: "pending",
-      });
+      const { error: wpError } = await supabase.from("worker_profiles").upsert(
+        {
+          user_id: user.id,
+          headline: trade.trim(),
+          is_available: false,
+          verification_status: "pending",
+        },
+        { onConflict: "user_id" }
+      );
       if (wpError) console.warn("[SignupWorkerScreen] worker_profiles upsert:", wpError.message);
 
       markOnboardingComplete();
