@@ -17,7 +17,7 @@ export function WelcomeScreen() {
   const { setDemoRole } = useAuth();
 
   return (
-    <Screen scroll={false} contentStyle={styles.screen}>
+    <Screen scroll={false} padded={false} contentStyle={styles.screen}>
       <View style={styles.brandRow}>
         <Image
           source={require("../../../assets/logos/walyConnect_logo.png")}
@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     paddingTop: spacing.xxl,
+    paddingHorizontal: spacing.xl,
     justifyContent: "space-between",
   },
   brandRow: { marginBottom: spacing.huge },
@@ -76,7 +77,6 @@ const styles = StyleSheet.create({
   heroSub: {
     ...typography.bodyLarge,
     color: colors.textSecondary,
-    lineHeight: 26,
   },
   actions: { gap: spacing.md, marginBottom: spacing.xl },
   demoNote: {
