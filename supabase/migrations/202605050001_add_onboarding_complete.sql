@@ -1,3 +1,3 @@
 -- supabase/migrations/202605050001_add_onboarding_complete.sql
-ALTER TABLE public.profiles
-  ADD COLUMN IF NOT EXISTS onboarding_complete BOOLEAN NOT NULL DEFAULT FALSE;
+alter table public.profiles
+  add column if not exists onboarding_complete boolean not null default false;
