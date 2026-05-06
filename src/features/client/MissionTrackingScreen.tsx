@@ -52,7 +52,19 @@ export function MissionTrackingScreen() {
         right={<StatusPill label="En route" variant="active" />}
       />
 
-      <ArrivalMap etaMinutes={activeMission.etaMinutes} />
+      <ArrivalMap />
+
+      {/* ETA */}
+      <Card style={styles.etaCard}>
+        <View style={styles.etaRow}>
+          <Ionicons name="time-outline" size={20} color={colors.primary} />
+          <View style={styles.etaCopy}>
+            <Text style={styles.etaLabel}>Arrivée estimée</Text>
+            <Text style={styles.etaSub}>{activeMission.workerName} est en route</Text>
+          </View>
+          <Text style={styles.etaValue}>{activeMission.etaMinutes} min</Text>
+        </View>
+      </Card>
 
       <Card style={styles.workerCard}>
         <View style={styles.workerRow}>
@@ -115,6 +127,19 @@ const styles = StyleSheet.create({
   screen: {
     paddingTop: spacing.lg
   },
+  etaCard: {
+    marginTop: spacing.md,
+    marginBottom: spacing.md,
+  },
+  etaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  etaCopy: { flex: 1 },
+  etaLabel: { ...typography.label, color: colors.text },
+  etaSub: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
+  etaValue: { ...typography.title, color: colors.primary },
   workerCard: {
     marginBottom: spacing.md
   },
