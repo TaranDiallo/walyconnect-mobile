@@ -1,7 +1,10 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import { StyleSheet, Text, View } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Ionicons } from "@expo/vector-icons";
 import { AppButton } from "@/shared/components/AppButton";
 import { ArrivalMap } from "@/shared/components/ArrivalMap";
+import { Avatar } from "@/shared/components/Avatar";
 import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
@@ -9,23 +12,43 @@ import { StatusPill } from "@/shared/components/StatusPill";
 import { fixedActiveMission } from "@/data/fixtures";
 import { useMissionTracking } from "@/features/client/hooks/useMissionTracking";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { RootStackParamList } from "@/core/navigation/types";
 
 const steps = ["Demande confirmée", "Travailleur en route", "Validation"];
 type MissionRoute = RouteProp<RootStackParamList, "MissionTracking">;
+type Nav = NativeStackNavigationProp<RootStackParamList>;
+
+const STATUS_STEP: Record<string, number> = {
+  draft: 0, searching: 0, proposed: 0, accepted: 0,
+  en_route: 1, arrived: 1, in_progress: 1,
+  worker_done: 2, client_confirmed: 2, closed: 2,
+};
+
+function getStepState(stepIndex: number, status: string): "done" | "active" | "pending" {
+  const current = STATUS_STEP[status] ?? 0;
+  if (stepIndex < current) return "done";
+  if (stepIndex === current) return "active";
+  return "pending";
+}
 
 export function MissionTrackingScreen() {
-  const navigation = useNavigation<any>();
+  const navigation = useNavigation<Nav>();
   const route = useRoute<MissionRoute>();
   const source = route.params?.source ?? "client";
   const { data: missionData } = useMissionTracking();
   const activeMission = missionData ?? fixedActiveMission;
+  const canGoBack = navigation.canGoBack();
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title="Mission en cours" subtitle={activeMission.address} right={<StatusPill label="En route" variant="active" />} />
+      <ScreenHeader
+        title="Mission en cours"
+        subtitle={activeMission.address}
+        onBack={canGoBack ? () => navigation.goBack() : undefined}
+        right={<StatusPill label="En route" variant="active" />}
+      />
 
       <ArrivalMap etaMinutes={activeMission.etaMinutes} />
 
@@ -37,14 +60,15 @@ export function MissionTrackingScreen() {
 
       <Card style={styles.workerCard}>
         <View style={styles.workerRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>M</Text>
-          </View>
+          <Avatar name={activeMission.workerName} size={46} />
           <View style={styles.workerCopy}>
             <Text style={styles.workerName}>{activeMission.workerName}</Text>
             <Text style={styles.workerMeta}>{activeMission.workerTrade}</Text>
           </View>
-          <Text style={styles.rating}>4.9</Text>
+          <View style={styles.ratingRow}>
+            <Ionicons name="star" size={13} color={colors.rating} />
+            <Text style={styles.rating}>4.9</Text>
+          </View>
         </View>
         <View style={styles.actions}>
           <AppButton
@@ -59,112 +83,153 @@ export function MissionTrackingScreen() {
 
       <Card style={styles.progressCard}>
         <Text style={styles.sectionTitle}>Suivi</Text>
-        {steps.map((step, index) => (
-          <View key={step} style={styles.stepRow}>
-            <View style={[styles.stepDot, index < 2 && styles.stepDotDone]} />
-            <Text style={[styles.stepText, index < 2 && styles.stepTextDone]}>{step}</Text>
-          </View>
-        ))}
+        {steps.map((step, index) => {
+          const state = getStepState(index, activeMission.status);
+          const isLast = index === steps.length - 1;
+          return (
+            <View key={step} style={styles.stepItem}>
+              <View style={styles.stepIndicator}>
+                <View style={[
+                  styles.stepDot,
+                  state === "done" && styles.stepDotDone,
+                  state === "active" && styles.stepDotActive,
+                ]} />
+                {!isLast && (
+                  <View style={[styles.stepConnector, state === "done" && styles.stepConnectorDone]} />
+                )}
+              </View>
+              <Text style={[
+                styles.stepLabel,
+                state === "done" && styles.stepLabelDone,
+                state === "active" && styles.stepLabelActive,
+              ]}>
+                {step}
+              </Text>
+            </View>
+          );
+        })}
       </Card>
 
-      <AppButton label="Valider le travail" variant="secondary" />
-      <AppButton label="Retour accueil" variant="ghost" onPress={() => navigation.navigate("ClientTabs")} />
+      <AppButton label="Valider le travail" variant="secondary" style={styles.validateButton} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
-    paddingTop: 16
+    paddingTop: spacing.lg
   },
   arrivalCard: {
-    marginBottom: 12
+    marginBottom: spacing.md
   },
   arrivalLabel: {
-    color: colors.muted,
-    fontWeight: "800"
+    ...typography.label,
+    color: colors.textSecondary
   },
   arrivalValue: {
+    ...typography.display,
     color: colors.text,
-    fontSize: 34,
-    fontWeight: "900",
-    marginTop: 4
+    marginTop: spacing.xs
   },
   arrivalText: {
-    color: colors.muted,
-    marginTop: 3
+    ...typography.body,
+    color: colors.textSecondary,
+    marginTop: spacing.xs
   },
   workerCard: {
-    marginBottom: 12
+    marginBottom: spacing.md
   },
   workerRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12
-  },
-  avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.sm,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center"
-  },
-  avatarText: {
-    color: colors.white,
-    fontWeight: "900"
+    gap: spacing.md
   },
   workerCopy: {
     flex: 1
   },
   workerName: {
-    color: colors.text,
-    fontWeight: "900"
+    ...typography.bodyMedium,
+    color: colors.text
   },
   workerMeta: {
-    color: colors.muted,
-    marginTop: 3
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: spacing.xs
+  },
+  ratingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs
   },
   rating: {
-    color: colors.text,
-    fontWeight: "900"
+    ...typography.captionStrong,
+    color: colors.text
   },
   actions: {
     flexDirection: "row",
-    gap: 10,
-    marginTop: 14
+    gap: spacing.sm,
+    marginTop: spacing.lg
   },
   actionButton: {
     flex: 1
   },
   progressCard: {
-    marginBottom: 16
+    marginBottom: spacing.lg
   },
   sectionTitle: {
     ...typography.h2,
     color: colors.text,
-    marginBottom: 12
+    marginBottom: spacing.md
   },
-  stepRow: {
+  stepItem: {
     flexDirection: "row",
+    gap: spacing.md,
+    alignItems: "flex-start",
+  },
+  stepIndicator: {
     alignItems: "center",
-    gap: 10,
-    paddingVertical: 8
+    width: 12,
   },
   stepDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.borderStrong
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
   },
   stepDotDone: {
-    backgroundColor: colors.primary
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
-  stepText: {
-    color: colors.muted,
-    fontWeight: "800"
+  stepDotActive: {
+    backgroundColor: colors.primarySubtle,
+    borderColor: colors.primary,
   },
-  stepTextDone: {
-    color: colors.text
+  stepConnector: {
+    width: 2,
+    minHeight: spacing.xl,
+    flex: 1,
+    backgroundColor: colors.border,
+    marginTop: spacing.xs,
+    marginBottom: spacing.xs,
+  },
+  stepConnectorDone: {
+    backgroundColor: colors.primary,
+  },
+  stepLabel: {
+    ...typography.label,
+    color: colors.textTertiary,
+    flex: 1,
+    paddingBottom: spacing.lg,
+  },
+  stepLabelDone: {
+    color: colors.textSecondary,
+  },
+  stepLabelActive: {
+    color: colors.text,
+  },
+  validateButton: {
+    marginTop: spacing.xs
   }
 });

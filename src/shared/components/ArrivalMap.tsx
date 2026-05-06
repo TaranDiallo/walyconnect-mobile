@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
+import { typography } from "@/shared/theme/typography";
 
 type ArrivalMapProps = {
   etaMinutes: number;
@@ -34,10 +35,10 @@ export function ArrivalMap({ etaMinutes, distanceKm = 1.2 }: ArrivalMapProps) {
 const styles = StyleSheet.create({
   map: {
     height: 230,
-    borderRadius: radii.sm,
+    borderRadius: radii.lg,
     backgroundColor: colors.surfaceAlt,
     overflow: "hidden",
-    marginBottom: 12
+    marginBottom: spacing.md
   },
   street: {
     position: "absolute",
@@ -100,17 +101,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 12
+    padding: spacing.md
   },
   infoLabel: {
-    color: colors.muted,
-    fontSize: 12,
-    fontWeight: "800"
+    ...typography.overline,
+    color: colors.textTertiary
   },
   infoValue: {
+    ...typography.h2,
     color: colors.text,
-    fontSize: 18,
-    fontWeight: "900",
-    marginTop: 2
+    marginTop: spacing.xs
   }
 });
