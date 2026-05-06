@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { Avatar } from "@/shared/components/Avatar";
 import { AppButton } from "@/shared/components/AppButton";
@@ -29,19 +30,24 @@ export function ClientHomeScreen() {
 
   const { data: workers, isLoading } = useNearbyWorkers();
   const { data: categories } = useServiceCategories();
+  const { data: profile } = useProfile();
   const availableWorkers = (workers ?? []).filter((w) => w.available);
 
-  const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ?? "Alpha";
+  const rawName =
+    profile?.full_name ??
+    (user?.user_metadata?.full_name as string | undefined) ??
+    "";
+  const firstName = rawName.split(" ")[0];
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.eyebrow}>Bonjour {firstName}</Text>
+          <Text style={styles.eyebrow}>{firstName ? `Bonjour ${firstName}` : "Bonjour"}</Text>
           <Text style={styles.title}>De quoi avez-vous besoin ?</Text>
         </View>
-        <Avatar name={user?.user_metadata?.full_name as string ?? firstName} size={42} />
+        <Avatar name={rawName || "?"} size={42} />
       </View>
 
       {/* Location */}
@@ -63,7 +69,7 @@ export function ClientHomeScreen() {
       />
 
       {/* Categories */}
-      <Text style={[styles.sectionTitle, { marginBottom: spacing.md }]}>Services</Text>
+      <Text style={styles.servicesTitle}>Services</Text>
       <View style={styles.categoryGrid}>
         {(categories ?? []).map((cat) => (
           <Pressable
@@ -162,7 +168,7 @@ const styles = StyleSheet.create({
   locationCopy: { flex: 1 },
   locationLabel: { ...typography.overline, color: colors.textTertiary },
   locationText: { ...typography.bodyMedium, color: colors.text, marginTop: 2 },
-  searchInput: { height: 50, marginBottom: spacing.xxl, borderRadius: radii.md },
+  searchInput: { height: 50, marginBottom: spacing.xxxl, borderRadius: radii.md },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -170,6 +176,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitle: { ...typography.h2, color: colors.text },
+  servicesTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.xl },
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
