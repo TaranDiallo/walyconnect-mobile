@@ -7,7 +7,7 @@ import { useAuth } from "@/core/auth/AuthProvider";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useDeleteAccount } from "@/features/profile/hooks/useDeleteAccount";
 import { useNotificationPrefs } from "@/features/profile/hooks/useNotificationPrefs";
-import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { ProfileIdentityCard } from "@/shared/components/ProfileIdentityCard";
@@ -17,7 +17,6 @@ import { StatusPill } from "@/shared/components/StatusPill";
 import { colors } from "@/shared/theme/colors";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
-import type { VerificationStatus } from "@/shared/types/database";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -31,12 +30,6 @@ type ProfileSetting = {
   toggle?: { value: boolean; onToggle: (next: boolean) => void };
   tappable?: boolean;
   onPress?: () => void;
-};
-
-const VERIFICATION_PILL: Record<VerificationStatus, { label: string; variant: PillVariant }> = {
-  pending:  { label: "En attente", variant: "neutral" },
-  verified: { label: "Vérifié",    variant: "success" },
-  rejected: { label: "Refusé",     variant: "danger"  },
 };
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -86,7 +79,6 @@ export function ProfileScreen() {
 
   const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile({ enabled: isWorker });
-  const toggleAvailability = useToggleAvailability();
   const notifPrefs = useNotificationPrefs();
   const deleteAccount = useDeleteAccount();
 
@@ -99,7 +91,7 @@ export function ProfileScreen() {
     toggle: { value: notifPrefs.enabled, onToggle: notifPrefs.toggle },
   };
 
-  // Client settings with live navigation callbacks
+  // Client settings
   const clientSettings: ProfileSetting[] = [
     notifSetting,
     { icon: "card-outline", label: "Moyen de paiement", value: "À configurer", tappable: true },
@@ -114,43 +106,8 @@ export function ProfileScreen() {
     },
   ];
 
-  // Worker settings built from live data (W1 + W2 + W3)
-  const workerSettings: ProfileSetting[] = isWorker ? [
-    {
-      icon: "radio-button-on-outline",
-      label: "Disponibilité",
-      toggle: {
-        value: workerProfile?.is_available ?? false,
-        onToggle: (next) => toggleAvailability.mutate(next),
-      },
-    },
-    {
-      icon: "navigate-outline",
-      label: "Rayon d'intervention",
-      value: `${workerProfile?.service_radius_km ?? "—"} km`,
-      tappable: true,
-    },
-    {
-      icon: "cash-outline",
-      label: "Tarif minimum",
-      value: workerProfile?.min_price
-        ? `${workerProfile.min_price.toLocaleString()} GNF`
-        : "Non défini",
-      tappable: true,
-    },
-    {
-      icon: "wallet-outline",
-      label: "Mode de paiement",
-      value: "Orange Money",
-      tappable: true,
-    },
-    {
-      icon: "shield-checkmark-outline",
-      label: "Vérification",
-      pill: VERIFICATION_PILL[workerProfile?.verification_status ?? "pending"],
-    },
-    notifSetting,
-  ] : [];
+  // Worker: only account-level preferences (work config lives in Métier tab)
+  const workerSettings: ProfileSetting[] = isWorker ? [notifSetting] : [];
 
   const roleSettings = isWorker ? workerSettings : clientSettings;
 
@@ -208,7 +165,7 @@ export function ProfileScreen() {
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title="Compte" />
+      <ScreenHeader title={isWorker ? "Compte" : "Profil"} />
 
       <ProfileIdentityCard
         name={displayName}
@@ -247,9 +204,7 @@ export function ProfileScreen() {
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>
-          {isWorker ? "Configuration prestataire" : "Configuration client"}
-        </Text>
+        <Text style={styles.sectionTitle}>Paramètres</Text>
         {roleSettings.map((item, i) => (
           <SettingRow key={item.label} item={item} isFirst={i === 0} />
         ))}
@@ -260,13 +215,15 @@ export function ProfileScreen() {
           label="Modifier mon profil"
           onPress={() => navigation.navigate("EditProfile")}
         />
-        <AppButton label="Déconnexion" variant="ghostDanger" onPress={confirmSignOut} />
-        <AppButton
-          label="Supprimer mon compte"
-          variant="ghostDanger"
-          onPress={confirmDeleteAccount}
-          loading={deleteAccount.isPending}
-        />
+        <View style={styles.dangerGroup}>
+          <AppButton label="Déconnexion" variant="ghostDanger" onPress={confirmSignOut} />
+          <AppButton
+            label="Supprimer mon compte"
+            variant="ghostDanger"
+            onPress={confirmDeleteAccount}
+            loading={deleteAccount.isPending}
+          />
+        </View>
       </View>
     </Screen>
   );
@@ -301,5 +258,6 @@ const styles = StyleSheet.create({
   settingValue: { ...typography.label, color: colors.textSecondary },
 
   pressed: { opacity: 0.7 },
-  actions: { gap: spacing.md },
+  actions: { gap: spacing.lg },
+  dangerGroup: { gap: spacing.xs },
 });

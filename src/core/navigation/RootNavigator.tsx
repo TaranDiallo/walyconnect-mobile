@@ -11,6 +11,7 @@ import { SignupClientScreen } from "@/features/onboarding/SignupClientScreen";
 import { SignupRoleScreen } from "@/features/onboarding/SignupRoleScreen";
 import { SignupWorkerScreen } from "@/features/onboarding/SignupWorkerScreen";
 import { WelcomeScreen } from "@/features/onboarding/WelcomeScreen";
+import { MissionHistoryScreen } from "@/features/client/MissionHistoryScreen";
 import { EditProfileScreen } from "@/features/profile/EditProfileScreen";
 import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
@@ -20,18 +21,16 @@ import { WorkerWalletScreen } from "@/features/worker/WorkerWalletScreen";
 import { FloatingTabBar } from "./FloatingTabBar";
 import { tabIcon } from "./tabIcon";
 import type {
+  AppTabParamList,
   AuthStackParamList,
-  ClientTabParamList,
   OnboardingStackParamList,
   RootStackParamList,
-  WorkerTabParamList,
 } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const OnboardingStack = createNativeStackNavigator<OnboardingStackParamList>();
-const ClientTab = createBottomTabNavigator<ClientTabParamList>();
-const WorkerTab = createBottomTabNavigator<WorkerTabParamList>();
+const AppTab = createBottomTabNavigator<AppTabParamList>();
 
 function AuthNavigator() {
   return (
@@ -53,67 +52,60 @@ function OnboardingNavigator() {
   );
 }
 
-function ClientTabs() {
-  return (
-    <ClientTab.Navigator
-      tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false }}
-    >
-      <ClientTab.Screen
-        name="ClientHome"
-        component={ClientHomeScreen}
-        options={{ title: "Accueil", tabBarIcon: tabIcon("search", "search-outline") }}
-      />
-      <ClientTab.Screen
-        name="ClientMissions"
-        component={MissionTrackingScreen}
-        options={{ title: "Mission", tabBarIcon: tabIcon("location", "location-outline") }}
-      />
-      <ClientTab.Screen
-        name="ClientProfile"
-        component={ProfileScreen}
-        options={{ title: "Profil", tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
-      />
-    </ClientTab.Navigator>
-  );
-}
+function AppTabs() {
+  const { demoRole, accountType } = useAuth();
+  const isWorker = demoRole === "worker" || accountType === "worker";
 
-function WorkerTabs() {
   return (
-    <WorkerTab.Navigator
+    <AppTab.Navigator
       tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{ headerShown: false }}
     >
-      <WorkerTab.Screen
-        name="WorkerHome"
-        component={WorkerHomeScreen}
-        options={{ title: "Demandes", tabBarIcon: tabIcon("briefcase", "briefcase-outline") }}
-      />
-      <WorkerTab.Screen
-        name="WorkerWallet"
-        component={WorkerWalletScreen}
-        options={{ title: "Gains", tabBarIcon: tabIcon("wallet", "wallet-outline") }}
-      />
-      <WorkerTab.Screen
-        name="WorkerProfileHome"
-        component={WorkerProfileScreen}
-        options={{ title: "Métier", tabBarIcon: tabIcon("construct", "construct-outline") }}
-      />
-      <WorkerTab.Screen
-        name="WorkerAccount"
+      {isWorker ? (
+        <>
+          <AppTab.Screen
+            name="WorkerHome"
+            component={WorkerHomeScreen}
+            options={{ title: "Demandes", tabBarIcon: tabIcon("briefcase", "briefcase-outline") }}
+          />
+          <AppTab.Screen
+            name="WorkerWallet"
+            component={WorkerWalletScreen}
+            options={{ title: "Portefeuille", tabBarIcon: tabIcon("wallet", "wallet-outline") }}
+          />
+          <AppTab.Screen
+            name="WorkerProfileHome"
+            component={WorkerProfileScreen}
+            options={{ title: "Métier", tabBarIcon: tabIcon("construct", "construct-outline") }}
+          />
+        </>
+      ) : (
+        <>
+          <AppTab.Screen
+            name="ClientHome"
+            component={ClientHomeScreen}
+            options={{ title: "Accueil", tabBarIcon: tabIcon("search", "search-outline") }}
+          />
+          <AppTab.Screen
+            name="ClientMissions"
+            component={MissionTrackingScreen}
+            options={{ title: "Mission", tabBarIcon: tabIcon("location", "location-outline") }}
+          />
+        </>
+      )}
+      <AppTab.Screen
+        name="AppProfile"
         component={ProfileScreen}
-        options={{ title: "Compte", tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
+        options={{ title: isWorker ? "Compte" : "Profil", tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
       />
-    </WorkerTab.Navigator>
+    </AppTab.Navigator>
   );
 }
 
 export function RootNavigator() {
-  const { session, demoRole, loading, accountType, onboardingComplete } = useAuth();
+  const { session, demoRole, loading, onboardingComplete } = useAuth();
 
   if (loading) return null;
-
-  const isWorker = demoRole === "worker" || accountType === "worker";
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
@@ -121,24 +113,16 @@ export function RootNavigator() {
         <Stack.Screen name="Auth" component={AuthNavigator} />
       ) : !demoRole && !onboardingComplete ? (
         <Stack.Screen name="Onboarding" component={OnboardingNavigator} />
-      ) : isWorker ? (
-        <>
-          <Stack.Screen name="WorkerTabs" component={WorkerTabs} />
-          <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
-          <Stack.Screen name="MissionChat" component={MissionChatScreen} />
-          <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
-          <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-          <Stack.Screen name="Notifications" component={NotificationsScreen} />
-        </>
       ) : (
         <>
-          <Stack.Screen name="ClientTabs" component={ClientTabs} />
+          <Stack.Screen name="AppTabs" component={AppTabs} />
           <Stack.Screen name="RequestDetails" component={RequestDetailsScreen} />
           <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
           <Stack.Screen name="MissionChat" component={MissionChatScreen} />
           <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
+          <Stack.Screen name="MissionHistory" component={MissionHistoryScreen} />
         </>
       )}
     </Stack.Navigator>

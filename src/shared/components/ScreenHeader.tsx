@@ -11,21 +11,24 @@ type ScreenHeaderProps = {
   subtitle?: string;
   onBack?: () => void;
   right?: ReactNode;
+  titleAlign?: "center" | "left";
 };
 
-export function ScreenHeader({ eyebrow, title, subtitle, onBack, right }: ScreenHeaderProps) {
+export function ScreenHeader({ eyebrow, title, subtitle, onBack, right, titleAlign = "center" }: ScreenHeaderProps) {
+  const isLeft = titleAlign === "left";
+
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, isLeft && styles.headerLeft]}>
       {onBack ? (
         <Pressable style={styles.backButton} onPress={onBack} accessibilityRole="button">
           <Ionicons name="arrow-back" color={colors.textTertiary} size={22} />
         </Pressable>
       ) : null}
 
-      <View style={styles.copy}>
-        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      <View style={[styles.copy, isLeft && styles.copyLeft]}>
+        {eyebrow ? <Text style={[styles.eyebrow, isLeft && styles.textLeft]}>{eyebrow}</Text> : null}
+        <Text style={[styles.title, isLeft && styles.textLeft]}>{title}</Text>
+        {subtitle ? <Text style={[styles.subtitle, isLeft && styles.textLeft]}>{subtitle}</Text> : null}
       </View>
 
       {right ? <View style={styles.right}>{right}</View> : null}
@@ -43,6 +46,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  headerLeft: {
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+  },
   backButton: {
     position: "absolute",
     left: 0,
@@ -55,6 +62,10 @@ const styles = StyleSheet.create({
   copy: {
     alignItems: "center",
     paddingHorizontal: 52,
+  },
+  copyLeft: {
+    alignItems: "flex-start",
+    paddingHorizontal: 0,
   },
   eyebrow: {
     ...typography.overline,
@@ -73,6 +84,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 4,
     textAlign: "center",
+  },
+  textLeft: {
+    textAlign: "left",
   },
   right: {
     position: "absolute",

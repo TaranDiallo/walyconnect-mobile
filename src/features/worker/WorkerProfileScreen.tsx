@@ -1,37 +1,123 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { StyleSheet, Switch, Text, View } from "react-native";
+import type { RootStackParamList } from "@/core/navigation/types";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
+import { ProfileIdentityCard } from "@/shared/components/ProfileIdentityCard";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { colors } from "@/shared/theme/colors";
-import { radii } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
+import type { VerificationStatus } from "@/shared/types/database";
 
-const skills = ["Plomberie", "Installation", "Réparation"];
-const zones = ["Ratoma", "Kipé", "Nongo"];
+const SKILLS = ["Plomberie", "Installation", "Réparation"];
+const ZONES = ["Ratoma", "Kipé", "Nongo"];
+
+const VERIFICATION_PILL: Record<VerificationStatus, { label: string; variant: "neutral" | "success" | "danger" | "warning" }> = {
+  pending:  { label: "À vérifier", variant: "warning" },
+  verified: { label: "Vérifié",    variant: "success" },
+  rejected: { label: "Refusé",     variant: "danger"  },
+};
+
+// ── Local config row ──────────────────────────────────────────────────────────
+
+type ConfigRowProps = {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  value?: string;
+  toggle?: { value: boolean; onToggle: (next: boolean) => void };
+  isFirst?: boolean;
+};
+
+function ConfigRow({ icon, label, value, toggle, isFirst = false }: ConfigRowProps) {
+  return (
+    <View style={[styles.configRow, !isFirst && styles.configRowBorder]}>
+      <Ionicons name={icon} size={20} color={colors.textTertiary} />
+      <Text style={styles.configLabel}>{label}</Text>
+      {toggle ? (
+        <Switch
+          value={toggle.value}
+          onValueChange={toggle.onToggle}
+          trackColor={{ false: colors.borderStrong, true: colors.primary }}
+          thumbColor={colors.surface}
+          ios_backgroundColor={colors.borderStrong}
+        />
+      ) : (
+        <Text style={styles.configValue}>{value}</Text>
+      )}
+    </View>
+  );
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
 
 export function WorkerProfileScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { data: profile } = useProfile();
+  const { data: workerProfile } = useWorkerProfile();
+  const toggleAvailability = useToggleAvailability();
+
+  const displayName = profile?.full_name ?? "—";
+  const displayCity = profile?.city ?? "Conakry";
+  const verificationStatus = workerProfile?.verification_status ?? "pending";
+  const verificationPill = VERIFICATION_PILL[verificationStatus];
+  const meta = workerProfile?.headline ?? `Prestataire · ${displayCity}`;
+
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title="Profil métier" subtitle="Ce que les clients voient avant de réserver." />
+      <ScreenHeader
+        title="Profil métier"
+        subtitle="Ce que les clients voient avant de réserver."
+      />
 
-      <Card style={styles.identityCard}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>M</Text>
-        </View>
-        <View style={styles.identityCopy}>
-          <Text style={styles.name}>Mamadou Diallo</Text>
-          <Text style={styles.meta}>Plombier · Conakry</Text>
-        </View>
-        <StatusPill label="À vérifier" variant="warning" />
+      <ProfileIdentityCard
+        name={displayName}
+        meta={meta}
+        pillLabel={verificationPill.label}
+        pillVariant={verificationPill.variant}
+        style={styles.identityCard}
+      />
+
+      <Card style={styles.card}>
+        <Text style={styles.sectionTitle}>Configuration</Text>
+        <ConfigRow
+          icon="radio-button-on-outline"
+          label="Disponibilité"
+          toggle={{
+            value: workerProfile?.is_available ?? false,
+            onToggle: (next) => toggleAvailability.mutate(next),
+          }}
+          isFirst
+        />
+        <ConfigRow
+          icon="navigate-outline"
+          label="Rayon d'intervention"
+          value={`${workerProfile?.service_radius_km ?? "—"} km`}
+        />
+        <ConfigRow
+          icon="cash-outline"
+          label="Tarif minimum"
+          value={workerProfile?.min_price
+            ? `${workerProfile.min_price.toLocaleString()} GNF`
+            : "Non défini"}
+        />
+        <ConfigRow
+          icon="wallet-outline"
+          label="Mode de paiement"
+          value="Orange Money"
+        />
       </Card>
 
-      <Card style={styles.sectionCard}>
+      <Card style={styles.card}>
         <Text style={styles.sectionTitle}>Services</Text>
         <View style={styles.chipRow}>
-          {skills.map((skill) => (
+          {SKILLS.map((skill) => (
             <View key={skill} style={styles.chip}>
               <Text style={styles.chipText}>{skill}</Text>
             </View>
@@ -39,11 +125,11 @@ export function WorkerProfileScreen() {
         </View>
       </Card>
 
-      <Card style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Zone</Text>
+      <Card style={styles.card}>
+        <Text style={styles.sectionTitle}>Zone d'intervention</Text>
         <Text style={styles.bodyText}>Rayon de 8 km autour de Ratoma.</Text>
         <View style={styles.chipRow}>
-          {zones.map((zone) => (
+          {ZONES.map((zone) => (
             <View key={zone} style={styles.chip}>
               <Text style={styles.chipText}>{zone}</Text>
             </View>
@@ -51,96 +137,66 @@ export function WorkerProfileScreen() {
         </View>
       </Card>
 
-      <Card style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Documents</Text>
+      <Card style={styles.card}>
+        <Text style={styles.sectionTitle}>Vérification d'identité</Text>
+        <Text style={styles.bodyText}>
+          Soumettez une pièce d'identité valide pour accéder aux missions vérifiées.
+        </Text>
         <View style={styles.documentRow}>
-          <Ionicons name="id-card-outline" color={colors.text} size={20} />
-          <Text style={styles.documentText}>{"Pièce d'identité"}</Text>
+          <Ionicons name="id-card-outline" color={colors.textTertiary} size={20} />
+          <Text style={styles.documentLabel}>Pièce d'identité</Text>
           <StatusPill label="Reçu" variant="active" />
-        </View>
-        <View style={styles.documentRow}>
-          <Ionicons name="images-outline" color={colors.text} size={20} />
-          <Text style={styles.documentText}>Photos de réalisations</Text>
-          <StatusPill label="3" variant="neutral" />
         </View>
       </Card>
 
-      <AppButton label="Modifier mon profil" />
+      <AppButton
+        label="Modifier mon profil"
+        onPress={() => navigation.navigate("EditProfile")}
+        style={styles.cta}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    paddingTop: 16
-  },
-  identityCard: {
+  screen: { paddingTop: spacing.lg },
+  identityCard: { marginBottom: spacing.md },
+  card: { marginBottom: spacing.md },
+  cta: { marginBottom: spacing.xl },
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+  bodyText: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
+
+  configRow: {
+    minHeight: 52,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 12
+    gap: spacing.md,
   },
-  avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: radii.sm,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center"
+  configRowBorder: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
-  avatarText: {
-    color: colors.white,
-    fontWeight: "900",
-    fontSize: 18
-  },
-  identityCopy: {
-    flex: 1
-  },
-  name: {
-    color: colors.text,
-    fontSize: 17,
-    fontWeight: "900"
-  },
-  meta: {
-    color: colors.muted,
-    marginTop: 3
-  },
-  sectionCard: {
-    marginBottom: 12
-  },
-  sectionTitle: {
-    ...typography.h2,
-    color: colors.text,
-    marginBottom: 12
-  },
-  bodyText: {
-    color: colors.muted,
-    marginBottom: 12
-  },
+  configLabel: { flex: 1, ...typography.bodyMedium, color: colors.text },
+  configValue: { ...typography.label, color: colors.textSecondary },
+
   chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8
+    gap: spacing.sm,
   },
   chip: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 8
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  chipText: {
-    color: colors.text,
-    fontWeight: "800"
-  },
+  chipText: { ...typography.captionStrong, color: colors.text },
+
   documentRow: {
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    paddingVertical: 10
+    gap: spacing.md,
   },
-  documentText: {
-    flex: 1,
-    color: colors.text,
-    fontWeight: "800"
-  }
+  documentLabel: { flex: 1, ...typography.bodyMedium, color: colors.text },
 });
