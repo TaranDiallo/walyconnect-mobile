@@ -8,10 +8,9 @@ import { Avatar } from "@/shared/components/Avatar";
 import { Card } from "@/shared/components/Card";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
-import { StatusPill } from "@/shared/components/StatusPill";
 import { fixedActiveMission } from "@/data/fixtures";
 import { useMissionTracking } from "@/features/client/hooks/useMissionTracking";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { RootStackParamList } from "@/core/navigation/types";
@@ -38,6 +37,7 @@ function getStepState(stepIndex: number, status: string): "done" | "active" | "p
 export function MissionTrackingScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<MissionRoute>();
+  const colors = useColors();
   const source = route.params?.source ?? "client";
   const { data: missionData } = useMissionTracking();
   const activeMission = missionData ?? fixedActiveMission;
@@ -49,7 +49,6 @@ export function MissionTrackingScreen() {
         title="Mission en cours"
         subtitle={activeMission.address}
         onBack={canGoBack ? () => navigation.goBack() : undefined}
-        right={<StatusPill label="En route" variant="active" />}
       />
 
       <ArrivalMap />
@@ -59,10 +58,10 @@ export function MissionTrackingScreen() {
         <View style={styles.etaRow}>
           <Ionicons name="time-outline" size={20} color={colors.primary} />
           <View style={styles.etaCopy}>
-            <Text style={styles.etaLabel}>Arrivée estimée</Text>
-            <Text style={styles.etaSub}>{activeMission.workerName} est en route</Text>
+            <Text style={[styles.etaLabel, { color: colors.text }]}>Arrivée estimée</Text>
+            <Text style={[styles.etaSub, { color: colors.textSecondary }]}>{activeMission.workerName} est en route</Text>
           </View>
-          <Text style={styles.etaValue}>{activeMission.etaMinutes} min</Text>
+          <Text style={[styles.etaValue, { color: colors.primary }]}>{activeMission.etaMinutes} min</Text>
         </View>
       </Card>
 
@@ -70,12 +69,12 @@ export function MissionTrackingScreen() {
         <View style={styles.workerRow}>
           <Avatar name={activeMission.workerName} size={46} />
           <View style={styles.workerCopy}>
-            <Text style={styles.workerName}>{activeMission.workerName}</Text>
-            <Text style={styles.workerMeta}>{activeMission.workerTrade}</Text>
+            <Text style={[styles.workerName, { color: colors.text }]}>{activeMission.workerName}</Text>
+            <Text style={[styles.workerMeta, { color: colors.textSecondary }]}>{activeMission.workerTrade}</Text>
           </View>
           <View style={styles.ratingRow}>
             <Ionicons name="star" size={13} color={colors.rating} />
-            <Text style={styles.rating}>4.9</Text>
+            <Text style={[styles.rating, { color: colors.text }]}>4.9</Text>
           </View>
         </View>
         <View style={styles.actions}>
@@ -90,7 +89,7 @@ export function MissionTrackingScreen() {
       </Card>
 
       <Card style={styles.progressCard}>
-        <Text style={styles.sectionTitle}>Suivi</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Suivi</Text>
         {steps.map((step, index) => {
           const state = getStepState(index, activeMission.status);
           const isLast = index === steps.length - 1;
@@ -99,17 +98,23 @@ export function MissionTrackingScreen() {
               <View style={styles.stepIndicator}>
                 <View style={[
                   styles.stepDot,
-                  state === "done" && styles.stepDotDone,
-                  state === "active" && styles.stepDotActive,
+                  { borderColor: colors.borderStrong, backgroundColor: colors.surface },
+                  state === "done" && { backgroundColor: colors.primary, borderColor: colors.primary },
+                  state === "active" && { backgroundColor: colors.primarySubtle, borderColor: colors.primary },
                 ]} />
                 {!isLast && (
-                  <View style={[styles.stepConnector, state === "done" && styles.stepConnectorDone]} />
+                  <View style={[
+                    styles.stepConnector,
+                    { backgroundColor: colors.border },
+                    state === "done" && { backgroundColor: colors.primary },
+                  ]} />
                 )}
               </View>
               <Text style={[
                 styles.stepLabel,
-                state === "done" && styles.stepLabelDone,
-                state === "active" && styles.stepLabelActive,
+                { color: colors.textTertiary },
+                state === "done" && { color: colors.textSecondary },
+                state === "active" && { color: colors.text },
               ]}>
                 {step}
               </Text>
@@ -124,116 +129,43 @@ export function MissionTrackingScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    paddingTop: spacing.lg
-  },
-  etaCard: {
-    marginTop: spacing.md,
-    marginBottom: spacing.md,
-  },
-  etaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
+  screen: { paddingTop: spacing.lg },
+  etaCard: { marginTop: spacing.md, marginBottom: spacing.md },
+  etaRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   etaCopy: { flex: 1 },
-  etaLabel: { ...typography.label, color: colors.text },
-  etaSub: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
-  etaValue: { ...typography.title, color: colors.primary },
-  workerCard: {
-    marginBottom: spacing.md
-  },
-  workerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md
-  },
-  workerCopy: {
-    flex: 1
-  },
-  workerName: {
-    ...typography.bodyMedium,
-    color: colors.text
-  },
-  workerMeta: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xs
-  },
-  ratingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs
-  },
-  rating: {
-    ...typography.captionStrong,
-    color: colors.text
-  },
-  actions: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    marginTop: spacing.lg
-  },
-  actionButton: {
-    flex: 1
-  },
-  progressCard: {
-    marginBottom: spacing.lg
-  },
-  sectionTitle: {
-    ...typography.h2,
-    color: colors.text,
-    marginBottom: spacing.md
-  },
-  stepItem: {
-    flexDirection: "row",
-    gap: spacing.md,
-    alignItems: "stretch",
-  },
-  stepIndicator: {
-    alignItems: "center",
-    width: 12,
-  },
+  etaLabel: { ...typography.label },
+  etaSub: { ...typography.caption, marginTop: spacing.xs },
+  etaValue: { ...typography.title },
+  workerCard: { marginBottom: spacing.md },
+  workerRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  workerCopy: { flex: 1 },
+  workerName: { ...typography.bodyMedium },
+  workerMeta: { ...typography.caption, marginTop: spacing.xs },
+  ratingRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  rating: { ...typography.captionStrong },
+  actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
+  actionButton: { flex: 1 },
+  progressCard: { marginBottom: spacing.lg },
+  sectionTitle: { ...typography.h2, marginBottom: spacing.md },
+  stepItem: { flexDirection: "row", gap: spacing.md, alignItems: "stretch" },
+  stepIndicator: { alignItems: "center", width: 12 },
   stepDot: {
     width: 12,
     height: 12,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  stepDotDone: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  stepDotActive: {
-    backgroundColor: colors.primarySubtle,
-    borderColor: colors.primary,
   },
   stepConnector: {
     width: 2,
     minHeight: spacing.xl,
     flex: 1,
-    backgroundColor: colors.border,
     marginTop: spacing.xs,
     marginBottom: spacing.xs,
   },
-  stepConnectorDone: {
-    backgroundColor: colors.primary,
-  },
   stepLabel: {
     ...typography.label,
-    color: colors.textTertiary,
     flex: 1,
     paddingBottom: spacing.lg,
   },
-  stepLabelDone: {
-    color: colors.textSecondary,
-  },
-  stepLabelActive: {
-    color: colors.text,
-  },
-  validateButton: {
-    marginTop: spacing.xs
-  }
+  validateButton: { marginTop: spacing.xs },
 });

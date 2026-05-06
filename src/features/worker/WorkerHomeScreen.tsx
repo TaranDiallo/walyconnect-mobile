@@ -14,7 +14,7 @@ import { HomeHeader } from "@/shared/components/HomeHeader";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -28,6 +28,7 @@ const URGENCY_VARIANT: Record<string, "danger" | "warning" | "neutral"> = {
 
 export function WorkerHomeScreen() {
   const navigation = useNavigation<Nav>();
+  const colors = useColors();
   const { user } = useAuth();
   const { data: workerProfile } = useWorkerProfile();
   const { data: profile } = useProfile();
@@ -55,14 +56,14 @@ export function WorkerHomeScreen() {
       <Card variant="flat" style={styles.zoneCard} padding={spacing.md}>
         <View style={styles.zoneRow}>
           <Ionicons name="location-outline" size={16} color={colors.primary} />
-          <Text style={styles.zoneText}>Ratoma, Conakry</Text>
-          <View style={styles.dot} />
+          <Text style={[styles.zoneText, { color: colors.textSecondary }]}>Ratoma, Conakry</Text>
+          <View style={[styles.dot, { backgroundColor: colors.borderStrong }]} />
           <Ionicons name="radio-button-on" size={14} color={colors.primary} />
-          <Text style={styles.zoneText}>{workerProfile?.service_radius_km ?? 8} km</Text>
+          <Text style={[styles.zoneText, { color: colors.textSecondary }]}>{workerProfile?.service_radius_km ?? 8} km</Text>
         </View>
       </Card>
 
-      <Text style={styles.sectionTitle}>
+      <Text style={[styles.sectionTitle, { color: colors.text }]}>
         {count} demande{count !== 1 ? "s" : ""} disponible{count !== 1 ? "s" : ""}
       </Text>
 
@@ -86,8 +87,8 @@ export function WorkerHomeScreen() {
           <Card key={req.id} variant="elevated" style={styles.requestCard}>
             <View style={styles.reqHeader}>
               <View style={styles.reqHeaderLeft}>
-                <Text style={styles.reqCategory}>{req.category}</Text>
-                <Text style={styles.reqTitle}>{req.title}</Text>
+                <Text style={[styles.reqCategory, { color: colors.primary }]}>{req.category}</Text>
+                <Text style={[styles.reqTitle, { color: colors.text }]}>{req.title}</Text>
               </View>
               <StatusPill
                 label={req.urgency}
@@ -97,13 +98,13 @@ export function WorkerHomeScreen() {
             <View style={styles.reqMeta}>
               <View style={styles.metaRow}>
                 <Ionicons name="location-outline" size={14} color={colors.textTertiary} />
-                <Text style={styles.metaText}>
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
                   {req.address} · {req.distanceKm} km
                 </Text>
               </View>
               <View style={styles.metaRow}>
                 <Ionicons name="cash-outline" size={14} color={colors.textTertiary} />
-                <Text style={styles.metaText}>{req.budget}</Text>
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>{req.budget}</Text>
               </View>
             </View>
             <View style={styles.actions}>
@@ -130,9 +131,9 @@ const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
   zoneCard: { marginBottom: spacing.xl },
   zoneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.borderStrong },
-  zoneText: { ...typography.caption, color: colors.textSecondary },
-  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+  dot: { width: 3, height: 3, borderRadius: 2 },
+  zoneText: { ...typography.caption },
+  sectionTitle: { ...typography.h2, marginBottom: spacing.md },
   requestCard: { marginBottom: spacing.md },
   reqHeader: {
     flexDirection: "row",
@@ -141,11 +142,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   reqHeaderLeft: { flex: 1, marginRight: spacing.sm },
-  reqCategory: { ...typography.overline, color: colors.primary, marginBottom: 3 },
-  reqTitle: { ...typography.h3, color: colors.text },
+  reqCategory: { ...typography.overline, marginBottom: 3 },
+  reqTitle: { ...typography.h3 },
   reqMeta: { gap: spacing.xs, marginBottom: spacing.md },
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-  metaText: { ...typography.caption, color: colors.textSecondary },
+  metaText: { ...typography.caption },
   actions: { flexDirection: "row", gap: 10 },
   actionBtn: { flex: 1, minHeight: 44 },
 });

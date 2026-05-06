@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View } from "react-native";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 
 type AvatarProps = {
   name: string;
@@ -8,6 +8,8 @@ type AvatarProps = {
 };
 
 export function Avatar({ name, uri, size = 44 }: AvatarProps) {
+  const colors = useColors();
+
   const initials = name
     .split(" ")
     .slice(0, 2)
@@ -28,8 +30,8 @@ export function Avatar({ name, uri, size = 44 }: AvatarProps) {
   }
 
   return (
-    <View style={[styles.base, styles.fallback, { width: size, height: size, borderRadius: radius }]}>
-      <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
+    <View style={[styles.base, { width: size, height: size, borderRadius: radius, backgroundColor: colors.primarySubtle }]}>
+      <Text style={[styles.initials, { fontSize, color: colors.primaryText }]}>{initials}</Text>
     </View>
   );
 }
@@ -40,11 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  fallback: {
-    backgroundColor: colors.primarySubtle,
-  },
   initials: {
-    color: colors.primaryText,
     fontWeight: "700",
     lineHeight: undefined,
   },

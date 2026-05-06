@@ -17,20 +17,24 @@ export function useNotificationPrefs() {
   }, []);
 
   const toggle = useCallback(async (next: boolean) => {
-    if (next) {
-      if (Platform.OS !== "web") {
-        const result = await Notifications.requestPermissionsAsync();
-        if (!(result as { granted?: boolean }).granted) {
-          Alert.alert(
-            "Notifications désactivées",
-            "Autorisez les notifications dans les réglages de votre appareil pour activer cette option.",
-            [{ text: "OK" }]
-          );
-          return;
-        }
+    // Flip the switch immediately for a fluid feel
+    setEnabled(next);
+
+    if (next && Platform.OS !== "web") {
+      const result = await Notifications.requestPermissionsAsync();
+      if (!(result as { granted?: boolean }).granted) {
+        // Permission denied — revert
+        setEnabled(false);
+        await AsyncStorage.setItem(STORAGE_KEY, "false");
+        Alert.alert(
+          "Notifications désactivées",
+          "Autorisez les notifications dans les réglages de votre appareil pour activer cette option.",
+          [{ text: "OK" }]
+        );
+        return;
       }
     }
-    setEnabled(next);
+
     await AsyncStorage.setItem(STORAGE_KEY, String(next));
   }, []);
 

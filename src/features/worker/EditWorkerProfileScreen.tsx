@@ -8,12 +8,13 @@ import { AppButton } from "@/shared/components/AppButton";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
 export function EditWorkerProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const colors = useColors();
   const { data: workerProfile } = useWorkerProfile();
   const updateWorkerProfile = useUpdateWorkerProfile();
 
@@ -90,7 +91,7 @@ export function EditWorkerProfileScreen() {
         />
       </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
       <AppButton
         label="Enregistrer"
         onPress={handleSave}
@@ -106,7 +107,6 @@ const styles = StyleSheet.create({
   form: { gap: spacing.lg, marginBottom: spacing.xl },
   errorText: {
     ...typography.caption,
-    color: colors.danger,
     textAlign: "center",
     marginBottom: spacing.md,
   },

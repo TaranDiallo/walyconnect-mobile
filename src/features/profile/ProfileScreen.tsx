@@ -15,7 +15,7 @@ import { ProfileIdentityCard } from "@/shared/components/ProfileIdentityCard";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -36,10 +36,12 @@ type ProfileSetting = {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function SettingRow({ item, isFirst }: { item: ProfileSetting; isFirst: boolean }) {
+  const colors = useColors();
+
   const rowContent = (
-    <View style={[styles.settingRow, !isFirst && styles.settingRowBorder]}>
+    <View style={[styles.settingRow, !isFirst && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
       <Ionicons name={item.icon} size={20} color={colors.textTertiary} />
-      <Text style={styles.settingLabel}>{item.label}</Text>
+      <Text style={[styles.settingLabel, { color: colors.text }]}>{item.label}</Text>
 
       {item.toggle ? (
         <Switch
@@ -52,7 +54,7 @@ function SettingRow({ item, isFirst }: { item: ProfileSetting; isFirst: boolean 
       ) : item.pill ? (
         <StatusPill label={item.pill.label} variant={item.pill.variant} />
       ) : (
-        <Text style={styles.settingValue}>{item.value}</Text>
+        <Text style={[styles.settingValue, { color: colors.textSecondary }]}>{item.value}</Text>
       )}
 
       {item.tappable && (
@@ -75,6 +77,7 @@ function SettingRow({ item, isFirst }: { item: ProfileSetting; isFirst: boolean 
 
 export function ProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const colors = useColors();
   const { demoRole, accountType, signOut } = useAuth();
   const isWorker = demoRole === "worker" || accountType === "worker";
 
@@ -120,7 +123,6 @@ export function ProfileScreen() {
     { icon: "information-circle-outline", label: "À propos", value: "v1.0.0" },
   ];
 
-  // Client settings
   const clientSettings: ProfileSetting[] = [
     notifSetting,
     appearanceSetting,
@@ -136,7 +138,6 @@ export function ProfileScreen() {
     ...sharedBottomSettings,
   ];
 
-  // Worker: account-level preferences (work config lives in Métier tab)
   const workerSettings: ProfileSetting[] = isWorker
     ? [notifSetting, appearanceSetting, ...sharedBottomSettings]
     : [];
@@ -213,12 +214,12 @@ export function ProfileScreen() {
 
       {isWorker && (
         <Card style={styles.card}>
-          <Text style={styles.sectionTitle}>Activité</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Activité</Text>
           <View style={styles.statsRow}>
             {workerStats.map((stat, i) => (
-              <View key={stat.label} style={[styles.statCell, i > 0 && styles.statCellBorder]}>
-                <Text style={styles.statValue}>{stat.value}</Text>
-                <Text style={styles.statLabel}>{stat.label}</Text>
+              <View key={stat.label} style={[styles.statCell, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.border }]}>
+                <Text style={[styles.statValue, { color: colors.text }]}>{stat.value}</Text>
+                <Text style={[styles.statLabel, { color: colors.textTertiary }]}>{stat.label}</Text>
               </View>
             ))}
           </View>
@@ -226,20 +227,20 @@ export function ProfileScreen() {
       )}
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Informations</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Informations</Text>
         {infoRows.map((row, i) => (
-          <View key={row.label} style={[styles.infoRow, i > 0 && styles.infoRowBorder]}>
+          <View key={row.label} style={[styles.infoRow, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
             <Ionicons name={row.icon} color={colors.textTertiary} size={20} />
             <View style={styles.infoCopy}>
-              <Text style={styles.infoLabel}>{row.label}</Text>
-              <Text style={styles.infoText}>{row.value}</Text>
+              <Text style={[styles.infoLabel, { color: colors.textTertiary }]}>{row.label}</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>{row.value}</Text>
             </View>
           </View>
         ))}
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Paramètres</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Paramètres</Text>
         {roleSettings.map((item, i) => (
           <SettingRow key={item.label} item={item} isFirst={i === 0} />
         ))}
@@ -270,27 +271,21 @@ const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
   identityCard: { marginBottom: spacing.md },
   card: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+  sectionTitle: { ...typography.h2, marginBottom: spacing.md },
 
   statsRow: { flexDirection: "row" },
   statCell: { flex: 1, alignItems: "center", gap: spacing.xs },
-  statCellBorder: {
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: colors.border,
-  },
-  statValue: { ...typography.h2, color: colors.text },
-  statLabel: { ...typography.caption, color: colors.textTertiary },
+  statValue: { ...typography.h2 },
+  statLabel: { ...typography.caption },
 
   infoRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: spacing.md },
-  infoRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   infoCopy: { flex: 1 },
-  infoLabel: { ...typography.caption, color: colors.textTertiary },
-  infoText: { ...typography.bodyMedium, color: colors.text, marginTop: spacing.xs },
+  infoLabel: { ...typography.caption },
+  infoText: { ...typography.bodyMedium, marginTop: spacing.xs },
 
   settingRow: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: spacing.md },
-  settingRowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  settingLabel: { flex: 1, ...typography.bodyMedium, color: colors.text },
-  settingValue: { ...typography.label, color: colors.textSecondary },
+  settingLabel: { flex: 1, ...typography.bodyMedium },
+  settingValue: { ...typography.label },
 
   pressed: { opacity: 0.7 },
   actions: { gap: spacing.lg },

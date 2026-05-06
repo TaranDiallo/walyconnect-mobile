@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -12,15 +12,21 @@ type HomeHeaderProps = {
 };
 
 export function HomeHeader({ greeting, title, onNotificationPress, hasUnread = false }: HomeHeaderProps) {
+  const colors = useColors();
+
   return (
     <View style={styles.header}>
       <View style={styles.copy}>
-        <Text style={styles.eyebrow}>{greeting}</Text>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.eyebrow, { color: colors.textSecondary }]}>{greeting}</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       </View>
       <Pressable
         onPress={onNotificationPress}
-        style={({ pressed }) => [styles.bellButton, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.bellButton,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+          pressed && styles.pressed,
+        ]}
         accessibilityRole="button"
         accessibilityLabel="Notifications"
       >
@@ -41,17 +47,14 @@ const styles = StyleSheet.create({
   copy: { flex: 1 },
   eyebrow: {
     ...typography.label,
-    color: colors.textSecondary,
     marginBottom: 4,
   },
-  title: { ...typography.h1, color: colors.text },
+  title: { ...typography.h1 },
   bellButton: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -62,7 +65,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.danger,
+    backgroundColor: "#d12b20",
   },
   pressed: { opacity: 0.75 },
 });

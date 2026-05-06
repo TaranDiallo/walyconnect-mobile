@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -15,6 +15,7 @@ type ScreenHeaderProps = {
 };
 
 export function ScreenHeader({ eyebrow, title, subtitle, onBack, right, titleAlign = "center" }: ScreenHeaderProps) {
+  const colors = useColors();
   const isLeft = titleAlign === "left";
 
   return (
@@ -26,14 +27,22 @@ export function ScreenHeader({ eyebrow, title, subtitle, onBack, right, titleAli
       ) : null}
 
       <View style={[styles.copy, isLeft && styles.copyLeft]}>
-        {eyebrow ? <Text style={[styles.eyebrow, isLeft && styles.textLeft]}>{eyebrow}</Text> : null}
-        <Text style={[styles.title, isLeft && styles.textLeft]}>{title}</Text>
-        {subtitle ? <Text style={[styles.subtitle, isLeft && styles.textLeft]}>{subtitle}</Text> : null}
+        {eyebrow ? (
+          <Text style={[styles.eyebrow, isLeft && styles.textLeft, { color: colors.textTertiary }]}>
+            {eyebrow}
+          </Text>
+        ) : null}
+        <Text style={[styles.title, isLeft && styles.textLeft, { color: colors.text }]}>{title}</Text>
+        {subtitle ? (
+          <Text style={[styles.subtitle, isLeft && styles.textLeft, { color: colors.textSecondary }]}>
+            {subtitle}
+          </Text>
+        ) : null}
       </View>
 
       {right ? <View style={styles.right}>{right}</View> : null}
 
-      <View style={styles.separator} />
+      <View style={[styles.separator, { backgroundColor: colors.border }]} />
     </View>
   );
 }
@@ -69,19 +78,16 @@ const styles = StyleSheet.create({
   },
   eyebrow: {
     ...typography.overline,
-    color: colors.textTertiary,
     textTransform: "uppercase",
     marginBottom: 4,
     textAlign: "center",
   },
   title: {
     ...typography.h1,
-    color: colors.text,
     textAlign: "center",
   },
   subtitle: {
     ...typography.body,
-    color: colors.textSecondary,
     marginTop: 4,
     textAlign: "center",
   },
@@ -102,6 +108,5 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
   },
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { radii } from "@/shared/theme/spacing";
 
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "ghostDanger" | "danger";
@@ -16,15 +16,6 @@ type AppButtonProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const spinnerColor: Record<ButtonVariant, string> = {
-  primary: colors.white,
-  secondary: colors.text,
-  outline: colors.text,
-  ghost: colors.primary,
-  ghostDanger: colors.danger,
-  danger: colors.white,
-};
-
 export function AppButton({
   label,
   onPress,
@@ -35,7 +26,26 @@ export function AppButton({
   loading,
   style,
 }: AppButtonProps) {
+  const colors = useColors();
   const isDisabled = disabled || loading;
+
+  const variantStyle: StyleProp<ViewStyle> = {
+    primary: { backgroundColor: colors.primary },
+    secondary: { backgroundColor: colors.surfaceAlt },
+    outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+    ghost: { backgroundColor: colors.transparent },
+    ghostDanger: { backgroundColor: colors.transparent },
+    danger: { backgroundColor: colors.danger },
+  }[variant];
+
+  const textColor = {
+    primary: colors.white,
+    secondary: colors.text,
+    outline: colors.text,
+    ghost: colors.primary,
+    ghostDanger: colors.danger,
+    danger: colors.white,
+  }[variant];
 
   return (
     <Pressable
@@ -44,18 +54,18 @@ export function AppButton({
       style={({ pressed }) => [
         styles.base,
         size === "small" && styles.small,
-        styles[variant],
+        variantStyle,
         isDisabled && styles.disabled,
         pressed && !isDisabled && styles.pressed,
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={spinnerColor[variant]} />
+        <ActivityIndicator size="small" color={textColor} />
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
-          <Text style={[styles.label, size === "small" && styles.labelSmall, labelStyles[variant]]}>
+          <Text style={[styles.label, size === "small" && styles.labelSmall, { color: textColor }]}>
             {label}
           </Text>
         </>
@@ -63,15 +73,6 @@ export function AppButton({
     </Pressable>
   );
 }
-
-const labelStyles = StyleSheet.create({
-  primary: { color: colors.white },
-  secondary: { color: colors.text },
-  outline: { color: colors.text },
-  ghost: { color: colors.primary },
-  ghostDanger: { color: colors.danger },
-  danger: { color: colors.white },
-});
 
 const styles = StyleSheet.create({
   base: {
@@ -88,12 +89,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: radii.sm,
   },
-  primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surfaceAlt },
-  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  ghost: { backgroundColor: "transparent" },
-  ghostDanger: { backgroundColor: "transparent" },
-  danger: { backgroundColor: colors.danger },
   disabled: { opacity: 0.45 },
   pressed: { transform: [{ scale: 0.97 }] },
   icon: { alignItems: "center", justifyContent: "center" },

@@ -4,7 +4,7 @@ import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from "reac
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTabBarSafe } from "@/core/navigation/TabBarContext";
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { floatingTabBottom, floatingTabHeight, spacing } from "@/shared/theme/spacing";
 
 const FLOATING_CLEARANCE = floatingTabHeight + floatingTabBottom + spacing.xl;
@@ -15,9 +15,7 @@ type ScreenProps = {
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
-  /** Add bottom clearance so content is not hidden behind the floating tab bar */
   floatingTabBar?: boolean;
-  /** Full-width element rendered above the scroll area, inside SafeAreaView */
   banner?: ReactNode;
 };
 
@@ -30,6 +28,7 @@ export function Screen({
   floatingTabBar,
   banner,
 }: ScreenProps) {
+  const colors = useColors();
   const tabBar = useTabBarSafe();
   const showTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -67,7 +66,7 @@ export function Screen({
 
   return (
     <ErrorBoundary>
-      <SafeAreaView style={[styles.safeArea, style]} edges={["top", "left", "right"]}>
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }, style]} edges={["top", "left", "right"]}>
         {banner}
         {scroll ? (
           <Animated.ScrollView
@@ -103,7 +102,6 @@ export function Screen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingBottom: spacing.huge,

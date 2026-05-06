@@ -11,12 +11,13 @@ import { Avatar } from "@/shared/components/Avatar";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
 export function EditProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const colors = useColors();
 
   const { data: profile } = useProfile();
   const updateProfile = useUpdateProfile();
@@ -61,7 +62,7 @@ export function EditProfileScreen() {
 
       <Pressable style={styles.avatarWrapper} onPress={handleAvatarPress} disabled={uploadAvatar.isPending}>
         <Avatar name={profile?.full_name ?? "?"} uri={avatarUri} size={72} />
-        <View style={styles.cameraButton}>
+        <View style={[styles.cameraButton, { backgroundColor: colors.primary, borderColor: colors.background }]}>
           {uploadAvatar.isPending
             ? <ActivityIndicator size="small" color={colors.textInverse} />
             : <Ionicons name="camera" size={14} color={colors.textInverse} />
@@ -103,7 +104,7 @@ export function EditProfileScreen() {
         />
       </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
       <AppButton
         label="Enregistrer"
         onPress={handleSave}
@@ -127,16 +128,13 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: colors.background,
   },
   form: { gap: spacing.lg, marginBottom: spacing.xl },
   errorText: {
     ...typography.caption,
-    color: colors.danger,
     textAlign: "center",
     marginBottom: spacing.md,
   },

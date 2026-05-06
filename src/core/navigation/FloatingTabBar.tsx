@@ -1,12 +1,13 @@
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { shadows } from "@/shared/theme/shadows";
 import { floatingTabBottom, floatingTabHeight } from "@/shared/theme/spacing";
 import { useTabBar } from "./TabBarContext";
 
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const colors = useColors();
   const { tabBarHidden } = useTabBar();
   const insets = useSafeAreaInsets();
   const bottomOffset = floatingTabBottom + insets.bottom;
@@ -20,7 +21,7 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
     <Animated.View
       style={[
         styles.container,
-        { bottom: bottomOffset, transform: [{ translateY: tabBarTranslation }] },
+        { backgroundColor: colors.surface, bottom: bottomOffset, transform: [{ translateY: tabBarTranslation }] },
       ]}
     >
       {state.routes.map((route, index) => {
@@ -56,7 +57,9 @@ export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarP
             accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
           >
             {iconComponent}
-            <Text style={[styles.label, isFocused && styles.labelActive]}>{label}</Text>
+            <Text style={[styles.label, { color: isFocused ? colors.primary : colors.textTertiary }]}>
+              {label}
+            </Text>
           </Pressable>
         );
       })}
@@ -70,7 +73,6 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     height: floatingTabHeight,
-    backgroundColor: colors.surface,
     borderRadius: 22,
     flexDirection: "row",
     alignItems: "center",
@@ -89,7 +91,5 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 10,
     fontWeight: "600",
-    color: colors.textTertiary,
   },
-  labelActive: { color: colors.primary },
 });

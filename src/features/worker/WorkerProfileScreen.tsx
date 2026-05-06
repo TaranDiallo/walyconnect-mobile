@@ -11,7 +11,7 @@ import { ProfileIdentityCard } from "@/shared/components/ProfileIdentityCard";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { VerificationStatus } from "@/shared/types/database";
@@ -36,10 +36,12 @@ type ConfigRowProps = {
 };
 
 function ConfigRow({ icon, label, value, toggle, isFirst = false }: ConfigRowProps) {
+  const colors = useColors();
+
   return (
-    <View style={[styles.configRow, !isFirst && styles.configRowBorder]}>
+    <View style={[styles.configRow, !isFirst && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}>
       <Ionicons name={icon} size={20} color={colors.textTertiary} />
-      <Text style={styles.configLabel}>{label}</Text>
+      <Text style={[styles.configLabel, { color: colors.text }]}>{label}</Text>
       {toggle ? (
         <Switch
           value={toggle.value}
@@ -49,7 +51,7 @@ function ConfigRow({ icon, label, value, toggle, isFirst = false }: ConfigRowPro
           ios_backgroundColor={colors.borderStrong}
         />
       ) : (
-        <Text style={styles.configValue}>{value}</Text>
+        <Text style={[styles.configValue, { color: colors.textSecondary }]}>{value}</Text>
       )}
     </View>
   );
@@ -59,6 +61,7 @@ function ConfigRow({ icon, label, value, toggle, isFirst = false }: ConfigRowPro
 
 export function WorkerProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const colors = useColors();
   const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile();
   const toggleAvailability = useToggleAvailability();
@@ -86,7 +89,7 @@ export function WorkerProfileScreen() {
       />
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Configuration</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Configuration</Text>
         <ConfigRow
           icon="radio-button-on-outline"
           label="Disponibilité"
@@ -116,36 +119,36 @@ export function WorkerProfileScreen() {
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Services</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Services</Text>
         <View style={styles.chipRow}>
           {SKILLS.map((skill) => (
-            <View key={skill} style={styles.chip}>
-              <Text style={styles.chipText}>{skill}</Text>
+            <View key={skill} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
+              <Text style={[styles.chipText, { color: colors.text }]}>{skill}</Text>
             </View>
           ))}
         </View>
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Zone d'intervention</Text>
-        <Text style={styles.bodyText}>Rayon de 8 km autour de Ratoma.</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Zone d'intervention</Text>
+        <Text style={[styles.bodyText, { color: colors.textSecondary }]}>Rayon de 8 km autour de Ratoma.</Text>
         <View style={styles.chipRow}>
           {ZONES.map((zone) => (
-            <View key={zone} style={styles.chip}>
-              <Text style={styles.chipText}>{zone}</Text>
+            <View key={zone} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
+              <Text style={[styles.chipText, { color: colors.text }]}>{zone}</Text>
             </View>
           ))}
         </View>
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Vérification d'identité</Text>
-        <Text style={styles.bodyText}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Vérification d'identité</Text>
+        <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
           Soumettez une pièce d'identité valide pour accéder aux missions vérifiées.
         </Text>
         <View style={styles.documentRow}>
           <Ionicons name="id-card-outline" color={colors.textTertiary} size={20} />
-          <Text style={styles.documentLabel}>Pièce d'identité</Text>
+          <Text style={[styles.documentLabel, { color: colors.text }]}>Pièce d'identité</Text>
           <StatusPill label="Reçu" variant="active" />
         </View>
       </Card>
@@ -164,8 +167,8 @@ const styles = StyleSheet.create({
   identityCard: { marginBottom: spacing.md },
   card: { marginBottom: spacing.md },
   cta: { marginBottom: spacing.xl },
-  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
-  bodyText: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
+  sectionTitle: { ...typography.h2, marginBottom: spacing.md },
+  bodyText: { ...typography.body, marginBottom: spacing.md },
 
   configRow: {
     minHeight: 52,
@@ -173,12 +176,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
-  configRowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
-  configLabel: { flex: 1, ...typography.bodyMedium, color: colors.text },
-  configValue: { ...typography.label, color: colors.textSecondary },
+  configLabel: { flex: 1, ...typography.bodyMedium },
+  configValue: { ...typography.label },
 
   chipRow: {
     flexDirection: "row",
@@ -186,12 +185,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: colors.surfaceAlt,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  chipText: { ...typography.captionStrong, color: colors.text },
+  chipText: { ...typography.captionStrong },
 
   documentRow: {
     minHeight: 48,
@@ -199,5 +197,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
-  documentLabel: { flex: 1, ...typography.bodyMedium, color: colors.text },
+  documentLabel: { flex: 1, ...typography.bodyMedium },
 });

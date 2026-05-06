@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { shadows } from "@/shared/theme/shadows";
 import { typography } from "@/shared/theme/typography";
@@ -12,11 +12,13 @@ type SearchBarProps = {
 };
 
 export function SearchBar({ value, onChangeText, placeholder = "Rechercher…" }: SearchBarProps) {
+  const colors = useColors();
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <Ionicons name="search-outline" size={18} color={colors.textTertiary} style={styles.searchIcon} />
       <TextInput
-        style={styles.input}
+        style={[styles.input, { color: colors.text }]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -36,10 +38,8 @@ export function SearchBar({ value, onChangeText, placeholder = "Rechercher…" }
 const styles = StyleSheet.create({
   container: {
     height: 52,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
+    borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.lg,
@@ -51,7 +51,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     ...typography.body,
-    color: colors.text,
   },
   clearButton: {
     marginLeft: spacing.sm,
