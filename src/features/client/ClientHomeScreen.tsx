@@ -88,6 +88,8 @@ export function ClientHomeScreen() {
       {/* Location */}
       <Pressable
         onPress={() => {}}
+        accessibilityRole="button"
+        accessibilityLabel="Changer de quartier d'intervention"
         style={({ pressed }) => [styles.locationBox, pressed && styles.pressed]}
       >
         <Ionicons name="location" color={colors.primary} size={20} />
@@ -201,8 +203,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   eyebrow: {
-    fontSize: 14,
-    lineHeight: 20,
+    ...typography.label,
     fontWeight: "500" as const,
     color: colors.textSecondary,
     marginBottom: 4,
@@ -268,7 +269,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 12,
+    padding: spacing.md,
     gap: spacing.sm,
     alignItems: "center",
   },
@@ -294,7 +295,6 @@ const styles = StyleSheet.create({
   distance: { ...typography.caption, color: colors.textTertiary },
   workerRight: {
     alignItems: "flex-end",
-    justifyContent: "space-between",
     gap: spacing.xs,
   },
   workerPrice: {
