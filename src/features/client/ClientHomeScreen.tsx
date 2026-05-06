@@ -8,9 +8,8 @@ import { useServiceCategories } from "@/features/client/hooks/useServiceCategori
 import { useAuth } from "@/core/auth/AuthProvider";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import type { RootStackParamList } from "@/core/navigation/types";
+import { fixedActiveMission } from "@/data/fixtures";
 import { Avatar } from "@/shared/components/Avatar";
-import { AppButton } from "@/shared/components/AppButton";
-import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { IconBadge } from "@/shared/components/IconBadge";
 import { Input } from "@/shared/components/Input";
@@ -19,11 +18,15 @@ import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { colors } from "@/shared/theme/colors";
 import { radii, spacing } from "@/shared/theme/spacing";
+import { shadows } from "@/shared/theme/shadows";
 import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 const HAS_UNREAD_NOTIFICATIONS = true;
+
+// TODO: replace with real mission state hook
+const SHOW_ACTIVE_MISSION = true;
 
 export function ClientHomeScreen() {
   const navigation = useNavigation<Nav>();
@@ -31,7 +34,7 @@ export function ClientHomeScreen() {
   const [search, setSearch] = useState("");
 
   const { data: workers, isLoading } = useNearbyWorkers();
-  const { data: categories } = useServiceCategories();
+  const { data: categories, isLoading: categoriesLoading } = useServiceCategories();
   const { data: profile } = useProfile();
   const availableWorkers = (workers ?? []).filter((w) => w.available);
 
@@ -63,8 +66,30 @@ export function ClientHomeScreen() {
         </View>
       </View>
 
+      {/* Active mission banner */}
+      {SHOW_ACTIVE_MISSION && (
+        <Pressable
+          style={({ pressed }) => [styles.missionBanner, pressed && styles.pressed]}
+          onPress={() => navigation.navigate("MissionTracking", { source: "client" })}
+        >
+          <View style={styles.missionBannerIcon}>
+            <Ionicons name="briefcase" size={18} color={colors.primary} />
+          </View>
+          <View style={styles.missionBannerCopy}>
+            <Text style={styles.missionBannerLabel}>Mission en cours</Text>
+            <Text style={styles.missionBannerSub} numberOfLines={1}>
+              {fixedActiveMission.workerName} · {fixedActiveMission.status === "en_route" ? "En route" : "En cours"} · {fixedActiveMission.etaMinutes} min
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+        </Pressable>
+      )}
+
       {/* Location */}
-      <Pressable style={({ pressed }) => [styles.locationBox, pressed && styles.pressed]}>
+      <Pressable
+        onPress={() => {}}
+        style={({ pressed }) => [styles.locationBox, pressed && styles.pressed]}
+      >
         <Ionicons name="location" color={colors.primary} size={20} />
         <View style={styles.locationCopy}>
           <Text style={styles.locationLabel}>Intervention à</Text>
@@ -74,34 +99,43 @@ export function ClientHomeScreen() {
       </Pressable>
 
       {/* Search */}
-      <Input
-        placeholder="Rechercher un service…"
-        value={search}
-        onChangeText={setSearch}
-        style={styles.searchInput}
-      />
+      <View style={styles.searchWrapper}>
+        <Input
+          leftIcon="search-outline"
+          placeholder="Rechercher un service…"
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
 
       {/* Categories */}
       <Text style={styles.servicesTitle}>Services</Text>
-      <View style={styles.categoryGrid}>
-        {(categories ?? []).map((cat) => (
-          <Pressable
-            key={cat.id}
-            style={({ pressed }) => [styles.categoryCard, pressed && styles.pressed]}
-            onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id })}
-          >
-            <IconBadge
-              name={cat.icon as keyof typeof Ionicons.glyphMap}
-              color={colors.primary}
-              backgroundColor={colors.primarySubtle}
-              size={40}
-              iconSize={20}
-            />
-            <Text style={styles.categoryName}>{cat.name}</Text>
-            <Text style={styles.categoryDesc}>{cat.description}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {categoriesLoading ? (
+        <View style={styles.categoryGrid}>
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <View key={i} style={[styles.categoryCard, styles.categorySkeleton]} />
+          ))}
+        </View>
+      ) : (
+        <View style={styles.categoryGrid}>
+          {(categories ?? []).map((cat) => (
+            <Pressable
+              key={cat.id}
+              style={({ pressed }) => [styles.categoryCard, pressed && styles.pressed]}
+              onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id })}
+            >
+              <IconBadge
+                name={cat.icon as keyof typeof Ionicons.glyphMap}
+                color={colors.primary}
+                backgroundColor={colors.primarySubtle}
+                size={40}
+                iconSize={20}
+              />
+              <Text style={styles.categoryName}>{cat.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
 
       {/* Workers */}
       <View style={styles.sectionRow}>
@@ -126,7 +160,11 @@ export function ClientHomeScreen() {
         />
       ) : (
         availableWorkers.map((worker) => (
-          <Card key={worker.id} variant="elevated" style={styles.workerCard}>
+          <Pressable
+            key={worker.id}
+            style={({ pressed }) => [styles.workerCard, pressed && styles.pressed]}
+            onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
+          >
             <View style={styles.workerRow}>
               <Avatar name={worker.name} size={48} />
               <View style={styles.workerCopy}>
@@ -142,14 +180,12 @@ export function ClientHomeScreen() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.workerPrice}>{worker.priceHint}</Text>
+              <View style={styles.workerRight}>
+                <Text style={styles.workerPrice}>{worker.priceHint}</Text>
+                <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
+              </View>
             </View>
-            <AppButton
-              label="Réserver"
-              onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
-              style={styles.workerButton}
-            />
-          </Card>
+          </Pressable>
         ))
       )}
     </Screen>
@@ -164,8 +200,37 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: spacing.xl,
   },
-  eyebrow: { ...typography.overline, color: colors.textTertiary, marginBottom: 4 },
+  eyebrow: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "500" as const,
+    color: colors.textSecondary,
+    marginBottom: 4,
+  },
   title: { ...typography.h1, color: colors.text },
+  missionBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    backgroundColor: colors.primarySubtle,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.md,
+  },
+  missionBannerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  missionBannerCopy: { flex: 1 },
+  missionBannerLabel: { ...typography.captionStrong, color: colors.primary },
+  missionBannerSub: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   locationBox: {
     height: 60,
     backgroundColor: colors.surface,
@@ -181,7 +246,7 @@ const styles = StyleSheet.create({
   locationCopy: { flex: 1 },
   locationLabel: { ...typography.overline, color: colors.textTertiary },
   locationText: { ...typography.bodyMedium, color: colors.text, marginTop: 2 },
-  searchInput: { height: 50, marginBottom: spacing.xxxl, borderRadius: radii.md },
+  searchWrapper: { marginBottom: spacing.xxxl },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -193,7 +258,7 @@ const styles = StyleSheet.create({
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
+    gap: spacing.sm,
     marginBottom: spacing.xxl,
   },
   categoryCard: {
@@ -205,10 +270,20 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: 12,
     gap: spacing.sm,
+    alignItems: "center",
   },
-  categoryName: { ...typography.captionStrong, color: colors.text },
-  categoryDesc: { ...typography.caption, color: colors.textTertiary },
-  workerCard: { marginBottom: spacing.md },
+  categoryName: { ...typography.captionStrong, color: colors.text, textAlign: "center" },
+  categorySkeleton: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.border,
+  },
+  workerCard: {
+    borderRadius: radii.lg,
+    backgroundColor: colors.surface,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadows.md,
+  },
   workerRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.md },
   workerCopy: { flex: 1 },
   workerName: { ...typography.bodyMedium, color: colors.text },
@@ -217,13 +292,17 @@ const styles = StyleSheet.create({
   rating: { ...typography.captionStrong, color: colors.text },
   dot: { color: colors.textTertiary },
   distance: { ...typography.caption, color: colors.textTertiary },
+  workerRight: {
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    gap: spacing.xs,
+  },
   workerPrice: {
     ...typography.captionStrong,
     color: colors.text,
-    maxWidth: 90,
     textAlign: "right",
+    flexShrink: 1,
   },
-  workerButton: { marginTop: spacing.md },
   pressed: { opacity: 0.75 },
   headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   bellButton: {
