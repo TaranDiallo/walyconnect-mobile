@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTabBarSafe } from "@/core/navigation/TabBarContext";
@@ -17,8 +17,6 @@ type ScreenProps = {
   contentStyle?: StyleProp<ViewStyle>;
   /** Add bottom clearance so content is not hidden behind the floating tab bar */
   floatingTabBar?: boolean;
-  /** Animated.event from useTabBarScrollHandler() — drives tab bar hide on scroll */
-  onScroll?: (event: unknown) => void;
   /** Full-width element rendered above the scroll area, inside SafeAreaView */
   banner?: ReactNode;
 };
@@ -30,7 +28,6 @@ export function Screen({
   style,
   contentStyle,
   floatingTabBar,
-  onScroll,
   banner,
 }: ScreenProps) {
   const tabBar = useTabBarSafe();
@@ -58,6 +55,12 @@ export function Screen({
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (showTimeoutRef.current) clearTimeout(showTimeoutRef.current);
+    };
+  }, []);
+
   const content = (
     <View style={[padded && styles.padded, contentStyle]}>{children}</View>
   );
@@ -74,7 +77,6 @@ export function Screen({
             ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            onScroll={onScroll}
             scrollEventThrottle={16}
             {...(floatingTabBar && tabBar
               ? {

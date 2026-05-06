@@ -1,8 +1,7 @@
-import { createContext, useContext, useMemo, useRef } from "react";
+import { createContext, useCallback, useContext, useRef } from "react";
 import { Animated } from "react-native";
 
 type TabBarContextValue = {
-  scrollY: Animated.Value;
   tabBarHidden: Animated.Value;
   showTabBar: () => void;
   hideTabBar: () => void;
@@ -11,29 +10,28 @@ type TabBarContextValue = {
 const TabBarContext = createContext<TabBarContextValue | null>(null);
 
 export function TabBarProvider({ children }: { children: React.ReactNode }) {
-  const scrollY = useRef(new Animated.Value(0)).current;
   const tabBarHidden = useRef(new Animated.Value(0)).current;
 
-  const showTabBar = () => {
+  const showTabBar = useCallback(() => {
     Animated.spring(tabBarHidden, {
       toValue: 0,
       useNativeDriver: false,
       tension: 80,
       friction: 12,
     }).start();
-  };
+  }, [tabBarHidden]);
 
-  const hideTabBar = () => {
+  const hideTabBar = useCallback(() => {
     Animated.spring(tabBarHidden, {
       toValue: 1,
       useNativeDriver: false,
       tension: 80,
       friction: 12,
     }).start();
-  };
+  }, [tabBarHidden]);
 
   return (
-    <TabBarContext.Provider value={{ scrollY, tabBarHidden, showTabBar, hideTabBar }}>
+    <TabBarContext.Provider value={{ tabBarHidden, showTabBar, hideTabBar }}>
       {children}
     </TabBarContext.Provider>
   );
@@ -48,16 +46,4 @@ export function useTabBar() {
 /** Safe version — returns null when outside a TabBarProvider (e.g. sub-screens) */
 export function useTabBarSafe() {
   return useContext(TabBarContext);
-}
-
-export function useTabBarScrollHandler() {
-  const { scrollY } = useTabBar();
-  return useMemo(
-    () =>
-      Animated.event(
-        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-        { useNativeDriver: false },
-      ),
-    [scrollY],
-  );
 }
