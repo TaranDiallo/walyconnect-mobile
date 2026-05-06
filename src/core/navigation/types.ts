@@ -19,6 +19,8 @@ export type RootStackParamList = {
   MissionTracking: { source?: "client" | "worker" } | undefined;
   MissionChat: { source?: "client" | "worker"; requestId?: string } | undefined;
   WorkerProfile: undefined;
+  EditProfile: undefined;
+  Notifications: undefined;
 };
 
 export type ClientTabParamList = {

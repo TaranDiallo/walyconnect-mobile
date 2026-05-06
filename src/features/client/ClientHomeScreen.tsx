@@ -47,7 +47,19 @@ export function ClientHomeScreen() {
           <Text style={styles.eyebrow}>{firstName ? `Bonjour ${firstName}` : "Bonjour"}</Text>
           <Text style={styles.title}>De quoi avez-vous besoin ?</Text>
         </View>
-        <Avatar name={rawName || "?"} size={42} />
+        <View style={styles.headerActions}>
+          <Pressable
+            onPress={() => navigation.navigate("Notifications")}
+            style={({ pressed }) => [styles.bellButton, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Notifications"
+          >
+            <Ionicons name="notifications-outline" size={22} color={colors.text} />
+            {/* Unread badge */}
+            <View style={styles.bellBadge} />
+          </Pressable>
+          <Avatar name={rawName || "?"} size={42} />
+        </View>
       </View>
 
       {/* Location */}
@@ -212,4 +224,24 @@ const styles = StyleSheet.create({
   },
   workerButton: { marginTop: spacing.md },
   pressed: { opacity: 0.75 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  bellButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bellBadge: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.danger,
+  },
 });

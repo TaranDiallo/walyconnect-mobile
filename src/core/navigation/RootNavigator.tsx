@@ -11,6 +11,8 @@ import { SignupClientScreen } from "@/features/onboarding/SignupClientScreen";
 import { SignupRoleScreen } from "@/features/onboarding/SignupRoleScreen";
 import { SignupWorkerScreen } from "@/features/onboarding/SignupWorkerScreen";
 import { WelcomeScreen } from "@/features/onboarding/WelcomeScreen";
+import { EditProfileScreen } from "@/features/profile/EditProfileScreen";
+import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
 import { WorkerProfileScreen } from "@/features/worker/WorkerProfileScreen";
@@ -125,6 +127,8 @@ export function RootNavigator() {
           <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
           <Stack.Screen name="MissionChat" component={MissionChatScreen} />
           <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+          <Stack.Screen name="Notifications" component={NotificationsScreen} />
         </>
       ) : (
         <>
@@ -133,6 +137,8 @@ export function RootNavigator() {
           <Stack.Screen name="MissionTracking" component={MissionTrackingScreen} />
           <Stack.Screen name="MissionChat" component={MissionChatScreen} />
           <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+          <Stack.Screen name="Notifications" component={NotificationsScreen} />
         </>
       )}
     </Stack.Navigator>
