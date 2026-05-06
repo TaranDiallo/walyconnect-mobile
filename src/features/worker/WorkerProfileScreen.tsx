@@ -74,6 +74,7 @@ export function WorkerProfileScreen() {
       <ScreenHeader
         title="Profil métier"
         subtitle="Ce que les clients voient avant de réserver."
+        titleAlign="left"
       />
 
       <ProfileIdentityCard

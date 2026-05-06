@@ -114,7 +114,6 @@ export function ProfileScreen() {
   const workerStats = [
     { label: "Missions", value: String(workerProfile?.completed_jobs ?? 0) },
     { label: "Note moy.", value: workerProfile?.rating != null ? String(workerProfile.rating) : "—" },
-    { label: "Ce mois", value: "0 GNF" },
   ];
 
   const infoRows: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string }[] = [
@@ -165,7 +164,7 @@ export function ProfileScreen() {
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title={isWorker ? "Compte" : "Profil"} />
+      <ScreenHeader title={isWorker ? "Mon compte" : "Mon profil"} titleAlign="left" />
 
       <ProfileIdentityCard
         name={displayName}
@@ -259,5 +258,5 @@ const styles = StyleSheet.create({
 
   pressed: { opacity: 0.7 },
   actions: { gap: spacing.lg },
-  dangerGroup: { gap: spacing.xs },
+  dangerGroup: { gap: 2 },
 });

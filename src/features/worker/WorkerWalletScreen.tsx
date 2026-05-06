@@ -19,8 +19,8 @@ export function WorkerWalletScreen() {
     <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader title="Portefeuille" titleAlign="left" />
 
-      {/* Balance */}
-      <Card style={styles.balanceCard}>
+      {/* Solde + méthode de retrait */}
+      <Card style={styles.card}>
         <Text style={styles.balanceLabel}>Solde disponible</Text>
         <Text style={styles.balanceValue}>{walletSummary.balance}</Text>
 
@@ -38,20 +38,18 @@ export function WorkerWalletScreen() {
           </View>
         </View>
 
-        <AppButton label="Demander un retrait" style={styles.withdrawBtn} />
-      </Card>
+        <AppButton label="Demander un retrait" size="small" style={styles.withdrawBtn} />
 
-      {/* Payout method */}
-      <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Méthode de retrait</Text>
+        <View style={styles.balanceDivider} />
+
         <View style={styles.methodRow}>
-          <Ionicons name="phone-portrait-outline" color={colors.textTertiary} size={20} />
+          <Ionicons name="phone-portrait-outline" color={colors.textTertiary} size={18} />
           <Text style={styles.methodText}>{walletSummary.payoutMethod}</Text>
-          <Ionicons name="chevron-forward" color={colors.textTertiary} size={20} />
+          <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
         </View>
       </Card>
 
-      {/* Transactions */}
+      {/* Activité */}
       <Card style={styles.card}>
         <Text style={styles.sectionTitle}>Activité</Text>
         {walletSummary.transactions.map((tx, i) => (
@@ -81,8 +79,7 @@ const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
   card: { marginBottom: spacing.md },
 
-  // ── Balance card ─────────────────────────────────────────────────────────────
-  balanceCard: { marginBottom: spacing.md },
+  // ── Balance ───────────────────────────────────────────────────────────────────
   balanceLabel: {
     ...typography.overline,
     color: colors.textTertiary,
@@ -98,11 +95,11 @@ const styles = StyleSheet.create({
   balanceDivider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: colors.border,
-    marginBottom: spacing.md,
+    marginVertical: spacing.md,
   },
   balanceMeta: {
     flexDirection: "row",
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
   metaItem: { flex: 1 },
   metaSeparator: {
@@ -112,19 +109,21 @@ const styles = StyleSheet.create({
   },
   metaLabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs },
   metaValue: { ...typography.label, color: colors.text },
-  withdrawBtn: { alignSelf: "stretch" },
+  withdrawBtn: { alignSelf: "flex-start" },
 
-  // ── Method ───────────────────────────────────────────────────────────────────
-  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+  // ── Method ────────────────────────────────────────────────────────────────────
   methodRow: {
-    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+    minHeight: 36,
   },
-  methodText: { flex: 1, ...typography.bodyMedium, color: colors.text },
+  methodText: { flex: 1, ...typography.body, color: colors.text },
 
-  // ── Transactions ─────────────────────────────────────────────────────────────
+  // ── Section title ─────────────────────────────────────────────────────────────
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.md },
+
+  // ── Transactions ──────────────────────────────────────────────────────────────
   transactionRow: {
     flexDirection: "row",
     alignItems: "center",
