@@ -151,8 +151,8 @@ export function WorkerProfileScreen() {
       </Card>
 
       <AppButton
-        label="Modifier mon profil"
-        onPress={() => navigation.navigate("EditProfile")}
+        label="Modifier mon profil métier"
+        onPress={() => navigation.navigate("EditWorkerProfile")}
         style={styles.cta}
       />
     </Screen>

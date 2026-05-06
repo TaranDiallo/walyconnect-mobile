@@ -13,6 +13,7 @@ import { SignupWorkerScreen } from "@/features/onboarding/SignupWorkerScreen";
 import { WelcomeScreen } from "@/features/onboarding/WelcomeScreen";
 import { MissionHistoryScreen } from "@/features/client/MissionHistoryScreen";
 import { EditProfileScreen } from "@/features/profile/EditProfileScreen";
+import { EditWorkerProfileScreen } from "@/features/worker/EditWorkerProfileScreen";
 import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
@@ -121,6 +122,7 @@ export function RootNavigator() {
           <Stack.Screen name="MissionChat" component={MissionChatScreen} />
           <Stack.Screen name="WorkerProfile" component={WorkerProfileScreen} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+          <Stack.Screen name="EditWorkerProfile" component={EditWorkerProfileScreen} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
           <Stack.Screen name="MissionHistory" component={MissionHistoryScreen} />
         </>

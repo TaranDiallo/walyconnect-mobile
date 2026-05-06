@@ -164,7 +164,11 @@ export function ProfileScreen() {
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title={isWorker ? "Mon compte" : "Mon profil"} titleAlign="left" />
+      <ScreenHeader
+        title={isWorker ? "Mon compte" : "Mon profil"}
+        subtitle={isWorker ? "Vos informations et paramètres." : "Votre profil et préférences."}
+        titleAlign="left"
+      />
 
       <ProfileIdentityCard
         name={displayName}
@@ -211,7 +215,7 @@ export function ProfileScreen() {
 
       <View style={styles.actions}>
         <AppButton
-          label="Modifier mon profil"
+          label={isWorker ? "Modifier mon compte" : "Modifier mon profil"}
           onPress={() => navigation.navigate("EditProfile")}
         />
         <View style={styles.dangerGroup}>

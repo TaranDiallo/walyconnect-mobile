@@ -10,28 +10,28 @@ export type OnboardingStackParamList = {
   SignupWorker: { role: "worker" };
 };
 
+export type AppTabParamList = {
+  // Client tabs
+  ClientHome: undefined;
+  ClientMissions: undefined;
+  // Worker tabs
+  WorkerHome: undefined;
+  WorkerWallet: undefined;
+  WorkerProfileHome: undefined;
+  // Shared
+  AppProfile: undefined;
+};
+
 export type RootStackParamList = {
   Auth: undefined;
   Onboarding: undefined;
-  ClientTabs: undefined;
-  WorkerTabs: undefined;
+  AppTabs: undefined;
   RequestDetails: { categoryId?: string; workerId?: string } | undefined;
   MissionTracking: { source?: "client" | "worker" } | undefined;
   MissionChat: { source?: "client" | "worker"; requestId?: string } | undefined;
   WorkerProfile: undefined;
   EditProfile: undefined;
+  EditWorkerProfile: undefined;
   Notifications: undefined;
-};
-
-export type ClientTabParamList = {
-  ClientHome: undefined;
-  ClientMissions: undefined;
-  ClientProfile: undefined;
-};
-
-export type WorkerTabParamList = {
-  WorkerHome: undefined;
-  WorkerWallet: undefined;
-  WorkerProfileHome: undefined;
-  WorkerAccount: undefined;
+  MissionHistory: undefined;
 };

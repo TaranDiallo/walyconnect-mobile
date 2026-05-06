@@ -17,7 +17,7 @@ export function WorkerWalletScreen() {
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      <ScreenHeader title="Portefeuille" titleAlign="left" />
+      <ScreenHeader title="Portefeuille" subtitle="Suivi de vos gains et retraits." titleAlign="left" />
 
       {/* Solde + méthode de retrait */}
       <Card style={styles.card}>
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
   },
   metaLabel: { ...typography.caption, color: colors.textTertiary, marginBottom: spacing.xs },
   metaValue: { ...typography.label, color: colors.text },
-  withdrawBtn: { alignSelf: "flex-start" },
+  withdrawBtn: { alignSelf: "stretch" },
 
   // ── Method ────────────────────────────────────────────────────────────────────
   methodRow: {
