@@ -23,6 +23,8 @@ import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
+const HAS_UNREAD_NOTIFICATIONS = true;
+
 export function ClientHomeScreen() {
   const navigation = useNavigation<Nav>();
   const { user } = useAuth();
@@ -55,8 +57,7 @@ export function ClientHomeScreen() {
             accessibilityLabel="Notifications"
           >
             <Ionicons name="notifications-outline" size={22} color={colors.text} />
-            {/* Unread badge */}
-            <View style={styles.bellBadge} />
+            {HAS_UNREAD_NOTIFICATIONS && <View style={styles.bellBadge} />}
           </Pressable>
           <Avatar name={rawName || "?"} size={42} />
         </View>
