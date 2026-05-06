@@ -54,12 +54,6 @@ export function MissionTrackingScreen() {
 
       <ArrivalMap etaMinutes={activeMission.etaMinutes} />
 
-      <Card style={styles.arrivalCard}>
-        <Text style={styles.arrivalLabel}>Arrivée estimée</Text>
-        <Text style={styles.arrivalValue}>{activeMission.etaMinutes} min</Text>
-        <Text style={styles.arrivalText}>{activeMission.workerName} est en route.</Text>
-      </Card>
-
       <Card style={styles.workerCard}>
         <View style={styles.workerRow}>
           <Avatar name={activeMission.workerName} size={46} />
@@ -120,23 +114,6 @@ export function MissionTrackingScreen() {
 const styles = StyleSheet.create({
   screen: {
     paddingTop: spacing.lg
-  },
-  arrivalCard: {
-    marginBottom: spacing.md
-  },
-  arrivalLabel: {
-    ...typography.label,
-    color: colors.textSecondary
-  },
-  arrivalValue: {
-    ...typography.display,
-    color: colors.text,
-    marginTop: spacing.xs
-  },
-  arrivalText: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginTop: spacing.xs
   },
   workerCard: {
     marginBottom: spacing.md
