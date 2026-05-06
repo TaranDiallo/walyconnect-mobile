@@ -12,7 +12,7 @@ import { StatusPill } from "@/shared/components/StatusPill";
 import { fixedActiveMission } from "@/data/fixtures";
 import { useMissionTracking } from "@/features/client/hooks/useMissionTracking";
 import { colors } from "@/shared/theme/colors";
-import { radii, spacing } from "@/shared/theme/spacing";
+import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { RootStackParamList } from "@/core/navigation/types";
 
@@ -24,10 +24,12 @@ const STATUS_STEP: Record<string, number> = {
   draft: 0, searching: 0, proposed: 0, accepted: 0,
   en_route: 1, arrived: 1, in_progress: 1,
   worker_done: 2, client_confirmed: 2, closed: 2,
+  cancelled: -1, disputed: -1,
 };
 
 function getStepState(stepIndex: number, status: string): "done" | "active" | "pending" {
   const current = STATUS_STEP[status] ?? 0;
+  if (current < 0) return "pending";
   if (stepIndex < current) return "done";
   if (stepIndex === current) return "active";
   return "pending";
@@ -184,7 +186,7 @@ const styles = StyleSheet.create({
   stepItem: {
     flexDirection: "row",
     gap: spacing.md,
-    alignItems: "flex-start",
+    alignItems: "stretch",
   },
   stepIndicator: {
     alignItems: "center",
