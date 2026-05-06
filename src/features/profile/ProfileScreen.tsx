@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useAuth } from "@/core/auth/AuthProvider";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useDeleteAccount } from "@/features/profile/hooks/useDeleteAccount";
+import { useAppearancePref } from "@/features/profile/hooks/useAppearancePref";
 import { useNotificationPrefs } from "@/features/profile/hooks/useNotificationPrefs";
 import { useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { AppButton } from "@/shared/components/AppButton";
@@ -80,6 +81,7 @@ export function ProfileScreen() {
   const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile({ enabled: isWorker });
   const notifPrefs = useNotificationPrefs();
+  const appearance = useAppearancePref();
   const deleteAccount = useDeleteAccount();
 
   const displayName = profile?.full_name ?? "—";
@@ -91,11 +93,38 @@ export function ProfileScreen() {
     toggle: { value: notifPrefs.enabled, onToggle: notifPrefs.toggle },
   };
 
+  const pickAppearance = () =>
+    Alert.alert("Apparence", undefined, [
+      { text: "Automatique", onPress: () => appearance.set("system") },
+      { text: "Claire", onPress: () => appearance.set("light") },
+      { text: "Sombre", onPress: () => appearance.set("dark") },
+      { text: "Annuler", style: "cancel" },
+    ]);
+
+  const appearanceSetting: ProfileSetting = {
+    icon: "contrast-outline",
+    label: "Apparence",
+    value: appearance.label,
+    tappable: true,
+    onPress: pickAppearance,
+  };
+
+  const sharedBottomSettings: ProfileSetting[] = [
+    { icon: "language-outline", label: "Langue", value: "Français", tappable: true },
+    {
+      icon: "help-circle-outline",
+      label: "Aide & Support",
+      tappable: true,
+      onPress: () => Linking.openURL("mailto:support@walyconnect.com"),
+    },
+    { icon: "information-circle-outline", label: "À propos", value: "v1.0.0" },
+  ];
+
   // Client settings
   const clientSettings: ProfileSetting[] = [
     notifSetting,
+    appearanceSetting,
     { icon: "card-outline", label: "Moyen de paiement", value: "À configurer", tappable: true },
-    { icon: "language-outline", label: "Langue", value: "Français" },
     { icon: "location-outline", label: "Adresse habituelle", value: "Nongo, Conakry", tappable: true },
     {
       icon: "time-outline",
@@ -104,10 +133,13 @@ export function ProfileScreen() {
       tappable: true,
       onPress: () => navigation.navigate("MissionHistory"),
     },
+    ...sharedBottomSettings,
   ];
 
-  // Worker: only account-level preferences (work config lives in Métier tab)
-  const workerSettings: ProfileSetting[] = isWorker ? [notifSetting] : [];
+  // Worker: account-level preferences (work config lives in Métier tab)
+  const workerSettings: ProfileSetting[] = isWorker
+    ? [notifSetting, appearanceSetting, ...sharedBottomSettings]
+    : [];
 
   const roleSettings = isWorker ? workerSettings : clientSettings;
 

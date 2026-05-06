@@ -49,9 +49,9 @@ export function WorkerWalletScreen() {
         </View>
       </Card>
 
-      {/* Activité */}
+      {/* Historique */}
       <Card style={styles.card}>
-        <Text style={styles.sectionTitle}>Activité</Text>
+        <Text style={styles.sectionTitle}>Historique</Text>
         {walletSummary.transactions.map((tx, i) => (
           <View key={tx.id} style={[styles.transactionRow, i > 0 && styles.transactionRowBorder]}>
             <View style={styles.transactionIcon}>
