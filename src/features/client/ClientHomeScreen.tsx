@@ -11,8 +11,9 @@ import type { RootStackParamList } from "@/core/navigation/types";
 import { fixedActiveMission } from "@/data/fixtures";
 import { Avatar } from "@/shared/components/Avatar";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { HomeHeader } from "@/shared/components/HomeHeader";
 import { IconBadge } from "@/shared/components/IconBadge";
-import { Input } from "@/shared/components/Input";
+import { SearchBar } from "@/shared/components/SearchBar";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -46,25 +47,12 @@ export function ClientHomeScreen() {
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>{firstName ? `Bonjour ${firstName}` : "Bonjour"}</Text>
-          <Text style={styles.title}>De quoi avez-vous besoin ?</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <Pressable
-            onPress={() => navigation.navigate("Notifications")}
-            style={({ pressed }) => [styles.bellButton, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Notifications"
-          >
-            <Ionicons name="notifications-outline" size={22} color={colors.text} />
-            {HAS_UNREAD_NOTIFICATIONS && <View style={styles.bellBadge} />}
-          </Pressable>
-          <Avatar name={rawName || "?"} size={42} />
-        </View>
-      </View>
+      <HomeHeader
+        greeting={firstName ? `Bonjour ${firstName}` : "Bonjour"}
+        title="De quoi avez-vous besoin ?"
+        onNotificationPress={() => navigation.navigate("Notifications")}
+        hasUnread={HAS_UNREAD_NOTIFICATIONS}
+      />
 
       {/* Active mission banner */}
       {SHOW_ACTIVE_MISSION && (
@@ -102,8 +90,7 @@ export function ClientHomeScreen() {
 
       {/* Search */}
       <View style={styles.searchWrapper}>
-        <Input
-          leftIcon="search-outline"
+        <SearchBar
           placeholder="Rechercher un service…"
           value={search}
           onChangeText={setSearch}
@@ -196,19 +183,6 @@ export function ClientHomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing.xl,
-  },
-  eyebrow: {
-    ...typography.label,
-    fontWeight: "500" as const,
-    color: colors.textSecondary,
-    marginBottom: 4,
-  },
-  title: { ...typography.h1, color: colors.text },
   missionBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -304,24 +278,4 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   pressed: { opacity: 0.75 },
-  headerActions: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  bellButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  bellBadge: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.danger,
-  },
 });

@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
-import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useAuth } from "@/core/auth/AuthProvider";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { HomeHeader } from "@/shared/components/HomeHeader";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -25,33 +28,28 @@ const URGENCY_VARIANT: Record<string, "danger" | "warning" | "neutral"> = {
 
 export function WorkerHomeScreen() {
   const navigation = useNavigation<Nav>();
-  const { data: profile } = useWorkerProfile();
+  const { user } = useAuth();
+  const { data: workerProfile } = useWorkerProfile();
+  const { data: profile } = useProfile();
   const { data: requests, isLoading } = useIncomingRequests();
-  const toggle = useToggleAvailability();
 
-  const isAvailable = profile?.is_available ?? false;
+  const rawName =
+    profile?.full_name ??
+    (user?.user_metadata?.full_name as string | undefined) ??
+    "";
+  const firstName = rawName.split(" ")[0];
+  const greeting = firstName ? `Bonjour ${firstName}` : "Bonjour";
+
+  const isAvailable = workerProfile?.is_available ?? false;
   const count = requests?.length ?? 0;
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.eyebrow}>Tableau de bord</Text>
-          <Text style={styles.title}>Demandes proches</Text>
-        </View>
-        <View style={styles.availChip}>
-          <Text style={[styles.availLabel, { color: isAvailable ? colors.successText : colors.textSecondary }]}>
-            {isAvailable ? "Disponible" : "Hors ligne"}
-          </Text>
-          <Switch
-            value={isAvailable}
-            onValueChange={(v) => toggle.mutate(v)}
-            trackColor={{ false: colors.borderStrong, true: colors.success }}
-            thumbColor={colors.white}
-          />
-        </View>
-      </View>
+      <HomeHeader
+        greeting={greeting}
+        title="Demandes proches"
+        onNotificationPress={() => navigation.navigate("Notifications")}
+      />
 
       {/* Zone */}
       <Card variant="flat" style={styles.zoneCard} padding={spacing.md}>
@@ -60,11 +58,10 @@ export function WorkerHomeScreen() {
           <Text style={styles.zoneText}>Ratoma, Conakry</Text>
           <View style={styles.dot} />
           <Ionicons name="radio-button-on" size={14} color={colors.primary} />
-          <Text style={styles.zoneText}>{profile?.service_radius_km ?? 8} km</Text>
+          <Text style={styles.zoneText}>{workerProfile?.service_radius_km ?? 8} km</Text>
         </View>
       </Card>
 
-      {/* List */}
       <Text style={styles.sectionTitle}>
         {count} demande{count !== 1 ? "s" : ""} disponible{count !== 1 ? "s" : ""}
       </Text>
@@ -81,7 +78,7 @@ export function WorkerHomeScreen() {
           description={
             isAvailable
               ? "Les nouvelles demandes dans votre zone apparaîtront ici."
-              : "Activez votre disponibilité pour recevoir des demandes."
+              : "Activez votre disponibilité dans l'onglet Métier pour recevoir des demandes."
           }
         />
       ) : (
@@ -131,16 +128,6 @@ export function WorkerHomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: spacing.xl,
-  },
-  eyebrow: { ...typography.overline, color: colors.textTertiary, marginBottom: 4 },
-  title: { ...typography.h1, color: colors.text },
-  availChip: { alignItems: "flex-end", gap: 4 },
-  availLabel: { ...typography.captionStrong },
   zoneCard: { marginBottom: spacing.xl },
   zoneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.borderStrong },
