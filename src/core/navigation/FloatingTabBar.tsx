@@ -7,11 +7,14 @@ import { floatingTabBottom, floatingTabHeight } from "@/shared/theme/spacing";
 import { useTabBar } from "./TabBarContext";
 
 export function FloatingTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { scrollY } = useTabBar();
+  const { tabBarHidden } = useTabBar();
   const insets = useSafeAreaInsets();
   const bottomOffset = floatingTabBottom + insets.bottom;
   const tabTravel = floatingTabHeight + floatingTabBottom + insets.bottom;
-  const tabBarTranslation = Animated.diffClamp(scrollY, 0, tabTravel);
+  const tabBarTranslation = tabBarHidden.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, tabTravel],
+  });
 
   return (
     <Animated.View
