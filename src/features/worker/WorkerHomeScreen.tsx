@@ -4,6 +4,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { StyleSheet, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
 import { useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useWorkerLocationSync } from "@/features/worker/hooks/useWorkerLocationSync";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useAuth } from "@/core/auth/AuthProvider";
 import type { RootStackParamList } from "@/core/navigation/types";
@@ -42,6 +43,7 @@ export function WorkerHomeScreen() {
   const greeting = firstName ? `Bonjour ${firstName}` : "Bonjour";
 
   const isAvailable = workerProfile?.is_available ?? false;
+  useWorkerLocationSync(isAvailable);
   const count = requests?.length ?? 0;
 
   return (
