@@ -1,6 +1,7 @@
 export { AppButton } from "./AppButton";
 export { ArrivalMap } from "./ArrivalMap";
 export { Avatar } from "./Avatar";
+export { BackButton } from "./BackButton";
 export { BrandMark } from "./BrandMark";
 export { Card } from "./Card";
 export { Divider } from "./Divider";
