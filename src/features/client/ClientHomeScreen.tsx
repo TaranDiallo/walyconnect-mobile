@@ -41,7 +41,19 @@ export function ClientHomeScreen() {
   const ACTIVE_STATUSES = ["accepted", "en_route", "arrived", "in_progress", "worker_done"];
   const { data: missionHistory } = useMissionHistory();
   const activeMission = (missionHistory ?? []).find((m) => ACTIVE_STATUSES.includes(m.status));
+
+  const query = search.toLowerCase();
   const availableWorkers = (workers ?? []).filter((w) => w.available);
+  const filteredCategories = query
+    ? (categories ?? []).filter((c) => c.name.toLowerCase().includes(query))
+    : (categories ?? []);
+  const filteredWorkers = query
+    ? availableWorkers.filter(
+        (w) =>
+          w.name.toLowerCase().includes(query) ||
+          w.trade.toLowerCase().includes(query)
+      )
+    : availableWorkers;
 
   const rawName =
     profile?.full_name ??
@@ -119,7 +131,7 @@ export function ClientHomeScreen() {
         </View>
       ) : (
         <View style={styles.categoryGrid}>
-          {(categories ?? []).map((cat) => (
+          {filteredCategories.map((cat) => (
             <Pressable
               key={cat.id}
               style={({ pressed }) => [
@@ -127,7 +139,7 @@ export function ClientHomeScreen() {
                 { backgroundColor: colors.surface, borderColor: colors.border },
                 pressed && styles.pressed,
               ]}
-              onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id })}
+              onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id, address: location })}
             >
               <IconBadge
                 name={cat.icon as keyof typeof Ionicons.glyphMap}
@@ -147,7 +159,7 @@ export function ClientHomeScreen() {
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Disponibles maintenant</Text>
         <StatusPill
           label={`${availableWorkers.length} en ligne`}
-          variant="success"
+          variant="neutral"
           icon="radio-button-on"
         />
       </View>
@@ -157,14 +169,14 @@ export function ClientHomeScreen() {
           <SkeletonCard />
           <SkeletonCard />
         </>
-      ) : availableWorkers.length === 0 ? (
+      ) : filteredWorkers.length === 0 ? (
         <EmptyState
           icon="people-outline"
-          title="Aucun travailleur disponible"
-          description="Réessayez dans quelques minutes."
+          title={query ? "Aucun résultat" : "Aucun travailleur disponible"}
+          description={query ? `Aucun prestataire trouvé pour "${search}".` : "Réessayez dans quelques minutes."}
         />
       ) : (
-        availableWorkers.map((worker) => (
+        filteredWorkers.map((worker) => (
           <Pressable
             key={worker.id}
             style={({ pressed }) => [
@@ -172,7 +184,7 @@ export function ClientHomeScreen() {
               { backgroundColor: colors.surface },
               pressed && styles.pressed,
             ]}
-            onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id })}
+            onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id, workerName: worker.name, address: location })}
           >
             <View style={styles.workerRow}>
               <Avatar name={worker.name} size={48} />
@@ -246,7 +258,7 @@ const styles = StyleSheet.create({
   locationCopy: { flex: 1 },
   locationLabel: { ...typography.overline },
   locationText: { ...typography.bodyMedium, marginTop: 2 },
-  searchWrapper: { marginBottom: spacing.xxxl },
+  searchWrapper: { marginBottom: spacing.xl },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -291,5 +303,5 @@ const styles = StyleSheet.create({
     textAlign: "right",
     flexShrink: 1,
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.85 },
 });
