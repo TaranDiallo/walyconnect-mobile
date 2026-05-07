@@ -52,7 +52,7 @@ export function Input({ label, error, style, leftIcon, secureToggle, secureTextE
           </Pressable>
         ) : null}
       </View>
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={[styles.error, { color: colors.danger }]}>{error}</Text> : null}
     </View>
   );
 }
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
   label: { ...typography.label },
   row: {
     height: 52,
-    borderRadius: radii.xl,
+    borderRadius: radii.md,
     borderWidth: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -89,5 +89,5 @@ const styles = StyleSheet.create({
     height: "100%",
     justifyContent: "center",
   },
-  error: { ...typography.caption, color: "#d12b20" },
+  error: { ...typography.caption },
 });
