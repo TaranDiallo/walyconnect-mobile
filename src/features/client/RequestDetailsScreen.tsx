@@ -130,7 +130,10 @@ export function RequestDetailsScreen() {
   }, []);
 
   const selectedCategory = useMemo(
-    () => serviceCategories.find((c) => c.id === selectedCategoryId) ?? serviceCategories[0],
+    () =>
+      serviceCategories.find(
+        (c) => c.id === selectedCategoryId || c.slug === selectedCategoryId
+      ) ?? serviceCategories[0],
     [serviceCategories, selectedCategoryId]
   );
 
@@ -140,7 +143,9 @@ export function RequestDetailsScreen() {
     selectedCategory.id !== params.workerCategoryId;
 
   const workerOriginalCategory = useMemo(
-    () => serviceCategories.find((c) => c.id === params.workerCategoryId),
+    () => serviceCategories.find(
+      (c) => c.id === params.workerCategoryId || c.slug === params.workerCategoryId
+    ),
     [serviceCategories, params.workerCategoryId]
   );
 

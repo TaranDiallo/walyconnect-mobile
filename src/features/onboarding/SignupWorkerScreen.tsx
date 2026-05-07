@@ -6,6 +6,7 @@ import { z } from "zod";
 import { useAuth } from "@/core/auth";
 import type { OnboardingStackParamList } from "@/core/navigation/types";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
+import { inferCategorySlug } from "@/features/worker/utils/inferCategory";
 import { AppButton } from "@/shared/components/AppButton";
 import { BackButton } from "@/shared/components/BackButton";
 import { Input } from "@/shared/components/Input";
@@ -79,11 +80,24 @@ export function SignupWorkerScreen() {
         .eq("user_id", user.id);
       if (profileError) throw profileError;
 
+      // Try to match the trade to a known service category and store its UUID
+      let categoryIds: string[] = [];
+      const inferredSlug = inferCategorySlug(validation.data.trade);
+      if (inferredSlug) {
+        const { data: cat } = await supabase
+          .from("service_categories")
+          .select("id")
+          .eq("slug", inferredSlug)
+          .single();
+        if (cat?.id) categoryIds = [cat.id];
+      }
+
       const { error: wpError } = await supabase.from("worker_profiles").upsert(
         {
           user_id: user.id,
           headline: validation.data.trade,
           base_city: validation.data.city,
+          category_ids: categoryIds,
           is_available: false,
           verification_status: "pending",
         },

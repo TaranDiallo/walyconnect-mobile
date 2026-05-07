@@ -2,6 +2,7 @@ import * as Location from "expo-location";
 import { useQuery } from "@tanstack/react-query";
 import { fixedNearbyWorkers, type WorkerPreview } from "@/data/fixtures";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
+import { inferCategorySlug } from "@/features/worker/utils/inferCategory";
 
 type RpcRow = {
   worker_id: string;
@@ -20,7 +21,7 @@ function toWorkerPreview(w: RpcRow): WorkerPreview {
     id: w.worker_id,
     name: w.full_name,
     trade: w.headline ?? "Prestataire",
-    categoryId: w.primary_category_id ?? undefined,
+    categoryId: w.primary_category_id ?? inferCategorySlug(w.headline) ?? undefined,
     rating: w.rating,
     completedJobs: w.completed_jobs,
     distanceKm: Math.round((w.distance_m / 1000) * 10) / 10,
