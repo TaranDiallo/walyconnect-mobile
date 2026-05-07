@@ -24,10 +24,11 @@ export function useWorkerLocationSync(isAvailable: boolean) {
           distanceInterval: 50,
         },
         async (loc) => {
-          await supabase!.rpc("update_worker_location", {
+          const { error } = await supabase!.rpc("update_worker_location", {
             _lat: loc.coords.latitude,
             _lng: loc.coords.longitude,
           });
+          if (error) console.warn("[useWorkerLocationSync] RPC error:", error.message);
         }
       );
     })();
