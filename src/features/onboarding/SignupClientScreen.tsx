@@ -1,15 +1,16 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { z } from "zod";
 import { useAuth } from "@/core/auth";
 import type { OnboardingStackParamList } from "@/core/navigation/types";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
 import { AppButton } from "@/shared/components/AppButton";
+import { BackButton } from "@/shared/components/BackButton";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -29,6 +30,7 @@ type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 export function SignupClientScreen() {
   const navigation = useNavigation<Nav>();
   const { user, markOnboardingComplete } = useAuth();
+  const colors = useColors();
   const [fullName, setFullName] = useState("");
   const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
@@ -77,12 +79,10 @@ export function SignupClientScreen() {
 
   return (
     <Screen contentStyle={styles.screen}>
-      <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={12}>
-        <Text style={styles.backText}>{"← Retour"}</Text>
-      </Pressable>
+      <BackButton onPress={() => navigation.goBack()} style={styles.back} />
 
-      <Text style={styles.title}>{"Mon profil client"}</Text>
-      <Text style={styles.subtitle}>
+      <Text style={[styles.title, { color: colors.text }]}>{"Mon profil client"}</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
         {"Quelques informations pour personnaliser votre expérience."}
       </Text>
 
@@ -114,7 +114,7 @@ export function SignupClientScreen() {
         />
       </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+      {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
       <AppButton
         label="Créer mon compte"
         onPress={handleSubmit}
@@ -128,15 +128,9 @@ export function SignupClientScreen() {
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
   back: { marginBottom: spacing.xxl },
-  backText: { ...typography.body, color: colors.primary },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
+  title: { ...typography.title, marginBottom: spacing.sm },
+  subtitle: { ...typography.body, marginBottom: spacing.xxxl },
   form: { gap: spacing.lg, marginBottom: spacing.xl },
-  errorText: {
-    ...typography.caption,
-    color: colors.danger,
-    textAlign: "center",
-    marginBottom: spacing.md,
-  },
+  errorText: { ...typography.caption, textAlign: "center", marginBottom: spacing.md },
   cta: { marginBottom: spacing.xl },
 });
