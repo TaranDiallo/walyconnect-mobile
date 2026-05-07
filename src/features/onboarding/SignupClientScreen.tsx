@@ -2,6 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { z } from "zod";
 import { useAuth } from "@/core/auth";
 import type { OnboardingStackParamList } from "@/core/navigation/types";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
@@ -12,21 +13,37 @@ import { colors } from "@/shared/theme/colors";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
+const isValidEmailOrEmpty = (v: string) => {
+  const t = v.trim();
+  return t === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+};
+
+const signupClientSchema = z.object({
+  fullName: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères"),
+  city: z.string().trim().optional(),
+  email: z.string().refine(isValidEmailOrEmpty, "Adresse e-mail invalide"),
+});
+
 type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupClientScreen() {
   const navigation = useNavigation<Nav>();
   const { user, markOnboardingComplete } = useAuth();
   const [fullName, setFullName] = useState("");
+  const [city, setCity] = useState("");
+  const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
     setError(null);
-    if (!fullName.trim()) {
-      setError("Veuillez entrer votre nom complet.");
+
+    const validation = signupClientSchema.safeParse({ fullName, city, email });
+    if (!validation.success) {
+      setError(validation.error.issues[0].message);
       return;
     }
+
     if (!hasSupabaseConfig || !supabase) {
       setError("Non disponible en mode démo.");
       return;
@@ -35,14 +52,17 @@ export function SignupClientScreen() {
       console.error("[SignupClientScreen] handleSubmit called with no authenticated user");
       return;
     }
+
     setLoading(true);
     try {
       const { error: dbError } = await supabase
         .from("profiles")
         .update({
-          full_name: fullName.trim(),
+          full_name: validation.data.fullName,
           account_type: "client",
           phone: user.phone ?? null,
+          city: validation.data.city?.trim() || null,
+          email: validation.data.email?.trim() || null,
           onboarding_complete: true,
         })
         .eq("user_id", user.id);
@@ -61,9 +81,9 @@ export function SignupClientScreen() {
         <Text style={styles.backText}>{"← Retour"}</Text>
       </Pressable>
 
-      <Text style={styles.title}>{"Créer un compte client"}</Text>
+      <Text style={styles.title}>{"Mon profil client"}</Text>
       <Text style={styles.subtitle}>
-        {"Accédez à des artisans qualifiés près de chez vous."}
+        {"Quelques informations pour personnaliser votre expérience."}
       </Text>
 
       <View style={styles.form}>
@@ -75,11 +95,28 @@ export function SignupClientScreen() {
           autoCapitalize="words"
           textContentType="name"
         />
+        <Input
+          label="Ville (facultatif)"
+          leftIcon="location-outline"
+          value={city}
+          onChangeText={setCity}
+          placeholder="Ex: Conakry"
+          autoCapitalize="words"
+        />
+        <Input
+          label="Adresse e-mail (facultatif)"
+          leftIcon="mail-outline"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          textContentType="emailAddress"
+        />
       </View>
 
       {error ? <Text style={styles.errorText}>{error}</Text> : null}
       <AppButton
-        label={"Créer mon compte"}
+        label="Créer mon compte"
         onPress={handleSubmit}
         loading={loading}
         style={styles.cta}
