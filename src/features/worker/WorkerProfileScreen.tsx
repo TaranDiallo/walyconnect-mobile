@@ -89,7 +89,7 @@ export function WorkerProfileScreen() {
       />
 
       <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Disponibilité & tarifs</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Mon profil de service</Text>
         <ConfigRow
           icon="radio-button-on-outline"
           label="Disponibilité"
@@ -116,10 +116,9 @@ export function WorkerProfileScreen() {
           label="Mode de paiement"
           value="Orange Money"
         />
-      </Card>
 
-      <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Mon offre</Text>
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
         <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Services</Text>
         <View style={[styles.chipRow, styles.chipRowSpaced]}>
           {SKILLS.map((skill) => (
@@ -176,6 +175,7 @@ const styles = StyleSheet.create({
   configLabel: { flex: 1, ...typography.bodyMedium },
   configValue: { ...typography.label },
 
+  divider: { height: StyleSheet.hairlineWidth, marginVertical: spacing.md },
   subLabel: { ...typography.overline, marginBottom: spacing.sm },
   chipRow: {
     flexDirection: "row",
