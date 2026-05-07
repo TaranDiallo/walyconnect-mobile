@@ -89,7 +89,7 @@ export function WorkerProfileScreen() {
       />
 
       <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Configuration</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Disponibilité & tarifs</Text>
         <ConfigRow
           icon="radio-button-on-outline"
           label="Disponibilité"
@@ -119,19 +119,16 @@ export function WorkerProfileScreen() {
       </Card>
 
       <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Services</Text>
-        <View style={styles.chipRow}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Mon offre</Text>
+        <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Services</Text>
+        <View style={[styles.chipRow, styles.chipRowSpaced]}>
           {SKILLS.map((skill) => (
             <View key={skill} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
               <Text style={[styles.chipText, { color: colors.text }]}>{skill}</Text>
             </View>
           ))}
         </View>
-      </Card>
-
-      <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Zone d'intervention</Text>
-        <Text style={[styles.bodyText, { color: colors.textSecondary }]}>Rayon de 8 km autour de Ratoma.</Text>
+        <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Zones</Text>
         <View style={styles.chipRow}>
           {ZONES.map((zone) => (
             <View key={zone} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
@@ -179,11 +176,13 @@ const styles = StyleSheet.create({
   configLabel: { flex: 1, ...typography.bodyMedium },
   configValue: { ...typography.label },
 
+  subLabel: { ...typography.overline, marginBottom: spacing.sm },
   chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing.sm,
   },
+  chipRowSpaced: { marginBottom: spacing.md },
   chip: {
     borderRadius: radii.pill,
     paddingHorizontal: spacing.md,

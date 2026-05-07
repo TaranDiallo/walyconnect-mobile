@@ -11,5 +11,6 @@ export { IconBadge } from "./IconBadge";
 export { Input } from "./Input";
 export { Screen } from "./Screen";
 export { ScreenHeader } from "./ScreenHeader";
+export { SearchBar } from "./SearchBar";
 export { Skeleton, SkeletonCard } from "./Skeleton";
 export { StatusPill } from "./StatusPill";
