@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   cta: { marginTop: spacing.sm },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.85 },
 });
