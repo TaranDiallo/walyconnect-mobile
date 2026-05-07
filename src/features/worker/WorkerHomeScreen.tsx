@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   metaText: { ...typography.caption },
   actions: { flexDirection: "row", gap: 10 },
-  actionBtn: { flex: 1, minHeight: 44 },
+  actionBtn: { flex: 1 },
 });
