@@ -7,8 +7,8 @@ import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { useAuth } from "@/core/auth/AuthProvider";
 import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useMissionHistory } from "@/features/client/hooks/useMissionHistory";
 import type { RootStackParamList } from "@/core/navigation/types";
-import { fixedActiveMission } from "@/data/fixtures";
 import { LocationPickerModal } from "@/features/client/components/LocationPickerModal";
 import { Avatar } from "@/shared/components/Avatar";
 import { EmptyState } from "@/shared/components/EmptyState";
@@ -25,8 +25,7 @@ import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
-const HAS_UNREAD_NOTIFICATIONS = true;
-const SHOW_ACTIVE_MISSION = true;
+const HAS_UNREAD_NOTIFICATIONS = false;
 
 export function ClientHomeScreen() {
   const navigation = useNavigation<Nav>();
@@ -39,6 +38,9 @@ export function ClientHomeScreen() {
   const { data: workers, isLoading } = useNearbyWorkers();
   const { data: categories, isLoading: categoriesLoading } = useServiceCategories();
   const { data: profile } = useProfile();
+  const ACTIVE_STATUSES = ["accepted", "en_route", "arrived", "in_progress", "worker_done"];
+  const { data: missionHistory } = useMissionHistory();
+  const activeMission = (missionHistory ?? []).find((m) => ACTIVE_STATUSES.includes(m.status));
   const availableWorkers = (workers ?? []).filter((w) => w.available);
 
   const rawName =
@@ -57,7 +59,7 @@ export function ClientHomeScreen() {
       />
 
       {/* Active mission banner */}
-      {SHOW_ACTIVE_MISSION && (
+      {activeMission && (
         <Pressable
           style={({ pressed }) => [
             styles.missionBanner,
@@ -72,7 +74,7 @@ export function ClientHomeScreen() {
           <View style={styles.missionBannerCopy}>
             <Text style={[styles.missionBannerLabel, { color: colors.primary }]}>Mission en cours</Text>
             <Text style={[styles.missionBannerSub, { color: colors.textSecondary }]} numberOfLines={1}>
-              {fixedActiveMission.workerName} · {fixedActiveMission.status === "en_route" ? "En route" : "En cours"} · {fixedActiveMission.etaMinutes} min
+              {activeMission.title} · {activeMission.status === "en_route" ? "En route" : "En cours"}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={16} color={colors.primary} />
@@ -189,6 +191,9 @@ export function ClientHomeScreen() {
               </View>
               <View style={styles.workerRight}>
                 <Text style={[styles.workerPrice, { color: colors.text }]}>{worker.priceHint}</Text>
+                {worker.verificationStatus === "pending" && (
+                  <StatusPill label="Non vérifié" variant="warning" />
+                )}
                 <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
               </View>
             </View>
