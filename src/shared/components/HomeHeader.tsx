@@ -31,7 +31,7 @@ export function HomeHeader({ greeting, title, onNotificationPress, hasUnread = f
         accessibilityLabel="Notifications"
       >
         <Ionicons name="notifications-outline" size={22} color={colors.text} />
-        {hasUnread && <View style={styles.bellBadge} />}
+        {hasUnread && <View style={[styles.bellBadge, { backgroundColor: colors.danger }]} />}
       </Pressable>
     </View>
   );
@@ -65,7 +65,6 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#d12b20",
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: 0.85 },
 });
