@@ -1,13 +1,14 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, StyleSheet, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 import { useRequestOtp } from "@/core/auth/useRequestOtp";
 import type { AuthStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
+import { BackButton } from "@/shared/components/BackButton";
 import { Screen } from "@/shared/components/Screen";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -26,6 +27,7 @@ function formatPhone(raw: string): string {
 
 export function PhoneEntryScreen() {
   const navigation = useNavigation<Nav>();
+  const colors = useColors();
   const [digits, setDigits] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const requestOtp = useRequestOtp();
@@ -46,9 +48,7 @@ export function PhoneEntryScreen() {
 
   return (
     <Screen scroll={false} contentStyle={styles.screen}>
-      <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={12}>
-        <Text style={styles.backText}>{"← Retour"}</Text>
-      </Pressable>
+      <BackButton onPress={() => navigation.goBack()} style={styles.back} />
 
       <View style={styles.content}>
         <Image
@@ -56,18 +56,18 @@ export function PhoneEntryScreen() {
           style={styles.logo}
           resizeMode="contain"
         />
-        <Text style={styles.title}>{"Mon numéro"}</Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.title, { color: colors.text }]}>{"Mon numéro"}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
           {"Entrez votre numéro pour recevoir un code de vérification par SMS."}
         </Text>
 
-        <View style={styles.phoneRow}>
+        <View style={[styles.phoneRow, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <View style={styles.prefix}>
-            <Text style={styles.prefixText}>{"+224"}</Text>
+            <Text style={[styles.prefixText, { color: colors.text }]}>{"+224"}</Text>
           </View>
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <TextInput
-            style={styles.digitInput}
+            style={[styles.digitInput, { color: colors.text }]}
             value={formatPhone(digits)}
             onChangeText={(t) => setDigits(t.replace(/\D/g, "").slice(0, 9))}
             keyboardType="phone-pad"
@@ -78,7 +78,7 @@ export function PhoneEntryScreen() {
         </View>
 
         {(validationError ?? requestOtp.error?.message) ? (
-          <Text style={styles.errorText}>{validationError ?? requestOtp.error?.message}</Text>
+          <Text style={[styles.errorText, { color: colors.danger }]}>{validationError ?? requestOtp.error?.message}</Text>
         ) : null}
 
         <AppButton
@@ -96,43 +96,27 @@ export function PhoneEntryScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: spacing.lg },
   back: { marginBottom: spacing.xxl },
-  backText: { ...typography.body, color: colors.primary },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-  },
+  content: { flex: 1, justifyContent: "center" },
   logo: { width: 200, height: 48, alignSelf: "center", marginBottom: spacing.xxl },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  subtitle: {
-    ...typography.body,
-    color: colors.textSecondary,
-    marginBottom: spacing.xl,
-  },
+  title: { ...typography.title, marginBottom: spacing.sm },
+  subtitle: { ...typography.body, marginBottom: spacing.xl },
   phoneRow: {
     height: 52,
     flexDirection: "row",
     alignItems: "center",
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     alignSelf: "stretch",
     marginBottom: spacing.md,
   },
   prefix: { paddingHorizontal: spacing.md },
-  prefixText: { ...typography.body, color: colors.text },
-  divider: { width: 1, height: 24, backgroundColor: colors.border, marginRight: spacing.md },
+  prefixText: { ...typography.body },
+  divider: { width: 1, height: 24, marginRight: spacing.md },
   digitInput: {
     flex: 1,
     paddingRight: spacing.lg,
     ...typography.body,
-    color: colors.text,
   },
-  errorText: {
-    ...typography.caption,
-    color: colors.danger,
-    textAlign: "center",
-    marginBottom: spacing.sm,
-  },
+  errorText: { ...typography.caption, textAlign: "center", marginBottom: spacing.sm },
   cta: { marginBottom: spacing.lg },
 });
