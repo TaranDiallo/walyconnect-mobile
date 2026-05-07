@@ -52,12 +52,12 @@ export type WalletTransaction = {
 };
 
 export const fixedServiceCategories = [
-  { id: "plumbing", slug: "plumbing", name: "Plomberie", description: "Fuite, robinet, canalisation", icon: "water", color: "#136db4" },
-  { id: "electricity", slug: "electricity", name: "Électricité", description: "Panne, prise, éclairage", icon: "flash", color: "#136db4" },
-  { id: "carpentry", slug: "carpentry", name: "Menuiserie", description: "Porte, meuble, montage", icon: "hammer", color: "#136db4" },
-  { id: "painting", slug: "painting", name: "Peinture", description: "Mur, retouche, rénovation", icon: "color-palette", color: "#136db4" },
-  { id: "masonry", slug: "masonry", name: "Maçonnerie", description: "Réparation, pose, finition", icon: "cube", color: "#136db4" },
-  { id: "cleaning", slug: "cleaning", name: "Nettoyage", description: "Maison, bureau, chantier", icon: "sparkles", color: "#136db4" },
+  { id: "plumbing", slug: "plumbing", name: "Plomberie", description: "Fuite, robinet, canalisation", icon: "water", active: true, created_at: new Date().toISOString() },
+  { id: "electricity", slug: "electricity", name: "Électricité", description: "Panne, prise, éclairage", icon: "flash", active: true, created_at: new Date().toISOString() },
+  { id: "carpentry", slug: "carpentry", name: "Menuiserie", description: "Porte, meuble, montage", icon: "hammer", active: true, created_at: new Date().toISOString() },
+  { id: "painting", slug: "painting", name: "Peinture", description: "Mur, retouche, rénovation", icon: "color-palette", active: true, created_at: new Date().toISOString() },
+  { id: "masonry", slug: "masonry", name: "Maçonnerie", description: "Réparation, pose, finition", icon: "cube", active: true, created_at: new Date().toISOString() },
+  { id: "cleaning", slug: "cleaning", name: "Nettoyage", description: "Maison, bureau, chantier", icon: "sparkles", active: true, created_at: new Date().toISOString() },
 ];
 
 export const fixedNearbyWorkers: WorkerPreview[] = [
