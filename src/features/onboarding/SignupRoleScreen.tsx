@@ -4,7 +4,8 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { OnboardingStackParamList } from "@/core/navigation/types";
 import { Screen } from "@/shared/components/Screen";
-import { colors } from "@/shared/theme/colors";
+import { BackButton } from "@/shared/components/BackButton";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { shadows } from "@/shared/theme/shadows";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -13,32 +14,35 @@ type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupRoleScreen() {
   const navigation = useNavigation<Nav>();
+  const colors = useColors();
 
   return (
     <Screen scroll={false} contentStyle={styles.screen}>
-      <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={12}>
-        <Text style={styles.backText}>{"← Retour"}</Text>
-      </Pressable>
+      <BackButton onPress={() => navigation.goBack()} style={styles.back} />
 
-      <Text style={styles.title}>{"Je suis…"}</Text>
-      <Text style={styles.subtitle}>
-        {"Choisissez votre profil pour personnaliser l'expérience."}
-      </Text>
+      <View style={styles.content}>
+        <Text style={[styles.title, { color: colors.text }]}>{"Bienvenue !"}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {"Comment souhaitez-vous utiliser WalyConnect ?"}
+        </Text>
 
-      <View style={styles.cards}>
-        <RoleCard
-          icon="search-outline"
-          title="Client"
-          description={"Je cherche un artisan\npour effectuer un service."}
-          onPress={() => navigation.navigate("SignupClient", { role: "client" })}
-          accent
-        />
-        <RoleCard
-          icon="construct-outline"
-          title="Artisan"
-          description={"Je propose mes services\net reçois des demandes."}
-          onPress={() => navigation.navigate("SignupWorker", { role: "worker" })}
-        />
+        <View style={styles.cards}>
+          <RoleCard
+            icon="search-outline"
+            title="Client"
+            description={"Je cherche un professionnel\npour effectuer un service."}
+            onPress={() => navigation.navigate("SignupClient", { role: "client" })}
+            accent
+            colors={colors}
+          />
+          <RoleCard
+            icon="briefcase-outline"
+            title="Prestataire"
+            description={"Je propose mes services\net reçois des missions."}
+            onPress={() => navigation.navigate("SignupWorker", { role: "worker" })}
+            colors={colors}
+          />
+        </View>
       </View>
     </Screen>
   );
@@ -50,24 +54,27 @@ type RoleCardProps = {
   description: string;
   onPress: () => void;
   accent?: boolean;
+  colors: ReturnType<typeof useColors>;
 };
 
-function RoleCard({ icon, title, description, onPress, accent }: RoleCardProps) {
+function RoleCard({ icon, title, description, onPress, accent, colors }: RoleCardProps) {
   return (
     <Pressable
       style={({ pressed }) => [
         styles.card,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+        accent && { backgroundColor: colors.primary, borderColor: colors.primary },
         accent && styles.cardAccent,
         pressed && styles.pressed,
       ]}
       onPress={onPress}
     >
-      <View style={[styles.iconBox, accent && styles.iconBoxAccent]}>
+      <View style={[styles.iconBox, { backgroundColor: colors.primarySubtle }, accent && styles.iconBoxAccent]}>
         <Ionicons name={icon} size={28} color={accent ? colors.white : colors.primary} />
       </View>
       <View style={styles.copy}>
-        <Text style={[styles.cardTitle, accent && styles.cardTitleAccent]}>{title}</Text>
-        <Text style={[styles.cardDesc, accent && styles.cardDescAccent]}>{description}</Text>
+        <Text style={[styles.cardTitle, { color: colors.text }, accent && styles.cardTitleAccent]}>{title}</Text>
+        <Text style={[styles.cardDesc, { color: colors.textSecondary }, accent && styles.cardDescAccent]}>{description}</Text>
       </View>
       <Ionicons
         name="chevron-forward"
@@ -80,40 +87,33 @@ function RoleCard({ icon, title, description, onPress, accent }: RoleCardProps) 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: spacing.lg },
-  back: { marginBottom: spacing.xxxl },
-  backText: { ...typography.body, color: colors.primary },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
+  back: { marginBottom: spacing.xxl },
+  content: { flex: 1, justifyContent: "center" },
+  title: { ...typography.title, marginBottom: spacing.sm },
+  subtitle: { ...typography.body, marginBottom: spacing.xxxl },
   cards: { gap: spacing.md },
   card: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.lg,
-    backgroundColor: colors.surface,
     borderRadius: radii.xl,
     padding: spacing.xl,
     borderWidth: 1,
-    borderColor: colors.border,
     ...shadows.sm,
   },
-  cardAccent: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    ...shadows.md,
-  },
+  cardAccent: { ...shadows.md },
   iconBox: {
     width: 56,
     height: 56,
     borderRadius: radii.lg,
-    backgroundColor: colors.primarySubtle,
     alignItems: "center",
     justifyContent: "center",
   },
   iconBoxAccent: { backgroundColor: "rgba(255,255,255,0.2)" },
   copy: { flex: 1 },
-  cardTitle: { ...typography.h2, color: colors.text, marginBottom: 4 },
-  cardTitleAccent: { color: colors.white },
-  cardDesc: { ...typography.caption, color: colors.textSecondary, lineHeight: 18 },
+  cardTitle: { ...typography.h2, marginBottom: 4 },
+  cardTitleAccent: { color: "#ffffff" },
+  cardDesc: { ...typography.caption, lineHeight: 18 },
   cardDescAccent: { color: "rgba(255,255,255,0.75)" },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  pressed: { opacity: 0.85 },
 });
