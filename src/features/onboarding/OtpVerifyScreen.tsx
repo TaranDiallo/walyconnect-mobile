@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRequestOtp } from "@/core/auth/useRequestOtp";
 import { useVerifyOtp } from "@/core/auth/useVerifyOtp";
 import type { AuthStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
+import { BackButton } from "@/shared/components/BackButton";
 import { Screen } from "@/shared/components/Screen";
-import { colors } from "@/shared/theme/colors";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
@@ -20,6 +21,7 @@ export function OtpVerifyScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<Props["route"]>();
   const { phone } = route.params;
+  const colors = useColors();
 
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_DELAY);
@@ -55,11 +57,15 @@ export function OtpVerifyScreen() {
   const otp = digits.join("");
   const isComplete = otp.length === 6;
 
+  useEffect(() => {
+    if (isComplete && !verifyOtp.isPending && !verifyOtp.isSuccess) {
+      verifyOtp.mutate({ phone, token: otp });
+    }
+  }, [otp]);
+
   const handleVerify = () => {
     if (!isComplete) return;
     verifyOtp.mutate({ phone, token: otp });
-    // On success: AuthProvider.onAuthStateChange fires → session set →
-    // profile fetched → RootNavigator re-renders to OnboardingStack or tabs.
   };
 
   const handleResend = () => {
@@ -74,70 +80,80 @@ export function OtpVerifyScreen() {
   const error = verifyOtp.error?.message ?? requestOtp.error?.message ?? null;
 
   return (
-    <Screen contentStyle={styles.screen}>
-      <Pressable onPress={() => navigation.goBack()} style={styles.back} hitSlop={12}>
-        <Text style={styles.backText}>{"← Retour"}</Text>
-      </Pressable>
+    <Screen scroll={false} contentStyle={styles.screen}>
+      <BackButton onPress={() => navigation.goBack()} style={styles.back} />
 
-      <Text style={styles.title}>{"Vérification"}</Text>
-      <Text style={styles.subtitle}>
-        {"Code envoyé au "}
-        <Text style={styles.phone}>{maskedPhone}</Text>
-      </Text>
+      <View style={styles.content}>
+        <Image
+          source={require("../../../assets/logos/walyConnect_logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+        <Text style={[styles.title, { color: colors.text }]}>{"Vérification"}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {"Code envoyé au "}
+          <Text style={[styles.phone, { color: colors.text }]}>{maskedPhone}</Text>
+        </Text>
 
-      <View style={styles.otpRow}>
-        {digits.map((digit, i) => (
-          <TextInput
-            key={i}
-            ref={(el) => {
-              inputs.current[i] = el;
-            }}
-            style={[styles.otpBox, digit ? styles.otpBoxFilled : null]}
-            value={digit}
-            onChangeText={(t) => handleChange(t, i)}
-            onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, i)}
-            keyboardType="number-pad"
-            maxLength={1}
-            selectTextOnFocus
-          />
-        ))}
-      </View>
+        <View style={styles.otpRow}>
+          {digits.map((digit, i) => (
+            <TextInput
+              key={i}
+              ref={(el) => {
+                inputs.current[i] = el;
+              }}
+              style={[
+                styles.otpBox,
+                { borderColor: colors.border, backgroundColor: colors.surface, color: colors.text },
+                digit ? { borderColor: colors.primary, backgroundColor: colors.primarySubtle } : null,
+              ]}
+              value={digit}
+              onChangeText={(t) => handleChange(t, i)}
+              onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, i)}
+              keyboardType="number-pad"
+              maxLength={1}
+              selectTextOnFocus
+            />
+          ))}
+        </View>
 
-      {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
 
-      <AppButton
-        label="Vérifier"
-        onPress={handleVerify}
-        loading={verifyOtp.isPending}
-        disabled={!isComplete}
-        style={styles.cta}
-      />
+        <AppButton
+          label="Vérifier"
+          onPress={handleVerify}
+          loading={verifyOtp.isPending}
+          disabled={!isComplete}
+          style={styles.cta}
+        />
 
-      <View style={styles.resendRow}>
-        {secondsLeft > 0 ? (
-          <Text style={styles.resendHint}>
-            {"Renvoyer le code dans "}
-            <Text style={styles.resendTimer}>{secondsLeft}s</Text>
-          </Text>
-        ) : (
-          <Pressable onPress={handleResend} hitSlop={8} disabled={requestOtp.isPending}>
-            <Text style={[styles.resendLink, requestOtp.isPending && styles.disabled]}>
-              {"Renvoyer le code"}
+        <View style={styles.resendRow}>
+          {secondsLeft > 0 ? (
+            <Text style={[styles.resendHint, { color: colors.textTertiary }]}>
+              {"Renvoyer le code dans "}
+              <Text style={[styles.resendTimer, { color: colors.primary }]}>{secondsLeft}s</Text>
             </Text>
-          </Pressable>
-        )}
+          ) : (
+            <Pressable onPress={handleResend} hitSlop={8} disabled={requestOtp.isPending}>
+              <Text style={[styles.resendLink, { color: colors.primary }, requestOtp.isPending && styles.disabled]}>
+                {"Renvoyer le code"}
+              </Text>
+            </Pressable>
+          )}
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.lg },
+  screen: { flex: 1, paddingTop: spacing.lg },
   back: { marginBottom: spacing.xxl },
-  backText: { ...typography.body, color: colors.primary },
-  title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xxxl },
-  phone: { ...typography.bodyMedium, color: colors.text },
+  content: { flex: 1, justifyContent: "center" },
+  logo: { width: 200, height: 48, alignSelf: "center", marginBottom: spacing.xxl },
+  title: { ...typography.title, marginBottom: spacing.sm },
+  subtitle: { ...typography.body, marginBottom: spacing.xxxl },
+  phone: { ...typography.bodyMedium },
   otpRow: {
     flexDirection: "row",
     gap: spacing.sm,
@@ -149,23 +165,14 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: radii.md,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     textAlign: "center",
     ...typography.h2,
-    color: colors.text,
   },
-  otpBoxFilled: { borderColor: colors.primary, backgroundColor: colors.primarySubtle },
-  errorText: {
-    ...typography.caption,
-    color: colors.danger,
-    textAlign: "center",
-    marginBottom: spacing.md,
-  },
+  errorText: { ...typography.caption, textAlign: "center", marginBottom: spacing.md },
   cta: { marginBottom: spacing.xl },
   resendRow: { alignItems: "center" },
-  resendHint: { ...typography.caption, color: colors.textTertiary },
-  resendTimer: { ...typography.captionStrong, color: colors.primary },
-  resendLink: { ...typography.body, color: colors.primary },
+  resendHint: { ...typography.caption },
+  resendTimer: { ...typography.captionStrong },
+  resendLink: { ...typography.body },
   disabled: { opacity: 0.5 },
 });
