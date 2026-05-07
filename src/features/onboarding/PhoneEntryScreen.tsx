@@ -1,7 +1,8 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { z } from "zod";
 import { useRequestOtp } from "@/core/auth/useRequestOtp";
 import type { AuthStackParamList } from "@/core/navigation/types";
 import { AppButton } from "@/shared/components/AppButton";
@@ -9,6 +10,9 @@ import { Screen } from "@/shared/components/Screen";
 import { colors } from "@/shared/theme/colors";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
+
+const phoneSchema = z.string()
+  .regex(/^\d{9}$/, "Le numéro doit contenir exactement 9 chiffres (ex : 6XX XX XX XX)");
 
 type Nav = NativeStackNavigationProp<AuthStackParamList>;
 
@@ -23,9 +27,16 @@ function formatPhone(raw: string): string {
 export function PhoneEntryScreen() {
   const navigation = useNavigation<Nav>();
   const [digits, setDigits] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
   const requestOtp = useRequestOtp();
 
   const handleSend = () => {
+    setValidationError(null);
+    const result = phoneSchema.safeParse(digits);
+    if (!result.success) {
+      setValidationError(result.error.issues[0].message);
+      return;
+    }
     const phone = `+224${digits}`;
     requestOtp.mutate(
       { phone },
@@ -40,6 +51,11 @@ export function PhoneEntryScreen() {
       </Pressable>
 
       <View style={styles.content}>
+        <Image
+          source={require("../../../assets/logos/walyConnect_logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <Text style={styles.title}>{"Mon numéro"}</Text>
         <Text style={styles.subtitle}>
           {"Entrez votre numéro pour recevoir un code de vérification par SMS."}
@@ -61,8 +77,8 @@ export function PhoneEntryScreen() {
           />
         </View>
 
-        {requestOtp.error ? (
-          <Text style={styles.errorText}>{requestOtp.error.message}</Text>
+        {(validationError ?? requestOtp.error?.message) ? (
+          <Text style={styles.errorText}>{validationError ?? requestOtp.error?.message}</Text>
         ) : null}
 
         <AppButton
@@ -85,6 +101,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
+  logo: { width: 200, height: 48, alignSelf: "center", marginBottom: spacing.xxl },
   title: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
   subtitle: {
     ...typography.body,
