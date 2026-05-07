@@ -10,6 +10,9 @@ type CreateRequestInput = {
   description: string;
   address: string;
   urgency: UrgencyLevel;
+  scheduledFor?: string;
+  preferredWorkerId?: string;
+  clientBudget?: number;
 };
 
 export function useActiveServiceRequest(requestId?: string) {
@@ -35,14 +38,20 @@ export function useCreateServiceRequest() {
       if (!hasSupabaseConfig || !supabase) {
         return { id: `mock-${Date.now()}`, ...input };
       }
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw new Error("Non authentifié. Veuillez vous reconnecter.");
       const { data, error } = await supabase
         .from("service_requests")
         .insert({
+          client_id: user.id,
           category_id: input.categoryId,
           title: input.title,
           description: input.description,
           address: input.address,
           urgency: input.urgency,
+          scheduled_for: input.scheduledFor ?? null,
+          assigned_worker_id: input.preferredWorkerId ?? null,
+          estimated_price: input.clientBudget ?? null,
         })
         .select()
         .single();
@@ -51,6 +60,7 @@ export function useCreateServiceRequest() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["serviceRequest"] });
+      queryClient.invalidateQueries({ queryKey: ["missionHistory"] });
     },
   });
 }

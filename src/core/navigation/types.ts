@@ -26,8 +26,8 @@ export type RootStackParamList = {
   Auth: undefined;
   Onboarding: undefined;
   AppTabs: undefined;
-  RequestDetails: { categoryId?: string; workerId?: string } | undefined;
-  MissionTracking: { source?: "client" | "worker" } | undefined;
+  RequestDetails: { categoryId?: string; workerId?: string; workerName?: string; workerCategoryId?: string; address?: string } | undefined;
+  MissionTracking: { source?: "client" | "worker"; requestId?: string } | undefined;
   MissionChat: { source?: "client" | "worker"; requestId?: string } | undefined;
   WorkerProfile: undefined;
   EditProfile: undefined;

@@ -14,6 +14,7 @@ type AuthContextValue = {
   demoRole: DemoRole;
   setDemoRole: (role: DemoRole) => void;
   markOnboardingComplete: () => void;
+  completeOnboarding: (type: AccountType) => void;
   signOut: () => Promise<void>;
 };
 
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthContextValue>({
   demoRole: null,
   setDemoRole: () => {},
   markOnboardingComplete: () => {},
+  completeOnboarding: () => {},
   signOut: async () => {},
 });
 
@@ -96,12 +98,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       demoRole,
       setDemoRole,
       markOnboardingComplete: () => setOnboardingComplete(true),
+      completeOnboarding: (type: AccountType) => {
+        setAccountType(type);
+        setOnboardingComplete(true);
+      },
       signOut: async () => {
         setDemoRole(null);
-        setAccountType(null);
-        setOnboardingComplete(false);
-        if (hasSupabaseConfig && supabase) await supabase.auth.signOut();
-        setSession(null);
+        if (hasSupabaseConfig && supabase) {
+          await supabase.auth.signOut();
+          // onAuthStateChange handles clearing session, accountType, onboardingComplete atomically
+        } else {
+          setSession(null);
+          setAccountType(null);
+          setOnboardingComplete(false);
+        }
       },
     }),
     [accountType, demoRole, loading, onboardingComplete, session]

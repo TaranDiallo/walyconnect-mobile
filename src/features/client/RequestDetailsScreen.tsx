@@ -134,6 +134,16 @@ export function RequestDetailsScreen() {
     [serviceCategories, selectedCategoryId]
   );
 
+  const workerCategoryMismatch =
+    !!params.workerId &&
+    !!params.workerCategoryId &&
+    selectedCategory.id !== params.workerCategoryId;
+
+  const workerOriginalCategory = useMemo(
+    () => serviceCategories.find((c) => c.id === params.workerCategoryId),
+    [serviceCategories, params.workerCategoryId]
+  );
+
   // ── Handlers ────────────────────────────────────────────────────────────────
 
   const adjustDate = (days: number) => {
@@ -264,6 +274,16 @@ export function RequestDetailsScreen() {
           </View>
         </Card>
       </Pressable>
+
+      {/* Category/worker mismatch warning */}
+      {workerCategoryMismatch && workerOriginalCategory ? (
+        <View style={[styles.mismatchBanner, { backgroundColor: colors.warningSubtle, borderColor: colors.warning }]}>
+          <Ionicons name="warning-outline" size={16} color={colors.warning} />
+          <Text style={[styles.mismatchText, { color: colors.warningText }]}>
+            {params.workerName} est spécialisé en {workerOriginalCategory.name.toLowerCase()}. Le service sélectionné peut ne pas correspondre à son profil.
+          </Text>
+        </View>
+      ) : null}
 
       {/* Preferred worker chip */}
       {params.workerName ? (
@@ -661,6 +681,19 @@ const styles = StyleSheet.create({
   categoryName: { ...typography.h3, marginTop: 2 },
   changeChip: { flexDirection: "row", alignItems: "center", gap: 2 },
   changeLabel: { ...typography.captionStrong },
+
+  // Mismatch warning
+  mismatchBanner: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderRadius: radii.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  mismatchText: { ...typography.caption, flex: 1 },
 
   // Worker chip
   workerChip: {

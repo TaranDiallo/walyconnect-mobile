@@ -15,6 +15,7 @@ export type WorkerPreview = {
   id: string;
   name: string;
   trade: string;
+  categoryId?: string;
   rating: number;
   completedJobs: number;
   distanceKm: number;
@@ -61,9 +62,9 @@ export const fixedServiceCategories = [
 ];
 
 export const fixedNearbyWorkers: WorkerPreview[] = [
-  { id: "worker-alpha", name: "Mamadou Diallo", trade: "Plombier", rating: 4.9, completedJobs: 128, distanceKm: 1.2, etaMinutes: 14, priceHint: "À partir de 80 000 GNF", available: true },
-  { id: "worker-beta", name: "Aïssatou Camara", trade: "Électricienne", rating: 4.8, completedJobs: 96, distanceKm: 2.4, etaMinutes: 22, priceHint: "À partir de 100 000 GNF", available: true },
-  { id: "worker-gamma", name: "Ibrahima Barry", trade: "Menuisier", rating: 4.7, completedJobs: 73, distanceKm: 3.1, etaMinutes: 31, priceHint: "Devis sur place", available: false },
+  { id: "worker-alpha", name: "Mamadou Diallo", trade: "Plombier", categoryId: "plumbing", rating: 4.9, completedJobs: 128, distanceKm: 1.2, etaMinutes: 14, priceHint: "À partir de 80 000 GNF", available: true },
+  { id: "worker-beta", name: "Aïssatou Camara", trade: "Électricienne", categoryId: "electricity", rating: 4.8, completedJobs: 96, distanceKm: 2.4, etaMinutes: 22, priceHint: "À partir de 100 000 GNF", available: true },
+  { id: "worker-gamma", name: "Ibrahima Barry", trade: "Menuisier", categoryId: "carpentry", rating: 4.7, completedJobs: 73, distanceKm: 3.1, etaMinutes: 31, priceHint: "Devis sur place", available: false },
 ];
 
 export const fixedIncomingRequests: RequestPreview[] = [

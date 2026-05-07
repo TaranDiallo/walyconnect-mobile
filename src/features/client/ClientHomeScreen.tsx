@@ -184,7 +184,13 @@ export function ClientHomeScreen() {
               { backgroundColor: colors.surface },
               pressed && styles.pressed,
             ]}
-            onPress={() => navigation.navigate("RequestDetails", { workerId: worker.id, workerName: worker.name, address: location })}
+            onPress={() => navigation.navigate("RequestDetails", {
+              workerId: worker.id,
+              workerName: worker.name,
+              workerCategoryId: worker.categoryId,
+              categoryId: worker.categoryId,
+              address: location,
+            })}
           >
             <View style={styles.workerRow}>
               <Avatar name={worker.name} size={48} />

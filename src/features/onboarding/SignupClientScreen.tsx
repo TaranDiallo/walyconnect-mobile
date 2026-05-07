@@ -21,6 +21,7 @@ const isValidEmailOrEmpty = (v: string) => {
 
 const signupClientSchema = z.object({
   fullName: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères"),
+  neighborhood: z.string().trim().optional(),
   city: z.string().trim().optional(),
   email: z.string().refine(isValidEmailOrEmpty, "Adresse e-mail invalide"),
 });
@@ -29,9 +30,10 @@ type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupClientScreen() {
   const navigation = useNavigation<Nav>();
-  const { user, markOnboardingComplete } = useAuth();
+  const { user, completeOnboarding } = useAuth();
   const colors = useColors();
   const [fullName, setFullName] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
   const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function SignupClientScreen() {
   const handleSubmit = async () => {
     setError(null);
 
-    const validation = signupClientSchema.safeParse({ fullName, city, email });
+    const validation = signupClientSchema.safeParse({ fullName, neighborhood, city, email });
     if (!validation.success) {
       setError(validation.error.issues[0].message);
       return;
@@ -55,6 +57,12 @@ export function SignupClientScreen() {
       return;
     }
 
+    const neighborhood_ = validation.data.neighborhood;
+    const city_ = validation.data.city?.trim();
+    const cityValue = neighborhood_ && city_
+      ? `${neighborhood_}, ${city_}`
+      : city_ || neighborhood_ || null;
+
     setLoading(true);
     try {
       const { error: dbError } = await supabase
@@ -63,13 +71,13 @@ export function SignupClientScreen() {
           full_name: validation.data.fullName,
           account_type: "client",
           phone: user.phone ?? null,
-          city: validation.data.city?.trim() || null,
+          city: cityValue,
           email: validation.data.email?.trim() || null,
           onboarding_complete: true,
         })
         .eq("user_id", user.id);
       if (dbError) throw dbError;
-      markOnboardingComplete();
+      completeOnboarding("client");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur lors de la création du profil.");
     } finally {
@@ -96,8 +104,16 @@ export function SignupClientScreen() {
           textContentType="name"
         />
         <Input
-          label="Ville (facultatif)"
+          label="Quartier (facultatif)"
           leftIcon="location-outline"
+          value={neighborhood}
+          onChangeText={setNeighborhood}
+          placeholder="Ex: Nongo, Kipé, Ratoma…"
+          autoCapitalize="words"
+        />
+        <Input
+          label="Ville (facultatif)"
+          leftIcon="business-outline"
           value={city}
           onChangeText={setCity}
           placeholder="Ex: Conakry"

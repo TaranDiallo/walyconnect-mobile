@@ -22,6 +22,7 @@ const isValidEmailOrEmpty = (v: string) => {
 const signupWorkerSchema = z.object({
   fullName: z.string().trim().min(2, "Le nom doit contenir au moins 2 caractères"),
   trade: z.string().trim().min(2, "La spécialité doit contenir au moins 2 caractères"),
+  neighborhood: z.string().trim().optional(),
   city: z.string().trim().min(2, "Veuillez indiquer votre ville"),
   email: z.string().refine(isValidEmailOrEmpty, "Adresse e-mail invalide"),
 });
@@ -30,10 +31,11 @@ type Nav = NativeStackNavigationProp<OnboardingStackParamList>;
 
 export function SignupWorkerScreen() {
   const navigation = useNavigation<Nav>();
-  const { user, markOnboardingComplete } = useAuth();
+  const { user, completeOnboarding } = useAuth();
   const colors = useColors();
   const [fullName, setFullName] = useState("");
   const [trade, setTrade] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
   const [city, setCity] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function SignupWorkerScreen() {
   const handleSubmit = async () => {
     setError(null);
 
-    const validation = signupWorkerSchema.safeParse({ fullName, trade, city, email });
+    const validation = signupWorkerSchema.safeParse({ fullName, trade, neighborhood, city, email });
     if (!validation.success) {
       const firstError = validation.error.issues[0];
       setError(firstError?.message || "Erreur de validation");
@@ -58,6 +60,10 @@ export function SignupWorkerScreen() {
       return;
     }
 
+    const cityValue = validation.data.neighborhood
+      ? `${validation.data.neighborhood}, ${validation.data.city}`
+      : validation.data.city;
+
     setLoading(true);
     try {
       const { error: profileError } = await supabase
@@ -66,7 +72,7 @@ export function SignupWorkerScreen() {
           full_name: validation.data.fullName,
           account_type: "worker",
           phone: user.phone ?? null,
-          city: validation.data.city,
+          city: cityValue,
           email: validation.data.email?.trim() || null,
           onboarding_complete: true,
         })
@@ -77,6 +83,7 @@ export function SignupWorkerScreen() {
         {
           user_id: user.id,
           headline: validation.data.trade,
+          base_city: validation.data.city,
           is_available: false,
           verification_status: "pending",
         },
@@ -84,7 +91,7 @@ export function SignupWorkerScreen() {
       );
       if (wpError) console.warn("[SignupWorkerScreen] worker_profiles upsert:", wpError.message);
 
-      markOnboardingComplete();
+      completeOnboarding("worker");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erreur lors de la création du profil.");
     } finally {
@@ -116,11 +123,19 @@ export function SignupWorkerScreen() {
           value={trade}
           onChangeText={setTrade}
           placeholder="Ex: Plombier, Électricien, Menuisier…"
+          autoCapitalize="sentences"
+        />
+        <Input
+          label="Quartier"
+          leftIcon="location-outline"
+          value={neighborhood}
+          onChangeText={setNeighborhood}
+          placeholder="Ex: Nongo, Kipé, Ratoma…"
           autoCapitalize="words"
         />
         <Input
           label="Ville"
-          leftIcon="location-outline"
+          leftIcon="business-outline"
           value={city}
           onChangeText={setCity}
           placeholder="Ex: Conakry"
