@@ -76,7 +76,7 @@ export function AppButton({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 50,
+    minHeight: 52,
     borderRadius: radii.md,
     paddingHorizontal: 18,
     alignItems: "center",
@@ -85,13 +85,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   small: {
-    minHeight: 36,
+    minHeight: 38,
     paddingHorizontal: 14,
     borderRadius: radii.sm,
   },
   disabled: { opacity: 0.45 },
-  pressed: { transform: [{ scale: 0.97 }] },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
   icon: { alignItems: "center", justifyContent: "center" },
   label: { fontSize: 15, fontWeight: "700" },
-  labelSmall: { fontSize: 13 },
+  labelSmall: { fontSize: 13, fontWeight: "600" },
 });
