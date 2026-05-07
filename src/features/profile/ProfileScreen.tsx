@@ -127,7 +127,7 @@ export function ProfileScreen() {
     notifSetting,
     appearanceSetting,
     { icon: "card-outline", label: "Moyen de paiement", value: "À configurer", tappable: true },
-    { icon: "location-outline", label: "Adresse habituelle", value: "Nongo, Conakry", tappable: true },
+    { icon: "location-outline", label: "Adresse habituelle", value: profile?.city ?? "Non renseignée", tappable: true },
     {
       icon: "time-outline",
       label: "Mes demandes",
@@ -206,8 +206,6 @@ export function ProfileScreen() {
       <ProfileIdentityCard
         name={displayName}
         meta="Compte WalyConnect"
-        pillLabel={roleLabel}
-        pillVariant="active"
         uri={profile?.avatar_url}
         style={styles.identityCard}
       />
@@ -287,7 +285,7 @@ const styles = StyleSheet.create({
   settingLabel: { flex: 1, ...typography.bodyMedium },
   settingValue: { ...typography.label },
 
-  pressed: { opacity: 0.7 },
+  pressed: { opacity: 0.85 },
   actions: { gap: spacing.lg },
   dangerGroup: { gap: 2 },
 });
