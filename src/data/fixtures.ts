@@ -1,5 +1,16 @@
 // Mock data for development / demo mode (no Supabase connection required)
 
+export type MissionSummary = {
+  id: string;
+  title: string;
+  category: string;
+  categoryIcon: string;
+  address: string;
+  date: string;
+  status: string;
+  workerName?: string;
+};
+
 export type WorkerPreview = {
   id: string;
   name: string;
@@ -10,6 +21,7 @@ export type WorkerPreview = {
   etaMinutes: number;
   priceHint: string;
   available: boolean;
+  verificationStatus?: "pending" | "verified" | "rejected";
 };
 
 export type RequestPreview = {
@@ -102,3 +114,54 @@ export const fixedWorkerAccountSettings = [
   { label: "Mode de paiement", value: "Orange Money" },
   { label: "Vérification", value: "En attente" },
 ];
+
+export const fixedMissionHistory: MissionSummary[] = [
+  {
+    id: "hist-001",
+    title: "Fuite d'eau dans la cuisine",
+    category: "Plomberie",
+    categoryIcon: "water-outline",
+    address: "Nongo, Conakry",
+    date: "Aujourd'hui",
+    status: "en_route",
+    workerName: "Mamadou Diallo",
+  },
+  {
+    id: "hist-002",
+    title: "Prise électrique défectueuse",
+    category: "Électricité",
+    categoryIcon: "flash-outline",
+    address: "Kipé, Conakry",
+    date: "Hier",
+    status: "closed",
+    workerName: "Aïssatou Camara",
+  },
+  {
+    id: "hist-003",
+    title: "Peinture du salon",
+    category: "Peinture",
+    categoryIcon: "color-palette-outline",
+    address: "Ratoma, Conakry",
+    date: "23 avr.",
+    status: "client_confirmed",
+    workerName: "Ibrahima Barry",
+  },
+];
+
+export const fixedWorkerProfile = {
+  user_id: "demo",
+  headline: "Plombier professionnel",
+  bio: "10 ans d'expérience en plomberie résidentielle et commerciale à Conakry.",
+  category_ids: ["plumbing"],
+  base_city: "Conakry",
+  service_radius_km: 8,
+  min_price: 50000,
+  is_available: true,
+  verification_status: "pending" as const,
+  rating: 4.9,
+  completed_jobs: 128,
+  last_location: null,
+  last_location_at: null,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
