@@ -12,6 +12,7 @@ type RpcRow = {
   completed_jobs: number;
   distance_m: number;
   verification_status: string;
+  primary_category_id: string | null;
 };
 
 function toWorkerPreview(w: RpcRow): WorkerPreview {
@@ -19,6 +20,7 @@ function toWorkerPreview(w: RpcRow): WorkerPreview {
     id: w.worker_id,
     name: w.full_name,
     trade: w.headline ?? "Prestataire",
+    categoryId: w.primary_category_id ?? undefined,
     rating: w.rating,
     completedJobs: w.completed_jobs,
     distanceKm: Math.round((w.distance_m / 1000) * 10) / 10,
