@@ -30,6 +30,9 @@ create policy "Users update own notifications"
 create policy "Users delete own notifications"
   on public.notifications for delete using (auth.uid() = user_id);
 
+create policy "No direct inserts on notifications"
+  on public.notifications for insert with check (false);
+
 -- ── 3. Correction RLS service_requests : workers avec assignment peuvent lire ─
 drop policy if exists "Request participants can read" on public.service_requests;
 
@@ -142,6 +145,7 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public, extensions;
 
+drop trigger if exists on_service_request_created on public.service_requests;
 create trigger on_service_request_created
   after insert on public.service_requests
   for each row execute function public.distribute_request_assignments();
@@ -162,6 +166,8 @@ begin
   select client_id into v_client_id
   from public.service_requests
   where id = new.request_id;
+
+  if v_client_id is null then return new; end if;
 
   if new.status = 'accepted' then
     -- Mettre à jour la demande
@@ -216,6 +222,12 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public, extensions;
 
+drop trigger if exists on_assignment_response on public.request_assignments;
 create trigger on_assignment_response
   before update on public.request_assignments
   for each row execute function public.handle_assignment_response();
+
+-- ── 7. Index manquant ─────────────────────────────────────────────────────────
+-- idx_worker_profiles_available et idx_request_assignments_worker existent déjà dans 202604270001
+create index if not exists idx_request_assignments_request_status
+  on public.request_assignments (request_id, status);
