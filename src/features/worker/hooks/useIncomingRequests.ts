@@ -3,6 +3,24 @@ import { fixedIncomingRequests, type RequestPreview } from "@/data/fixtures";
 import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
 import { useAuth } from "@/core/auth/AuthProvider";
 
+type IncomingRpcRow = {
+  assignment_id: string;
+  request_id: string;
+  category_name: string | null;
+  category_slug: string | null;
+  title: string;
+  address: string;
+  urgency: string;
+  estimated_price: number | null;
+  distance_m: number | null;
+};
+
+const URGENCY_LABEL: Record<string, RequestPreview["urgency"]> = {
+  now: "Maintenant",
+  today: "Aujourd'hui",
+  scheduled: "Planifié",
+};
+
 export function useIncomingRequests() {
   const { user } = useAuth();
 
@@ -10,24 +28,24 @@ export function useIncomingRequests() {
     queryKey: ["requests", "incoming", user?.id],
     queryFn: async () => {
       if (!user || !hasSupabaseConfig || !supabase) return fixedIncomingRequests;
-      const { data, error } = await supabase
-        .from("request_assignments")
-        .select("*, service_requests(*, service_categories(name, icon, slug))")
-        .eq("worker_id", user.id)
-        .eq("status", "proposed");
+      const { data, error } = await supabase.rpc("get_worker_incoming_requests", {
+        p_worker_id: user.id,
+      });
       if (error) throw error;
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (data ?? []).map((a: any) => ({
-        id: a.service_requests.id,
-        categorySlug: a.service_requests.service_categories?.slug ?? "",
-        category: a.service_requests.service_categories?.name ?? "",
-        title: a.service_requests.title,
-        address: a.service_requests.address,
-        distanceKm: 0,
-        budget: a.service_requests.estimated_price
-          ? `${a.service_requests.estimated_price} GNF`
-          : "Devis",
-        urgency: "Maintenant" as const,
+      return ((data as IncomingRpcRow[]) ?? []).map((row) => ({
+        id: row.request_id,
+        assignmentId: row.assignment_id,
+        categorySlug: row.category_slug ?? "",
+        category: row.category_name ?? "",
+        title: row.title,
+        address: row.address,
+        distanceKm:
+          row.distance_m != null ? Math.round(row.distance_m / 100) / 10 : 0,
+        budget:
+          row.estimated_price != null
+            ? `${row.estimated_price.toLocaleString("fr-FR")} GNF`
+            : "Devis",
+        urgency: URGENCY_LABEL[row.urgency] ?? "Maintenant",
       }));
     },
     staleTime: 15_000,
