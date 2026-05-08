@@ -27,6 +27,7 @@ export type Profile = {
   account_type: AccountType;
   phone: string | null;
   city: string | null;
+  email: string | null;
   avatar_url: string | null;
   onboarding_complete: boolean;
   created_at: string;
@@ -57,6 +58,9 @@ export type WorkerProfile = {
   completed_jobs: number;
   last_location: unknown | null;
   last_location_at: string | null;
+  identity_document_url: string | null;
+  payment_method: string | null;
+  services: string[];
   created_at: string;
   updated_at: string;
 };
@@ -107,6 +111,17 @@ export type Review = {
   reviewee_id: string;
   rating: number;
   comment: string | null;
+  created_at: string;
+};
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  type: "mission" | "message" | "system";
+  title: string;
+  body: string;
+  data: Record<string, unknown> | null;
+  read: boolean;
   created_at: string;
 };
 

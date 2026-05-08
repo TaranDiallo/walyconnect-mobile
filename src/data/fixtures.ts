@@ -27,6 +27,7 @@ export type WorkerPreview = {
 
 export type RequestPreview = {
   id: string;
+  assignmentId?: string;
   categorySlug: string;
   category: string;
   title: string;
