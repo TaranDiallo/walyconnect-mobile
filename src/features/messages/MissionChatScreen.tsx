@@ -43,6 +43,7 @@ export function MissionChatScreen() {
         title={chatTitle}
         subtitle="Mission en cours"
         onBack={() => navigation.goBack()}
+        titleAlign="left"
       />
 
       <KeyboardAvoidingView

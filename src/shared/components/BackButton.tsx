@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Platform, Pressable, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useColors } from "@/shared/theme/ThemeContext";
+import { radii } from "@/shared/theme/spacing";
 
 type BackButtonProps = {
   onPress: () => void;
@@ -13,7 +14,19 @@ export function BackButton({ onPress, style }: BackButtonProps) {
 
   return (
     <Pressable onPress={onPress} hitSlop={12} style={style}>
-      <Ionicons name={iconName} size={24} color={colors.primary} />
+      <View style={[styles.tile, { backgroundColor: colors.primarySubtle }]}>
+        <Ionicons name={iconName} size={22} color={colors.primary} />
+      </View>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  tile: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

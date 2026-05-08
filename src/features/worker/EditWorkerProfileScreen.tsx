@@ -1,33 +1,87 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import type { RootStackParamList } from "@/core/navigation/types";
+import { useAuth } from "@/core/auth/AuthProvider";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { AppButton } from "@/shared/components/AppButton";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { useColors } from "@/shared/theme/ThemeContext";
-import { spacing } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
+import { shadows } from "@/shared/theme/shadows";
 import { typography } from "@/shared/theme/typography";
+
+type PaymentOption = { id: string; label: string; color: string };
+
+const PAYMENT_OPTIONS: PaymentOption[] = [
+  { id: "Orange Money", label: "Orange Money", color: "#FF6900" },
+  { id: "Paycard",      label: "Paycard",      color: "#1A56DB" },
+  { id: "Espèces",      label: "Espèces",      color: "#6B7280" },
+];
 
 export function EditWorkerProfileScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const colors = useColors();
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile();
   const updateWorkerProfile = useUpdateWorkerProfile();
 
   const [headline, setHeadline] = useState(workerProfile?.headline ?? "");
   const [bio, setBio] = useState(workerProfile?.bio ?? "");
+  const [baseCity, setBaseCity] = useState(workerProfile?.base_city ?? "");
   const [serviceRadius, setServiceRadius] = useState(
     workerProfile?.service_radius_km ? String(workerProfile.service_radius_km) : ""
   );
   const [minPrice, setMinPrice] = useState(
     workerProfile?.min_price ? String(workerProfile.min_price) : ""
   );
+  const [paymentMethod, setPaymentMethod] = useState(workerProfile?.payment_method ?? "");
+  const [paymentNumber, setPaymentNumber] = useState(workerProfile?.payment_number ?? "");
+  const [paymentPickerVisible, setPaymentPickerVisible] = useState(false);
+
+  const [services, setServices] = useState<string[]>(workerProfile?.services ?? []);
+  const [serviceInput, setServiceInput] = useState("");
+  const serviceInputRef = useRef<TextInput>(null);
 
   const [error, setError] = useState<string | null>(null);
+
+  const selectedPayment = PAYMENT_OPTIONS.find((o) => o.id === paymentMethod) ?? null;
+
+  const rawLoginPhone = (profile?.phone ?? user?.phone) ?? "";
+  const loginPhoneDigits = rawLoginPhone.replace(/^\+/, "");
+  const isLoginNumberPrefilled =
+    paymentMethod === "Orange Money" &&
+    !!rawLoginPhone &&
+    paymentNumber.trim() === rawLoginPhone;
+
+  const addService = () => {
+    const trimmed = serviceInput.trim();
+    if (trimmed && !services.includes(trimmed)) {
+      setServices((prev) => [...prev, trimmed]);
+    }
+    setServiceInput("");
+    serviceInputRef.current?.focus();
+  };
+
+  const removeService = (svc: string) => {
+    setServices((prev) => prev.filter((s) => s !== svc));
+  };
 
   const handleSave = async () => {
     setError(null);
@@ -37,8 +91,12 @@ export function EditWorkerProfileScreen() {
       await updateWorkerProfile.mutateAsync({
         headline: headline.trim() || null,
         bio: bio.trim() || null,
+        base_city: baseCity.trim() || null,
         ...(Number.isNaN(radius) ? {} : { service_radius_km: radius }),
         ...(Number.isNaN(price) ? {} : { min_price: price }),
+        payment_method: paymentMethod || null,
+        payment_number: paymentNumber.trim() || null,
+        services,
       });
       navigation.goBack();
     } catch (e) {
@@ -52,9 +110,14 @@ export function EditWorkerProfileScreen() {
         title="Profil métier"
         subtitle="Informations visibles par les clients."
         onBack={() => navigation.goBack()}
+        titleAlign="left"
       />
 
-      <View style={styles.form}>
+      <ScrollView
+        contentContainerStyle={styles.form}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
         <Input
           label="Titre professionnel"
           leftIcon="briefcase-outline"
@@ -73,6 +136,17 @@ export function EditWorkerProfileScreen() {
           numberOfLines={4}
           autoCapitalize="sentences"
         />
+
+        {/* Zone */}
+        <Text style={[styles.groupLabel, { color: colors.textTertiary }]}>Zone</Text>
+        <Input
+          label="Zone de base"
+          leftIcon="location-outline"
+          value={baseCity}
+          onChangeText={setBaseCity}
+          placeholder="Ex : Ratoma, Conakry"
+          autoCapitalize="words"
+        />
         <Input
           label="Rayon d'intervention (km)"
           leftIcon="navigate-outline"
@@ -81,6 +155,9 @@ export function EditWorkerProfileScreen() {
           keyboardType="numeric"
           placeholder="Ex : 8"
         />
+
+        {/* Tarifs */}
+        <Text style={[styles.groupLabel, { color: colors.textTertiary }]}>Tarifs</Text>
         <Input
           label="Tarif minimum (GNF)"
           leftIcon="cash-outline"
@@ -89,26 +166,257 @@ export function EditWorkerProfileScreen() {
           keyboardType="numeric"
           placeholder="Ex : 50000"
         />
-      </View>
 
-      {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
-      <AppButton
-        label="Enregistrer"
-        onPress={handleSave}
-        loading={updateWorkerProfile.isPending}
-        style={styles.cta}
-      />
+        {/* Mode de paiement — select */}
+        <Text style={[styles.fieldLabel, { color: colors.text }]}>Mode de paiement</Text>
+        <Pressable
+          onPress={() => setPaymentPickerVisible(true)}
+          style={[
+            styles.selectField,
+            { backgroundColor: colors.background, borderColor: colors.border },
+          ]}
+        >
+          <Ionicons name="wallet-outline" size={18} color={selectedPayment ? colors.primary : colors.textTertiary} />
+          <Text style={[
+            styles.selectValue,
+            { color: selectedPayment ? colors.text : colors.textTertiary },
+          ]}>
+            {selectedPayment?.label ?? "Choisir un mode de paiement"}
+          </Text>
+          <Ionicons name="chevron-down" size={16} color={colors.textTertiary} />
+        </Pressable>
+
+        {paymentMethod === "Orange Money" && (
+          <>
+            <Input
+              label="Numéro Orange Money"
+              leftIcon="phone-portrait-outline"
+              value={paymentNumber}
+              onChangeText={setPaymentNumber}
+              keyboardType="phone-pad"
+              placeholder="Ex : 224612345678"
+            />
+            {isLoginNumberPrefilled && (
+              <View style={styles.warningRow}>
+                <Ionicons name="information-circle-outline" size={14} color={colors.warning} />
+                <Text style={[styles.warningText, { color: colors.warning }]}>
+                  {"C'est votre numéro de connexion. Confirmez-le comme compte de réception."}
+                </Text>
+              </View>
+            )}
+          </>
+        )}
+        {paymentMethod === "Paycard" && (
+          <Input
+            label="Numéro Paycard"
+            leftIcon="card-outline"
+            value={paymentNumber}
+            onChangeText={setPaymentNumber}
+            keyboardType="phone-pad"
+            placeholder="Ex : 1234567890123456"
+          />
+        )}
+
+        {/* Services libres (tags) */}
+        <Text style={[styles.fieldLabel, { color: colors.text }]}>Services proposés</Text>
+        {services.length > 0 && (
+          <View style={styles.tagRow}>
+            {services.map((svc) => (
+              <View key={svc} style={[styles.tag, { backgroundColor: colors.primarySubtle, borderColor: colors.primary }]}>
+                <Text style={[styles.tagText, { color: colors.primary }]}>{svc}</Text>
+                <Pressable onPress={() => removeService(svc)} hitSlop={8}>
+                  <Ionicons name="close" size={14} color={colors.primary} />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        )}
+        <View style={[styles.tagInputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
+          <TextInput
+            ref={serviceInputRef}
+            style={[styles.tagInput, { color: colors.text }]}
+            value={serviceInput}
+            onChangeText={setServiceInput}
+            placeholder="Ex : Réparation fuite, Installation douche…"
+            placeholderTextColor={colors.textTertiary}
+            autoCapitalize="sentences"
+            returnKeyType="done"
+            onSubmitEditing={addService}
+            blurOnSubmit={false}
+          />
+          <Pressable
+            onPress={addService}
+            disabled={!serviceInput.trim()}
+            style={[
+              styles.tagAddBtn,
+              { backgroundColor: serviceInput.trim() ? colors.primary : colors.border },
+            ]}
+          >
+            <Ionicons name="add" size={18} color={colors.textInverse} />
+          </Pressable>
+        </View>
+
+        {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
+
+        <AppButton
+          label="Enregistrer"
+          onPress={handleSave}
+          loading={updateWorkerProfile.isPending}
+        />
+      </ScrollView>
+
+      {/* Payment picker bottom sheet */}
+      <Modal
+        visible={paymentPickerVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setPaymentPickerVisible(false)}
+      >
+        <Pressable style={styles.backdrop} onPress={() => setPaymentPickerVisible(false)} />
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.kav}>
+          <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+            <View style={[styles.handle, { backgroundColor: colors.borderStrong }]} />
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>Mode de paiement</Text>
+
+            {PAYMENT_OPTIONS.map((option, index) => {
+              const selected = paymentMethod === option.id;
+              return (
+                <Pressable
+                  key={option.id}
+                  onPress={() => {
+                    if (option.id !== paymentMethod) {
+                      setPaymentNumber(
+                        option.id === "Orange Money" &&
+                        (loginPhoneDigits.startsWith("22461") || loginPhoneDigits.startsWith("22462"))
+                          ? rawLoginPhone
+                          : ""
+                      );
+                    }
+                    setPaymentMethod(option.id);
+                    setPaymentPickerVisible(false);
+                  }}
+                  style={({ pressed }) => [
+                    styles.optionRow,
+                    index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={[styles.optionLabel, { color: colors.text }]}>{option.label}</Text>
+                  <View style={[
+                    styles.radio,
+                    { borderColor: selected ? colors.primary : colors.borderStrong },
+                    selected && { backgroundColor: colors.primary },
+                  ]}>
+                    {selected && <View style={styles.radioInner} />}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
-  form: { gap: spacing.lg, marginBottom: spacing.xl },
-  errorText: {
-    ...typography.caption,
-    textAlign: "center",
-    marginBottom: spacing.md,
+  form: { gap: spacing.lg, paddingBottom: spacing.xxl },
+  groupLabel: { ...typography.overline, marginBottom: -spacing.sm },
+  fieldLabel: { ...typography.bodyMedium, marginBottom: -spacing.sm },
+
+  // Select field
+  selectField: {
+    height: 52,
+    borderWidth: 1,
+    borderRadius: radii.xl,
+    paddingHorizontal: spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
   },
-  cta: { marginBottom: spacing.xl },
+  selectValue: { flex: 1, ...typography.body },
+
+  warningRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.xs,
+    marginTop: -spacing.sm,
+  },
+  warningText: { flex: 1, ...typography.caption },
+
+  // Service tags
+  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: -spacing.sm },
+  tag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  tagText: { ...typography.captionStrong },
+  tagInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderRadius: radii.xl,
+    paddingLeft: spacing.lg,
+    paddingRight: spacing.xs,
+    height: 52,
+    gap: spacing.sm,
+  },
+  tagInput: { flex: 1, ...typography.body },
+  tagAddBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  // Bottom sheet
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)" },
+  kav: { justifyContent: "flex-end" },
+  sheet: {
+    borderTopLeftRadius: radii.xl,
+    borderTopRightRadius: radii.xl,
+    paddingHorizontal: spacing.xl,
+    paddingBottom: spacing.xl + spacing.xxl,
+    paddingTop: spacing.md,
+    ...shadows.lg,
+  },
+  handle: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    marginBottom: spacing.xl,
+  },
+  sheetTitle: { ...typography.h2, marginBottom: spacing.lg },
+  optionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.lg,
+  },
+  optionLabel: { flex: 1, ...typography.bodyMedium },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "white",
+  },
+  pressed: { opacity: 0.85 },
+
+  errorText: { ...typography.caption, textAlign: "center" },
 });

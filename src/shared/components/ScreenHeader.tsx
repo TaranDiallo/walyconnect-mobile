@@ -1,6 +1,6 @@
-import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { BackButton } from "@/shared/components/BackButton";
 import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -21,12 +21,10 @@ export function ScreenHeader({ eyebrow, title, subtitle, onBack, right, titleAli
   return (
     <View style={[styles.header, isLeft && styles.headerLeft]}>
       {onBack ? (
-        <Pressable style={styles.backButton} onPress={onBack} accessibilityRole="button">
-          <Ionicons name="arrow-back" color={colors.textTertiary} size={22} />
-        </Pressable>
+        <BackButton onPress={onBack} style={styles.backButton} />
       ) : null}
 
-      <View style={[styles.copy, isLeft && styles.copyLeft]}>
+      <View style={[styles.copy, isLeft && styles.copyLeft, isLeft && onBack && styles.copyLeftWithBack]}>
         {eyebrow ? (
           <Text style={[styles.eyebrow, isLeft && styles.textLeft, { color: colors.textTertiary }]}>
             {eyebrow}
@@ -75,6 +73,9 @@ const styles = StyleSheet.create({
   copyLeft: {
     alignItems: "flex-start",
     paddingHorizontal: 0,
+  },
+  copyLeftWithBack: {
+    paddingLeft: 52,
   },
   eyebrow: {
     ...typography.overline,

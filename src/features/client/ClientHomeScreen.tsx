@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useNearbyWorkers } from "@/features/client/hooks/useNearbyWorkers";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
 import { useAuth } from "@/core/auth/AuthProvider";
@@ -19,7 +19,7 @@ import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { useColors } from "@/shared/theme/ThemeContext";
-import { radii, spacing } from "@/shared/theme/spacing";
+import { floatingTabBottom, floatingTabHeight, radii, spacing } from "@/shared/theme/spacing";
 import { shadows } from "@/shared/theme/shadows";
 import { typography } from "@/shared/theme/typography";
 
@@ -32,7 +32,7 @@ export function ClientHomeScreen() {
   const colors = useColors();
   const { user } = useAuth();
   const [search, setSearch] = useState("");
-  const [location, setLocation] = useState("Nongo, Conakry");
+  const [location, setLocation] = useState("");
   const [locationPickerVisible, setLocationPickerVisible] = useState(false);
 
   const { data: workers, isLoading } = useNearbyWorkers();
@@ -55,6 +55,10 @@ export function ClientHomeScreen() {
       )
     : availableWorkers;
 
+  useEffect(() => {
+    if (profile?.city) setLocation((prev) => prev || profile.city!);
+  }, [profile?.city]);
+
   const rawName =
     profile?.full_name ??
     (user?.user_metadata?.full_name as string | undefined) ??
@@ -62,162 +66,162 @@ export function ClientHomeScreen() {
   const firstName = rawName.split(" ")[0];
 
   return (
-    <Screen contentStyle={styles.screen} floatingTabBar>
+    <Screen scroll={false} padded={false} contentStyle={styles.screenRoot}>
+      {/* ── Header fixe ───────────────────────────── */}
       <HomeHeader
         greeting={firstName ? `Bonjour ${firstName}` : "Bonjour"}
         title="De quoi avez-vous besoin ?"
         onNotificationPress={() => navigation.navigate("Notifications")}
         hasUnread={HAS_UNREAD_NOTIFICATIONS}
+        style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.background }]}
       />
 
-      {/* Active mission banner */}
-      {activeMission && (
-        <Pressable
-          style={({ pressed }) => [
-            styles.missionBanner,
-            { backgroundColor: colors.primarySubtle, borderColor: colors.primary },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => navigation.navigate("MissionTracking", { source: "client" })}
-        >
-          <View style={[styles.missionBannerIcon, { backgroundColor: colors.surface }]}>
-            <Ionicons name="briefcase" size={18} color={colors.primary} />
-          </View>
-          <View style={styles.missionBannerCopy}>
-            <Text style={[styles.missionBannerLabel, { color: colors.primary }]}>Mission en cours</Text>
-            <Text style={[styles.missionBannerSub, { color: colors.textSecondary }]} numberOfLines={1}>
-              {activeMission.title} · {activeMission.status === "en_route" ? "En route" : "En cours"}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-        </Pressable>
-      )}
-
-      {/* Location */}
-      <Pressable
-        onPress={() => setLocationPickerVisible(true)}
-        accessibilityRole="button"
-        accessibilityLabel="Changer le lieu d'intervention"
-        style={({ pressed }) => [
-          styles.locationBox,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-          pressed && styles.pressed,
-        ]}
+      {/* ── Contenu défilant ──────────────────────── */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        <Ionicons name="location" color={colors.primary} size={20} />
-        <View style={styles.locationCopy}>
-          <Text style={[styles.locationLabel, { color: colors.textTertiary }]}>Intervention à</Text>
-          <Text style={[styles.locationText, { color: colors.text }]}>{location}</Text>
-        </View>
-        <Ionicons name="chevron-forward" color={colors.textTertiary} size={18} />
-      </Pressable>
-
-      {/* Search */}
-      <View style={styles.searchWrapper}>
-        <SearchBar
-          placeholder="Rechercher un service…"
-          value={search}
-          onChangeText={setSearch}
-        />
-      </View>
-
-      {/* Categories */}
-      <Text style={[styles.servicesTitle, { color: colors.text }]}>Services</Text>
-      {categoriesLoading ? (
-        <View style={styles.categoryGrid}>
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <View key={i} style={[styles.categoryCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]} />
-          ))}
-        </View>
-      ) : (
-        <View style={styles.categoryGrid}>
-          {filteredCategories.map((cat) => (
-            <Pressable
-              key={cat.id}
-              style={({ pressed }) => [
-                styles.categoryCard,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-                pressed && styles.pressed,
-              ]}
-              onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id, address: location })}
-            >
-              <IconBadge
-                name={cat.icon as keyof typeof Ionicons.glyphMap}
-                color={colors.primary}
-                backgroundColor={colors.primarySubtle}
-                size={40}
-                iconSize={20}
-              />
-              <Text style={[styles.categoryName, { color: colors.text }]}>{cat.name}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-
-      {/* Workers */}
-      <View style={styles.sectionRow}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Disponibles maintenant</Text>
-        <StatusPill
-          label={`${availableWorkers.length} en ligne`}
-          variant="neutral"
-          icon="radio-button-on"
-        />
-      </View>
-
-      {isLoading ? (
-        <>
-          <SkeletonCard />
-          <SkeletonCard />
-        </>
-      ) : filteredWorkers.length === 0 ? (
-        <EmptyState
-          icon="people-outline"
-          title={query ? "Aucun résultat" : "Aucun travailleur disponible"}
-          description={query ? `Aucun prestataire trouvé pour "${search}".` : "Réessayez dans quelques minutes."}
-        />
-      ) : (
-        filteredWorkers.map((worker) => (
+        {/* Active mission banner */}
+        {activeMission && (
           <Pressable
-            key={worker.id}
             style={({ pressed }) => [
-              styles.workerCard,
-              { backgroundColor: colors.surface },
+              styles.missionBanner,
+              { backgroundColor: colors.primarySubtle, borderColor: colors.primary },
               pressed && styles.pressed,
             ]}
-            onPress={() => navigation.navigate("RequestDetails", {
-              workerId: worker.id,
-              workerName: worker.name,
-              workerCategoryId: worker.categoryId,
-              categoryId: worker.categoryId,
-              address: location,
-            })}
+            onPress={() => navigation.navigate("MissionTracking", { source: "client" })}
           >
-            <View style={styles.workerRow}>
-              <Avatar name={worker.name} size={48} />
-              <View style={styles.workerCopy}>
-                <Text style={[styles.workerName, { color: colors.text }]}>{worker.name}</Text>
-                <Text style={[styles.workerMeta, { color: colors.textSecondary }]}>{worker.trade}</Text>
-                <View style={styles.workerStats}>
-                  <Ionicons name="star" size={12} color={colors.rating} />
-                  <Text style={[styles.rating, { color: colors.text }]}>{worker.rating}</Text>
-                  <Text style={[styles.dot, { color: colors.textTertiary }]}>·</Text>
-                  <Ionicons name="location-outline" size={12} color={colors.textTertiary} />
-                  <Text style={[styles.distance, { color: colors.textTertiary }]}>
-                    {worker.distanceKm} km · {worker.etaMinutes} min
-                  </Text>
+            <View style={[styles.missionBannerIcon, { backgroundColor: colors.surface }]}>
+              <Ionicons name="briefcase" size={18} color={colors.primary} />
+            </View>
+            <View style={styles.missionBannerCopy}>
+              <Text style={[styles.missionBannerLabel, { color: colors.primary }]}>Mission en cours</Text>
+              <Text style={[styles.missionBannerSub, { color: colors.textSecondary }]} numberOfLines={1}>
+                {activeMission.title} · {activeMission.status === "en_route" ? "En route" : "En cours"}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+          </Pressable>
+        )}
+
+        {/* Search */}
+        <View style={styles.searchBar}>
+          <SearchBar
+            placeholder="Rechercher un service…"
+            value={search}
+            onChangeText={setSearch}
+          />
+        </View>
+
+        {/* Location */}
+        <Pressable
+          onPress={() => setLocationPickerVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Changer le lieu d'intervention"
+          style={({ pressed }) => [
+            styles.locationBox,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Ionicons name="location" color={colors.primary} size={18} />
+          <View style={styles.locationCopy}>
+            <Text style={[styles.locationLabel, { color: colors.textTertiary }]}>Intervention à</Text>
+            <Text style={[styles.locationText, { color: location ? colors.text : colors.textTertiary }]}>
+              {location || "Choisir une zone"}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
+        </Pressable>
+
+        {/* Categories */}
+        <Text style={[styles.servicesTitle, { color: colors.text }]}>Services</Text>
+        {categoriesLoading ? (
+          <View style={styles.categoryGrid}>
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <View key={i} style={[styles.categoryCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]} />
+            ))}
+          </View>
+        ) : (
+          <View style={styles.categoryGrid}>
+            {filteredCategories.map((cat) => (
+              <Pressable
+                key={cat.id}
+                style={({ pressed }) => [
+                  styles.categoryCard,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => navigation.navigate("RequestDetails", { categoryId: cat.id, address: location })}
+              >
+                <IconBadge
+                  name={cat.icon as keyof typeof Ionicons.glyphMap}
+                  color={colors.primary}
+                  backgroundColor={colors.primarySubtle}
+                  size={40}
+                  iconSize={20}
+                />
+                <Text style={[styles.categoryName, { color: colors.text }]}>{cat.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {/* Workers */}
+        <View style={styles.sectionRow}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Disponibles maintenant</Text>
+          <StatusPill
+            label={`${availableWorkers.length} en ligne`}
+            variant="neutral"
+            icon="radio-button-on"
+          />
+        </View>
+
+        {isLoading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : filteredWorkers.length === 0 ? (
+          <EmptyState
+            icon="people-outline"
+            title={query ? "Aucun résultat" : "Aucun travailleur disponible"}
+            description={query ? `Aucun prestataire trouvé pour "${search}".` : "Réessayez dans quelques minutes."}
+          />
+        ) : (
+          filteredWorkers.map((worker) => (
+            <Pressable
+              key={worker.id}
+              style={({ pressed }) => [
+                styles.workerCard,
+                { backgroundColor: colors.surface },
+                pressed && styles.pressed,
+              ]}
+              onPress={() => navigation.navigate("WorkerPublicProfile", { workerId: worker.id })}
+            >
+              <View style={styles.workerRow}>
+                <Avatar name={worker.name} size={48} />
+                <View style={styles.workerCopy}>
+                  <Text style={[styles.workerName, { color: colors.text }]}>{worker.name}</Text>
+                  <Text style={[styles.workerMeta, { color: colors.textSecondary }]}>{worker.trade}</Text>
+                  <View style={styles.workerStats}>
+                    <Ionicons name="location-outline" size={12} color={colors.textTertiary} />
+                    <Text style={[styles.distance, { color: colors.textTertiary }]}>
+                      {worker.distanceKm > 0 ? `${worker.distanceKm} km` : "—"}
+                    </Text>
+                  </View>
+                </View>
+                <View style={styles.workerRight}>
+                  <Text style={[styles.workerPrice, { color: colors.text }]}>{worker.priceHint}</Text>
+                  <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
                 </View>
               </View>
-              <View style={styles.workerRight}>
-                <Text style={[styles.workerPrice, { color: colors.text }]}>{worker.priceHint}</Text>
-                {worker.verificationStatus === "pending" && (
-                  <StatusPill label="Non vérifié" variant="warning" />
-                )}
-                <Ionicons name="chevron-forward" color={colors.textTertiary} size={16} />
-              </View>
-            </View>
-          </Pressable>
-        ))
-      )}
+            </Pressable>
+          ))
+        )}
+      </ScrollView>
 
       <LocationPickerModal
         visible={locationPickerVisible}
@@ -230,7 +234,19 @@ export function ClientHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.lg },
+  screenRoot: { flex: 1 },
+  header: {
+    marginBottom: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  scroll: { flex: 1 },
+  scrollContent: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: floatingTabHeight + floatingTabBottom + spacing.xl,
+  },
   missionBanner: {
     flexDirection: "row",
     alignItems: "center",
@@ -252,7 +268,7 @@ const styles = StyleSheet.create({
   missionBannerLabel: { ...typography.captionStrong },
   missionBannerSub: { ...typography.caption, marginTop: 2 },
   locationBox: {
-    height: 60,
+    height: 52,
     borderRadius: radii.md,
     borderWidth: 1,
     paddingHorizontal: spacing.lg,
@@ -264,7 +280,7 @@ const styles = StyleSheet.create({
   locationCopy: { flex: 1 },
   locationLabel: { ...typography.overline },
   locationText: { ...typography.bodyMedium, marginTop: 2 },
-  searchWrapper: { marginBottom: spacing.xl },
+  searchBar: { marginBottom: spacing.md },
   sectionRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -272,7 +288,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitle: { ...typography.h2 },
-  servicesTitle: { ...typography.h2, marginBottom: spacing.xl },
+  servicesTitle: { ...typography.h2, marginBottom: spacing.sm },
   categoryGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -300,8 +316,6 @@ const styles = StyleSheet.create({
   workerName: { ...typography.bodyMedium },
   workerMeta: { ...typography.caption, marginTop: 2 },
   workerStats: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
-  rating: { ...typography.captionStrong },
-  dot: {},
   distance: { ...typography.caption },
   workerRight: { alignItems: "flex-end", gap: spacing.xs },
   workerPrice: {

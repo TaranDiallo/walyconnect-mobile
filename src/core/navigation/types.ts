@@ -34,4 +34,26 @@ export type RootStackParamList = {
   EditWorkerProfile: undefined;
   Notifications: undefined;
   MissionHistory: undefined;
+  MissionDetail: {
+    missionId: string;
+    title: string;
+    category: string;
+    categoryIcon: string;
+    address: string;
+    date: string;
+    status: string;
+    workerName?: string;
+  };
+  WorkerRequestDetail: {
+    requestId: string;
+    assignmentId: string;
+    title: string;
+    category: string;
+    address: string;
+    urgency: "Maintenant" | "Aujourd'hui" | "Planifié";
+    budget: string;
+    distanceKm: number;
+    isDirect: boolean;
+  };
+  WorkerPublicProfile: { workerId: string };
 };

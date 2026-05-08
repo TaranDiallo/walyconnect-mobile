@@ -2,6 +2,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuth } from "@/core/auth";
 import { ClientHomeScreen } from "@/features/client/ClientHomeScreen";
+import { ClientMissionsScreen } from "@/features/client/ClientMissionsScreen";
 import { MissionTrackingScreen } from "@/features/client/MissionTrackingScreen";
 import { RequestDetailsScreen } from "@/features/client/RequestDetailsScreen";
 import { MissionChatScreen } from "@/features/messages/MissionChatScreen";
@@ -11,9 +12,12 @@ import { SignupClientScreen } from "@/features/onboarding/SignupClientScreen";
 import { SignupRoleScreen } from "@/features/onboarding/SignupRoleScreen";
 import { SignupWorkerScreen } from "@/features/onboarding/SignupWorkerScreen";
 import { WelcomeScreen } from "@/features/onboarding/WelcomeScreen";
+import { MissionDetailScreen } from "@/features/client/MissionDetailScreen";
 import { MissionHistoryScreen } from "@/features/client/MissionHistoryScreen";
 import { EditProfileScreen } from "@/features/profile/EditProfileScreen";
 import { EditWorkerProfileScreen } from "@/features/worker/EditWorkerProfileScreen";
+import { WorkerRequestDetailScreen } from "@/features/worker/WorkerRequestDetailScreen";
+import { WorkerPublicProfileScreen } from "@/features/worker/WorkerPublicProfileScreen";
 import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
@@ -89,7 +93,7 @@ function AppTabs() {
           />
           <AppTab.Screen
             name="ClientMissions"
-            component={MissionTrackingScreen}
+            component={ClientMissionsScreen}
             options={{ title: "Mission", tabBarIcon: tabIcon("location", "location-outline") }}
           />
         </>
@@ -125,6 +129,9 @@ export function RootNavigator() {
           <Stack.Screen name="EditWorkerProfile" component={EditWorkerProfileScreen} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
           <Stack.Screen name="MissionHistory" component={MissionHistoryScreen} />
+          <Stack.Screen name="MissionDetail" component={MissionDetailScreen} />
+          <Stack.Screen name="WorkerRequestDetail" component={WorkerRequestDetailScreen} />
+          <Stack.Screen name="WorkerPublicProfile" component={WorkerPublicProfileScreen} />
         </>
       )}
     </Stack.Navigator>

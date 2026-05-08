@@ -13,6 +13,7 @@ type IncomingRpcRow = {
   urgency: string;
   estimated_price: number | null;
   distance_m: number | null;
+  is_direct: boolean;
 };
 
 const URGENCY_LABEL: Record<string, RequestPreview["urgency"]> = {
@@ -46,6 +47,7 @@ export function useIncomingRequests() {
             ? `${row.estimated_price.toLocaleString("fr-FR")} GNF`
             : "Devis",
         urgency: URGENCY_LABEL[row.urgency] ?? "Maintenant",
+        isDirect: row.is_direct ?? false,
       }));
     },
     staleTime: 15_000,

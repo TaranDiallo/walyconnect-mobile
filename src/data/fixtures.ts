@@ -35,6 +35,7 @@ export type RequestPreview = {
   distanceKm: number;
   budget: string;
   urgency: "Maintenant" | "Aujourd'hui" | "Planifié";
+  isDirect: boolean;
 };
 
 export type ChatMessage = {
@@ -69,8 +70,8 @@ export const fixedNearbyWorkers: WorkerPreview[] = [
 ];
 
 export const fixedIncomingRequests: RequestPreview[] = [
-  { id: "req-001", categorySlug: "plumbing", category: "Plomberie", title: "Fuite sous évier", address: "Ratoma, Conakry", distanceKm: 1.4, budget: "80 000 - 120 000 GNF", urgency: "Maintenant" },
-  { id: "req-002", categorySlug: "electricity", category: "Électricité", title: "Remplacer deux prises", address: "Kipé, Conakry", distanceKm: 2.8, budget: "100 000 GNF", urgency: "Aujourd'hui" },
+  { id: "req-001", categorySlug: "plumbing", category: "Plomberie", title: "Fuite sous évier", address: "Ratoma, Conakry", distanceKm: 1.4, budget: "80 000 - 120 000 GNF", urgency: "Maintenant", isDirect: true },
+  { id: "req-002", categorySlug: "electricity", category: "Électricité", title: "Remplacer deux prises", address: "Kipé, Conakry", distanceKm: 2.8, budget: "100 000 GNF", urgency: "Aujourd'hui", isDirect: false },
 ];
 
 export const fixedActiveMission = {
@@ -155,6 +156,7 @@ export const fixedWorkerProfile = {
   headline: "Plombier professionnel",
   bio: "10 ans d'expérience en plomberie résidentielle et commerciale à Conakry.",
   category_ids: ["plumbing"],
+  services: [],
   base_city: "Conakry",
   service_radius_km: 8,
   min_price: 50000,
@@ -164,6 +166,9 @@ export const fixedWorkerProfile = {
   completed_jobs: 128,
   last_location: null,
   last_location_at: null,
+  identity_document_url: null,
+  payment_method: "Orange Money",
+  payment_number: "224612345678",
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
 };

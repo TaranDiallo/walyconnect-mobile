@@ -148,6 +148,7 @@ export function NotificationsScreen() {
         title="Notifications"
         onBack={() => navigation.goBack()}
         right={headerRight}
+        titleAlign="left"
       />
       {notifications.length === 0 ? (
         <EmptyState

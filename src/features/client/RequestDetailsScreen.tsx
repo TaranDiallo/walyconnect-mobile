@@ -3,7 +3,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -18,12 +18,13 @@ import {
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useCreateServiceRequest } from "@/features/client/hooks/useServiceRequest";
 import { useServiceCategories } from "@/features/client/hooks/useServiceCategories";
+import { useProfile } from "@/features/profile/hooks/useProfile";
 import { fixedServiceCategories } from "@/data/fixtures";
 import { AppButton } from "@/shared/components/AppButton";
+import { BackButton } from "@/shared/components/BackButton";
 import { Card } from "@/shared/components/Card";
 import { IconBadge } from "@/shared/components/IconBadge";
 import { Screen } from "@/shared/components/Screen";
-import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { shadows } from "@/shared/theme/shadows";
@@ -95,11 +96,16 @@ export function RequestDetailsScreen() {
   const { data: categories } = useServiceCategories();
   const serviceCategories = categories ?? fixedServiceCategories;
   const createRequest = useCreateServiceRequest();
+  const { data: profile } = useProfile();
 
   // Form state
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>(params.categoryId);
   const [description, setDescription] = useState("");
   const [address, setAddress] = useState(params.address ?? "");
+
+  useEffect(() => {
+    if (profile?.city) setAddress((prev) => prev || profile.city!);
+  }, [profile?.city]);
   const [urgency, setUrgency] = useState<UrgencyLevel>("now");
   const [scheduledDate, setScheduledDate] = useState<Date>(tomorrow());
   const [budget, setBudget] = useState("");
@@ -249,14 +255,23 @@ export function RequestDetailsScreen() {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <Screen contentStyle={styles.screen}>
-      <ScreenHeader
-        title="Nouvelle demande"
-        eyebrow={selectedCategory.name}
-        titleAlign="left"
-        onBack={() => navigation.goBack()}
-      />
-      <View style={[styles.headerSeparator, { backgroundColor: colors.border }]} />
+    <Screen scroll={false} padded={false} contentStyle={styles.screenRoot}>
+      {/* ── Header (fixe) ──────────────────────────── */}
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+        <BackButton onPress={() => navigation.goBack()} />
+        <View style={styles.headerCenter}>
+          <Text style={[styles.headerTitle, { color: colors.text }]} numberOfLines={1}>
+            Nouvelle demande · {selectedCategory.name}
+          </Text>
+          {params.workerName ? (
+            <Text style={[styles.headerSub, { color: colors.text }]} numberOfLines={1}>
+              {params.workerName}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
 
       {/* Category card — tappable to change */}
       <Pressable
@@ -286,16 +301,6 @@ export function RequestDetailsScreen() {
           <Ionicons name="warning-outline" size={16} color={colors.warning} />
           <Text style={[styles.mismatchText, { color: colors.warningText }]}>
             {params.workerName} est spécialisé en {workerOriginalCategory.name.toLowerCase()}. Le service sélectionné peut ne pas correspondre à son profil.
-          </Text>
-        </View>
-      ) : null}
-
-      {/* Preferred worker chip */}
-      {params.workerName ? (
-        <View style={[styles.workerChip, { backgroundColor: colors.primarySubtle, borderColor: colors.primary }]}>
-          <Ionicons name="person-circle-outline" size={16} color={colors.primary} />
-          <Text style={[styles.workerChipText, { color: colors.primary }]}>
-            Prestataire demandé : {params.workerName}
           </Text>
         </View>
       ) : null}
@@ -512,12 +517,14 @@ export function RequestDetailsScreen() {
       ) : null}
 
       <AppButton
-        label={submitted ? "Demande envoyée !" : "Trouver un travailleur"}
+        label={submitted ? "Demande envoyée !" : params.workerId ? "Envoyer la demande" : "Trouver un travailleur"}
         onPress={handleSubmit}
         loading={createRequest.isPending}
         disabled={submitted}
         style={styles.submit}
       />
+
+      </ScrollView>
 
       {/* Category picker bottom sheet */}
       <Modal
@@ -672,7 +679,21 @@ export function RequestDetailsScreen() {
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  screen: { paddingTop: spacing.lg },
+  screenRoot: { flex: 1 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.lg,
+    paddingVertical: spacing.md,
+    gap: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  headerCenter: { flex: 1 },
+  headerTitle: { ...typography.h3 },
+  headerSub: { ...typography.bodyMedium, marginTop: 1 },
+  scroll: { flex: 1 },
+  scrollContent: { padding: spacing.xl, paddingTop: spacing.lg },
 
   // Category card
   categoryCard: {
@@ -699,20 +720,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   mismatchText: { ...typography.caption, flex: 1 },
-
-  // Worker chip
-  workerChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: radii.xl,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    marginBottom: spacing.lg,
-  },
-  workerChipText: { ...typography.caption },
 
   // Fields
   field: { marginBottom: spacing.lg },
@@ -917,13 +924,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   calendarConfirmText: { ...typography.bodyMedium, color: "#fff" },
-
-  // Header separator
-  headerSeparator: {
-    height: StyleSheet.hairlineWidth,
-    marginHorizontal: -(spacing.xl),
-    marginBottom: spacing.lg,
-  },
 
   // Time slots (now / today)
   timeSlots: {

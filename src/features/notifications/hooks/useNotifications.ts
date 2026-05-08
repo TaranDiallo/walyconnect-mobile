@@ -28,22 +28,25 @@ export function useNotifications() {
     enabled: !!user,
   });
 
-  // Invalidate on new notification via Realtime
   useEffect(() => {
-    if (!user || !hasSupabaseConfig || !supabase) return;
+    if (!user?.id || !hasSupabaseConfig || !supabase) return;
     const sb = supabase;
+    const uid = user.id;
+    // Unique name per effect invocation so RealtimeClient never returns an
+    // already-subscribed channel (it deduplicates by topic name).
+    const channelName = `notif-${uid}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const channel = sb
-      .channel(`notifications:${user.id}`)
+      .channel(channelName)
       .on(
         "postgres_changes",
         {
           event: "INSERT",
           schema: "public",
           table: "notifications",
-          filter: `user_id=eq.${user.id}`,
+          filter: `user_id=eq.${uid}`,
         },
         () => {
-          queryClient.invalidateQueries({ queryKey: notifKey(user.id) });
+          queryClient.invalidateQueries({ queryKey: notifKey(uid) });
         }
       )
       .subscribe();

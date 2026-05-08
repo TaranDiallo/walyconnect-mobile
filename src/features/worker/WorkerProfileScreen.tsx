@@ -87,6 +87,7 @@ export function WorkerProfileScreen() {
         meta={meta}
         pillLabel={verificationPill.label}
         pillVariant={verificationPill.variant}
+        onEdit={() => navigation.navigate("EditWorkerProfile")}
         style={styles.identityCard}
       />
 
@@ -194,11 +195,7 @@ export function WorkerProfileScreen() {
         )}
       </Card>
 
-      <AppButton
-        label="Modifier mon profil métier"
-        onPress={() => navigation.navigate("EditWorkerProfile")}
-        style={styles.cta}
-      />
+
     </Screen>
   );
 }
@@ -207,7 +204,6 @@ const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
   identityCard: { marginBottom: spacing.md },
   card: { marginBottom: spacing.md },
-  cta: { marginBottom: spacing.xl },
   sectionTitle: { ...typography.h2, marginBottom: spacing.md },
   sectionTitleInline: { marginBottom: 0 },
   bodyText: { ...typography.body, marginBottom: spacing.md },

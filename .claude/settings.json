@@ -1,7 +1,48 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git init *)"
+      "Bash(git init *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(echo \"---WORKER->CLIENT EXIT:$?\")",
+      "Bash(echo \"EXIT2:$?\")",
+      "Bash(/Users/haussman/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/scripts/start-server.sh --project-dir /Users/haussman/devStudio/walyconnect-mobile)",
+      "Bash(/Users/haussman/.claude/plugins/cache/claude-plugins-official/superpowers/5.0.7/skills/brainstorming/scripts/start-server.sh --project-dir /Users/haussman/devStudio/walyconnect-mobile)",
+      "Read(//Users/haussman/.claude/plugins/cache/claude-plugins-official/superpowers/**)",
+      "Bash(awk '/^export.*interface User/,/^}/' node_modules/@supabase/auth-js/dist/main/lib/types.d.ts)",
+      "Bash(awk '/^export interface User /,/^}/' node_modules/@supabase/auth-js/dist/main/lib/types.d.ts)",
+      "Bash(/Users/haussman/devStudio/walyconnect-mobile/node_modules/.bin/expo install *)",
+      "mcp__plugin_supabase_supabase__get_cost",
+      "mcp__plugin_supabase_supabase__confirm_cost",
+      "mcp__plugin_supabase_supabase__list_migrations",
+      "WebFetch(domain:github.com)",
+      "Bash(git restore *)",
+      "mcp__plugin_supabase_supabase__search_docs",
+      "mcp__plugin_supabase_supabase__get_edge_function",
+      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")",
+      "Bash(xargs cat *)",
+      "Bash(node -e \"const n = require\\('expo-notifications'\\); const r = n.requestPermissionsAsync; console.log\\(typeof r\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('peerDependencies',{}\\)\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('dependencies',{}\\)\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('compilerOptions',{}\\).get\\('paths',{}\\), indent=2\\)\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\('version:', d.get\\('version'\\)\\); print\\('main:', d.get\\('main'\\)\\); print\\('types:', d.get\\('types'\\)\\)\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\('exports',{}\\), indent=2\\)\\)\")",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\('package.json'\\)\\); print\\(d.get\\('version','1.0.0'\\)\\)\")",
+      "Bash(node -e \"console.log\\(require\\('path'\\).resolve\\('/Users/haussman/devStudio/walyconnect-mobile/src/shared/components/BackButton.tsx'\\)\\)\")",
+      "Bash(chmod +x /tmp/check_task4.sh)",
+      "Bash(/tmp/check_task4.sh)",
+      "Bash(bash /tmp/final_check.sh)",
+      "Bash(bash /tmp/verify_tasks_123.sh)",
+      "Bash(bash /tmp/regression_check.sh)",
+      "Bash(grep -E \"\\\\.\\(tsx?|json\\)$\")",
+      "Bash(sed -n '108,115p' /Users/haussman/devStudio/walyconnect-mobile/src/features/worker/EditWorkerProfileScreen.tsx)",
+      "Bash(sed -n '42,48p' /Users/haussman/devStudio/walyconnect-mobile/src/features/messages/MissionChatScreen.tsx)",
+      "Bash(sed -n '39,45p' /Users/haussman/devStudio/walyconnect-mobile/src/features/client/MissionHistoryScreen.tsx)",
+      "Bash(sed -n '147,153p' /Users/haussman/devStudio/walyconnect-mobile/src/features/notifications/NotificationsScreen.tsx)",
+      "Bash(sed -n '29,35p' /Users/haussman/devStudio/walyconnect-mobile/src/features/worker/WorkerPublicProfileScreen.tsx)"
+    ],
+    "additionalDirectories": [
+      "/Users/haussman/devStudio/walyconnect-mobile",
+      "/Users/haussman/devStudio/walyconnect-mobile/docs/superpowers/specs"
     ]
   }
 }

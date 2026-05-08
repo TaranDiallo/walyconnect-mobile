@@ -19,7 +19,9 @@ export function useProfile() {
           account_type: "client" as const,
           phone: fixedClientProfile.phone,
           city: fixedClientProfile.city,
+          email: null,
           avatar_url: null,
+          onboarding_complete: true,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -41,7 +43,7 @@ export function useUpdateProfile() {
 
   return useMutation({
     mutationFn: async (
-      updates: Partial<Pick<Profile, "full_name" | "phone" | "city" | "avatar_url">>
+      updates: Partial<Pick<Profile, "full_name" | "phone" | "city" | "email" | "avatar_url">>
     ) => {
       if (!user || !hasSupabaseConfig || !supabase) return;
       const { error } = await supabase

@@ -4,7 +4,9 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
+import { useWorkerMissionHistory } from "@/features/worker/hooks/useWorkerMissionHistory";
 import { useRespondToAssignment } from "@/features/worker/hooks/useRespondToAssignment";
+import { useExpressAvailability } from "@/features/worker/hooks/useExpressAvailability";
 import { useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { useWorkerLocationSync } from "@/features/worker/hooks/useWorkerLocationSync";
 import { WorkerZoneModal } from "@/features/worker/components/WorkerZoneModal";
@@ -31,6 +33,23 @@ const URGENCY_VARIANT: Record<string, "danger" | "warning" | "neutral"> = {
   "Planifié": "neutral",
 };
 
+type PillVariant = "neutral" | "active" | "success" | "warning" | "danger";
+const HISTORY_STATUS: Record<string, { label: string; variant: PillVariant }> = {
+  // assignment statuses
+  declined: { label: "Refusé", variant: "neutral" },
+  expired: { label: "Expiré", variant: "neutral" },
+  cancelled: { label: "Annulé", variant: "neutral" },
+  accepted: { label: "Accepté", variant: "active" },
+  // request lifecycle statuses (once accepted)
+  en_route: { label: "En route", variant: "active" },
+  arrived: { label: "Arrivé", variant: "active" },
+  in_progress: { label: "En cours", variant: "active" },
+  worker_done: { label: "Terminé", variant: "active" },
+  client_confirmed: { label: "Confirmé", variant: "success" },
+  closed: { label: "Terminé", variant: "success" },
+  disputed: { label: "Litige", variant: "danger" },
+};
+
 export function WorkerHomeScreen() {
   const navigation = useNavigation<Nav>();
   const colors = useColors();
@@ -38,14 +57,16 @@ export function WorkerHomeScreen() {
   const { data: workerProfile } = useWorkerProfile();
   const { data: profile } = useProfile();
   const { data: requests, isLoading } = useIncomingRequests();
+  const { data: history } = useWorkerMissionHistory();
   const respondToAssignment = useRespondToAssignment();
+  const expressAvailability = useExpressAvailability();
   const { unreadCount } = useNotifications();
 
   const updateWorkerProfile = useUpdateWorkerProfile();
 
   const [zoneModalVisible, setZoneModalVisible] = useState(false);
   const [location, setLocation] = useState(workerProfile?.base_city ?? profile?.city ?? "Conakry");
-  const [radius, setRadius] = useState(workerProfile?.service_radius_km ?? 8);
+  const [radius, setRadius] = useState(workerProfile?.service_radius_km ?? 15);
 
   // Sync once the async profile loads
   useEffect(() => {
@@ -70,6 +91,7 @@ export function WorkerHomeScreen() {
         title="Demandes proches"
         onNotificationPress={() => navigation.navigate("Notifications")}
         hasUnread={unreadCount > 0}
+        style={{ marginBottom: spacing.sm }}
       />
 
       <Pressable
@@ -107,64 +129,147 @@ export function WorkerHomeScreen() {
         />
       ) : (
         requests!.map((req) => (
-          <Card key={req.id} variant="elevated" style={styles.requestCard}>
-            <View style={styles.reqHeader}>
-              <View style={styles.reqHeaderLeft}>
+          <Pressable
+            key={req.id}
+            onPress={() =>
+              navigation.navigate("WorkerRequestDetail", {
+                requestId: req.id,
+                assignmentId: req.assignmentId ?? "",
+                title: req.title,
+                category: req.category,
+                address: req.address,
+                urgency: req.urgency,
+                budget: req.budget,
+                distanceKm: req.distanceKm,
+                isDirect: req.isDirect,
+              })
+            }
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <Card variant="elevated" style={styles.requestCard}>
+              {/* Ligne 1 : catégorie + urgence */}
+              <View style={styles.reqTop}>
                 <Text style={[styles.reqCategory, { color: colors.primary }]}>{req.category}</Text>
-                <Text style={[styles.reqTitle, { color: colors.text }]}>{req.title}</Text>
+                <StatusPill label={req.urgency} variant={URGENCY_VARIANT[req.urgency] ?? "neutral"} />
               </View>
-              <StatusPill
-                label={req.urgency}
-                variant={URGENCY_VARIANT[req.urgency] ?? "neutral"}
-              />
-            </View>
-            <View style={styles.reqMeta}>
-              <View style={styles.metaRow}>
-                <Ionicons name="location-outline" size={14} color={colors.textTertiary} />
-                <Text style={[styles.metaText, { color: colors.textSecondary }]}>
-                  {req.address} · {req.distanceKm} km
+
+              {/* Ligne 2 : titre */}
+              <Text style={[styles.reqTitle, { color: colors.text }]} numberOfLines={2}>
+                {req.title}
+              </Text>
+
+              {/* Ligne 3 : meta compacte */}
+              <View style={styles.reqMeta}>
+                <Ionicons name="location-outline" size={13} color={colors.textTertiary} />
+                <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>
+                  {req.address}
                 </Text>
-              </View>
-              <View style={styles.metaRow}>
-                <Ionicons name="cash-outline" size={14} color={colors.textTertiary} />
+                <Text style={[styles.metaDot, { color: colors.textTertiary }]}>·</Text>
+                <Text style={[styles.metaText, { color: colors.textSecondary }]}>{req.distanceKm} km</Text>
+                <Text style={[styles.metaDot, { color: colors.textTertiary }]}>·</Text>
+                <Ionicons name="cash-outline" size={13} color={colors.textTertiary} />
                 <Text style={[styles.metaText, { color: colors.textSecondary }]}>{req.budget}</Text>
               </View>
-            </View>
-            <View style={styles.actions}>
-              <AppButton
-                label="Accepter"
-                loading={respondToAssignment.isPending}
-                onPress={() => {
-                  if (!req.assignmentId) return;
-                  respondToAssignment.mutate(
-                    { assignmentId: req.assignmentId, response: "accepted" },
-                    {
-                      onSuccess: () =>
-                        navigation.navigate("MissionTracking", {
-                          requestId: req.id,
-                          source: "worker",
-                        }),
-                    }
-                  );
-                }}
-                style={styles.actionBtn}
-              />
-              <AppButton
-                label="Refuser"
-                variant="outline"
-                loading={respondToAssignment.isPending}
-                onPress={() => {
-                  if (!req.assignmentId) return;
-                  respondToAssignment.mutate({
-                    assignmentId: req.assignmentId,
-                    response: "declined",
-                  });
-                }}
-                style={styles.actionBtn}
-              />
-            </View>
-          </Card>
+
+              {/* Actions */}
+              {req.isDirect ? (
+                <View style={styles.actions}>
+                  <AppButton
+                    label="Accepter"
+                    size="small"
+                    loading={respondToAssignment.isPending}
+                    onPress={() => {
+                      if (!req.assignmentId) return;
+                      respondToAssignment.mutate(
+                        { assignmentId: req.assignmentId, response: "accepted" },
+                        {
+                          onSuccess: () =>
+                            navigation.navigate("MissionTracking", {
+                              requestId: req.id,
+                              source: "worker",
+                            }),
+                        }
+                      );
+                    }}
+                    style={styles.actionBtn}
+                  />
+                  <AppButton
+                    label="Refuser"
+                    variant="outline"
+                    size="small"
+                    loading={respondToAssignment.isPending}
+                    onPress={() => {
+                      if (!req.assignmentId) return;
+                      respondToAssignment.mutate({
+                        assignmentId: req.assignmentId,
+                        response: "declined",
+                      });
+                    }}
+                    style={styles.actionBtn}
+                  />
+                </View>
+              ) : (
+                <AppButton
+                  label="Voir les détails"
+                  variant="outline"
+                  size="small"
+                  style={styles.detailBtn}
+                  onPress={() =>
+                    navigation.navigate("WorkerRequestDetail", {
+                      requestId: req.id,
+                      assignmentId: req.assignmentId ?? "",
+                      title: req.title,
+                      category: req.category,
+                      address: req.address,
+                      urgency: req.urgency,
+                      budget: req.budget,
+                      distanceKm: req.distanceKm,
+                      isDirect: false,
+                    })
+                  }
+                />
+              )}
+            </Card>
+          </Pressable>
         ))
+      )}
+
+      {/* Missions passées */}
+      {(history ?? []).length > 0 && (
+        <>
+          <Text style={[styles.historySectionTitle, { color: colors.text }]}>Missions passées</Text>
+          <Card style={styles.historyCard}>
+            {(history ?? []).map((m, i) => (
+              <View
+                key={m.id}
+                style={[
+                  styles.historyRow,
+                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                ]}
+              >
+                <View style={[styles.historyIcon, { backgroundColor: colors.surfaceAlt }]}>
+                  <Ionicons
+                    name={m.categoryIcon as keyof typeof Ionicons.glyphMap}
+                    size={18}
+                    color={colors.textTertiary}
+                  />
+                </View>
+                <View style={styles.historyCopy}>
+                  <Text style={[styles.historyTitle, { color: colors.text }]} numberOfLines={1}>
+                    {m.title}
+                  </Text>
+                  <Text style={[styles.historyMeta, { color: colors.textSecondary }]}>
+                    {m.address} · {m.date}
+                  </Text>
+                </View>
+                <StatusPill
+                  label={HISTORY_STATUS[m.status]?.label ?? m.status}
+                  variant={HISTORY_STATUS[m.status]?.variant ?? "neutral"}
+                />
+              </View>
+            ))}
+          </Card>
+        </>
       )}
 
       <WorkerZoneModal
@@ -199,18 +304,42 @@ const styles = StyleSheet.create({
   zoneValue: { ...typography.bodyMedium, marginTop: 2 },
   pressed: { opacity: 0.85 },
   requestCard: { marginBottom: spacing.md },
-  reqHeader: {
+  reqTop: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: spacing.sm,
+    alignItems: "center",
+    marginBottom: spacing.xs,
   },
-  reqHeaderLeft: { flex: 1, marginRight: spacing.sm },
-  reqCategory: { ...typography.overline, marginBottom: 3 },
-  reqTitle: { ...typography.h3 },
-  reqMeta: { gap: spacing.xs, marginBottom: spacing.md },
-  metaRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
+  reqCategory: { ...typography.overline },
+  reqTitle: { ...typography.h3, marginBottom: spacing.sm },
+  reqMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginBottom: spacing.md,
+  },
   metaText: { ...typography.caption },
+  metaDot: { ...typography.caption },
   actions: { flexDirection: "row", gap: 10 },
   actionBtn: { flex: 1 },
+  detailBtn: {},
+
+  historySectionTitle: { ...typography.h2, marginBottom: spacing.md, marginTop: spacing.lg },
+  historyCard: { marginBottom: spacing.xl },
+  historyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  historyIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: radii.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  historyCopy: { flex: 1 },
+  historyTitle: { ...typography.bodyMedium },
+  historyMeta: { ...typography.caption, marginTop: 2 },
 });

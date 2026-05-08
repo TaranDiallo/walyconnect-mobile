@@ -14,14 +14,17 @@
       "bundleIdentifier": "com.walyconnect.mobile",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "WalyConnect utilise votre position pour proposer des travailleurs disponibles à proximité.",
-        "NSPhotoLibraryUsageDescription": "WalyConnect utilise vos photos pour ajouter des images à une demande ou à un profil travailleur."
+        "NSPhotoLibraryUsageDescription": "WalyConnect utilise vos photos pour ajouter des images à une demande ou à un profil travailleur.",
+        "NSCameraUsageDescription": "WalyConnect utilise l'appareil photo pour photographier votre pièce d'identité.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.walyconnect.mobile",
       "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -31,6 +34,11 @@
       "expo-secure-store",
       "expo-font",
       "expo-image-picker"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "08399447-7be2-44c4-b842-221ec69ea11e"
+      }
+    }
   }
 }

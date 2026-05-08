@@ -1,5 +1,5 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import { AppButton } from "@/shared/components/AppButton";
@@ -26,6 +26,9 @@ const STATUS_STEP: Record<string, number> = {
   cancelled: -1, disputed: -1,
 };
 
+const MAP_STATUSES = new Set(["accepted", "en_route", "arrived", "in_progress", "worker_done"]);
+const SEARCHING_STATUSES = new Set(["draft", "searching", "proposed"]);
+
 function getStepState(stepIndex: number, status: string): "done" | "active" | "pending" {
   const current = STATUS_STEP[status] ?? 0;
   if (current < 0) return "pending";
@@ -34,64 +37,123 @@ function getStepState(stepIndex: number, status: string): "done" | "active" | "p
   return "pending";
 }
 
+function getEtaSubtitle(workerName: string, status: string): string {
+  if (status === "arrived" || status === "in_progress") return `${workerName} est sur place`;
+  if (status === "worker_done") return "Travail terminé";
+  return `${workerName} est en route`;
+}
+
 export function MissionTrackingScreen() {
   const navigation = useNavigation<Nav>();
   const route = useRoute<MissionRoute>();
   const colors = useColors();
   const source = route.params?.source ?? "client";
-  const { data: missionData } = useMissionTracking();
-  const activeMission = missionData ?? fixedActiveMission;
+  const requestId = route.params?.requestId;
+  const { data: missionData, isLoading } = useMissionTracking(requestId);
+
+  // Fall back to fixture when no requestId (demo mode)
+  const demo = !requestId;
+  const status = missionData?.status ?? (demo ? fixedActiveMission.status : "searching");
+  const title = missionData?.title ?? (demo ? fixedActiveMission.title : "");
+  const address = missionData?.address ?? (demo ? fixedActiveMission.address : "");
+  const worker = missionData?.worker ?? (demo
+    ? { id: "demo", name: fixedActiveMission.workerName, headline: fixedActiveMission.workerTrade, phone: null, avatarUrl: null, rating: 4.9, location: null }
+    : null);
+  const etaMinutes = missionData?.etaMinutes ?? (demo ? fixedActiveMission.etaMinutes : null);
+  const clientLocation = missionData?.clientLocation ?? null;
+  const workerLocation = worker?.location ?? null;
+
+  const showMap = MAP_STATUSES.has(status);
+  const isSearching = SEARCHING_STATUSES.has(status);
+  const canValidate = status === "worker_done";
   const canGoBack = navigation.canGoBack();
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader
         title="Mission en cours"
-        subtitle={activeMission.address}
+        subtitle={address}
         onBack={canGoBack ? () => navigation.goBack() : undefined}
       />
 
-      <ArrivalMap />
+      {isLoading && !missionData && !demo && (
+        <View style={styles.loadingRow}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      )}
 
-      {/* ETA */}
-      <Card style={styles.etaCard}>
-        <View style={styles.etaRow}>
-          <Ionicons name="time-outline" size={20} color={colors.primary} />
-          <View style={styles.etaCopy}>
-            <Text style={[styles.etaLabel, { color: colors.text }]}>Arrivée estimée</Text>
-            <Text style={[styles.etaSub, { color: colors.textSecondary }]}>{activeMission.workerName} est en route</Text>
+      {isSearching && (
+        <Card style={styles.searchingCard}>
+          <View style={styles.searchingRow}>
+            <ActivityIndicator color={colors.primary} size="small" />
+            <View style={styles.searchingCopy}>
+              <Text style={[styles.searchingTitle, { color: colors.text }]}>
+                Recherche en cours…
+              </Text>
+              <Text style={[styles.searchingSub, { color: colors.textSecondary }]}>
+                Nous cherchons un prestataire disponible près de vous
+              </Text>
+            </View>
           </View>
-          <Text style={[styles.etaValue, { color: colors.primary }]}>{activeMission.etaMinutes} min</Text>
-        </View>
-      </Card>
+        </Card>
+      )}
 
-      <Card style={styles.workerCard}>
-        <View style={styles.workerRow}>
-          <Avatar name={activeMission.workerName} size={46} />
-          <View style={styles.workerCopy}>
-            <Text style={[styles.workerName, { color: colors.text }]}>{activeMission.workerName}</Text>
-            <Text style={[styles.workerMeta, { color: colors.textSecondary }]}>{activeMission.workerTrade}</Text>
+      {showMap && (
+        <ArrivalMap workerLocation={workerLocation} clientLocation={clientLocation} />
+      )}
+
+      {showMap && worker && (
+        <Card style={styles.etaCard}>
+          <View style={styles.etaRow}>
+            <Ionicons name="time-outline" size={20} color={colors.primary} />
+            <View style={styles.etaCopy}>
+              <Text style={[styles.etaLabel, { color: colors.text }]}>Arrivée estimée</Text>
+              <Text style={[styles.etaSub, { color: colors.textSecondary }]}>
+                {getEtaSubtitle(worker.name, status)}
+              </Text>
+            </View>
+            <Text style={[styles.etaValue, { color: colors.primary }]}>
+              {etaMinutes != null ? `${etaMinutes} min` : "--"}
+            </Text>
           </View>
-          <View style={styles.ratingRow}>
-            <Ionicons name="star" size={13} color={colors.rating} />
-            <Text style={[styles.rating, { color: colors.text }]}>4.9</Text>
+        </Card>
+      )}
+
+      {worker && (
+        <Card style={styles.workerCard}>
+          <View style={styles.workerRow}>
+            <Avatar name={worker.name} size={46} />
+            <View style={styles.workerCopy}>
+              <Text style={[styles.workerName, { color: colors.text }]}>{worker.name}</Text>
+              <Text style={[styles.workerMeta, { color: colors.textSecondary }]}>{worker.headline}</Text>
+            </View>
+            {worker.rating > 0 && (
+              <View style={styles.ratingRow}>
+                <Ionicons name="star" size={13} color={colors.rating} />
+                <Text style={[styles.rating, { color: colors.text }]}>{worker.rating.toFixed(1)}</Text>
+              </View>
+            )}
           </View>
-        </View>
-        <View style={styles.actions}>
-          <AppButton
-            label="Message"
-            variant="outline"
-            style={styles.actionButton}
-            onPress={() => navigation.navigate("MissionChat", { source })}
-          />
-          <AppButton label="Appeler" style={styles.actionButton} />
-        </View>
-      </Card>
+          <View style={styles.actions}>
+            <AppButton
+              label="Message"
+              variant="outline"
+              style={styles.actionButton}
+              onPress={() => navigation.navigate("MissionChat", { source, requestId })}
+            />
+            <AppButton
+              label="Appeler"
+              style={styles.actionButton}
+              onPress={() => worker.phone && Linking.openURL(`tel:${worker.phone}`)}
+            />
+          </View>
+        </Card>
+      )}
 
       <Card style={styles.progressCard}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Suivi</Text>
         {steps.map((step, index) => {
-          const state = getStepState(index, activeMission.status);
+          const state = getStepState(index, status);
           const isLast = index === steps.length - 1;
           return (
             <View key={step} style={styles.stepItem}>
@@ -123,13 +185,24 @@ export function MissionTrackingScreen() {
         })}
       </Card>
 
-      <AppButton label="Valider le travail" variant="secondary" style={styles.validateButton} />
+      <AppButton
+        label="Valider le travail"
+        variant="secondary"
+        style={styles.validateButton}
+        disabled={!canValidate}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
+  loadingRow: { alignItems: "center", paddingVertical: spacing.lg },
+  searchingCard: { marginBottom: spacing.md },
+  searchingRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  searchingCopy: { flex: 1 },
+  searchingTitle: { ...typography.bodyMedium },
+  searchingSub: { ...typography.caption, marginTop: spacing.xs },
   etaCard: { marginTop: spacing.md, marginBottom: spacing.md },
   etaRow: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   etaCopy: { flex: 1 },

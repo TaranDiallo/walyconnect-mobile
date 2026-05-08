@@ -49,6 +49,7 @@ export function useCreateServiceRequest() {
           description: input.description,
           address: input.address,
           urgency: input.urgency,
+          status: "searching",
           scheduled_for: input.scheduledFor ?? null,
           assigned_worker_id: input.preferredWorkerId ?? null,
           estimated_price: input.clientBudget ?? null,

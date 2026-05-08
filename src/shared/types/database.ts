@@ -14,7 +14,7 @@ export type ServiceRequestStatus =
   | "cancelled"
   | "disputed";
 
-export type AssignmentStatus = "proposed" | "accepted" | "declined" | "expired" | "cancelled";
+export type AssignmentStatus = "proposed" | "available" | "accepted" | "declined" | "expired" | "cancelled";
 
 export type UrgencyLevel = "now" | "today" | "scheduled";
 
@@ -60,6 +60,7 @@ export type WorkerProfile = {
   last_location_at: string | null;
   identity_document_url: string | null;
   payment_method: string | null;
+  payment_number: string | null;
   services: string[];
   created_at: string;
   updated_at: string;
@@ -123,6 +124,27 @@ export type Notification = {
   data: Record<string, unknown> | null;
   read: boolean;
   created_at: string;
+};
+
+// ── Wallet ────────────────────────────────────────────────────────────────────
+
+export type WalletTransactionType = "earning" | "withdrawal" | "bonus" | "adjustment";
+export type WalletTransactionStatus = "pending" | "completed" | "failed" | "cancelled";
+
+export type WalletTransaction = {
+  id: string;
+  type: WalletTransactionType;
+  amount_gnf: number;
+  status: WalletTransactionStatus;
+  label: string;
+  reference: string | null;
+  created_at: string;
+};
+
+export type WalletSummary = {
+  balance_gnf: number;
+  pending_gnf: number;
+  transactions: WalletTransaction[];
 };
 
 // RPC return type for find_available_workers()

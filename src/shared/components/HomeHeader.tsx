@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, type ViewStyle, type StyleProp } from "react-native";
 import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -9,13 +9,14 @@ type HomeHeaderProps = {
   title: string;
   onNotificationPress: () => void;
   hasUnread?: boolean;
+  style?: StyleProp<ViewStyle>;
 };
 
-export function HomeHeader({ greeting, title, onNotificationPress, hasUnread = false }: HomeHeaderProps) {
+export function HomeHeader({ greeting, title, onNotificationPress, hasUnread = false, style }: HomeHeaderProps) {
   const colors = useColors();
 
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, style]}>
       <View style={styles.copy}>
         <Text style={[styles.eyebrow, { color: colors.textSecondary }]}>{greeting}</Text>
         <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
   },
   copy: { flex: 1 },
   eyebrow: {
-    ...typography.label,
+    ...typography.bodyMedium,
     marginBottom: 4,
   },
   title: { ...typography.h1 },
