@@ -15,6 +15,7 @@ import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { HomeHeader } from "@/shared/components/HomeHeader";
+import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -38,6 +39,7 @@ export function WorkerHomeScreen() {
   const { data: profile } = useProfile();
   const { data: requests, isLoading } = useIncomingRequests();
   const respondToAssignment = useRespondToAssignment();
+  const { unreadCount } = useNotifications();
 
   const updateWorkerProfile = useUpdateWorkerProfile();
 
@@ -67,6 +69,7 @@ export function WorkerHomeScreen() {
         greeting={greeting}
         title="Demandes proches"
         onNotificationPress={() => navigation.navigate("Notifications")}
+        hasUnread={unreadCount > 0}
       />
 
       <Pressable

@@ -21,15 +21,19 @@ create index if not exists idx_notifications_user
 
 alter table public.notifications enable row level security;
 
+drop policy if exists "Users read own notifications" on public.notifications;
 create policy "Users read own notifications"
   on public.notifications for select using (auth.uid() = user_id);
 
+drop policy if exists "Users update own notifications" on public.notifications;
 create policy "Users update own notifications"
   on public.notifications for update using (auth.uid() = user_id);
 
+drop policy if exists "Users delete own notifications" on public.notifications;
 create policy "Users delete own notifications"
   on public.notifications for delete using (auth.uid() = user_id);
 
+drop policy if exists "No direct inserts on notifications" on public.notifications;
 create policy "No direct inserts on notifications"
   on public.notifications for insert with check (false);
 
@@ -139,6 +143,9 @@ begin
     from public.request_assignments ra
     where ra.request_id = new.id
       and ra.status = 'proposed';
+
+    -- Passer la demande en mode recherche
+    update public.service_requests set status = 'searching' where id = new.id and status = 'draft';
   end if;
 
   return new;
@@ -174,7 +181,8 @@ begin
     update public.service_requests
     set assigned_worker_id = new.worker_id,
         status             = 'accepted'
-    where id = new.request_id;
+    where id = new.request_id
+      and status in ('draft', 'searching', 'proposed');
 
     -- Annuler tous les autres assignments en attente
     update public.request_assignments
