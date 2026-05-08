@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
-import { useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useRespondToAssignment } from "@/features/worker/hooks/useRespondToAssignment";
+import { useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { useWorkerLocationSync } from "@/features/worker/hooks/useWorkerLocationSync";
 import { WorkerZoneModal } from "@/features/worker/components/WorkerZoneModal";
 import { useProfile } from "@/features/profile/hooks/useProfile";
@@ -18,7 +19,7 @@ import { Screen } from "@/shared/components/Screen";
 import { SkeletonCard } from "@/shared/components/Skeleton";
 import { StatusPill } from "@/shared/components/StatusPill";
 import { useColors } from "@/shared/theme/ThemeContext";
-import { spacing } from "@/shared/theme/spacing";
+import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -36,10 +37,19 @@ export function WorkerHomeScreen() {
   const { data: workerProfile } = useWorkerProfile();
   const { data: profile } = useProfile();
   const { data: requests, isLoading } = useIncomingRequests();
+  const respondToAssignment = useRespondToAssignment();
+
+  const updateWorkerProfile = useUpdateWorkerProfile();
 
   const [zoneModalVisible, setZoneModalVisible] = useState(false);
-  const [location, setLocation] = useState("Ratoma, Conakry");
+  const [location, setLocation] = useState(workerProfile?.base_city ?? profile?.city ?? "Conakry");
   const [radius, setRadius] = useState(workerProfile?.service_radius_km ?? 8);
+
+  // Sync once the async profile loads
+  useEffect(() => {
+    if (workerProfile?.base_city) setLocation(workerProfile.base_city);
+    if (workerProfile?.service_radius_km) setRadius(workerProfile.service_radius_km);
+  }, [workerProfile?.base_city, workerProfile?.service_radius_km]);
 
   const rawName =
     profile?.full_name ??
@@ -61,20 +71,20 @@ export function WorkerHomeScreen() {
 
       <Pressable
         onPress={() => setZoneModalVisible(true)}
-        style={({ pressed }) => pressed && styles.pressed}
+        accessibilityRole="button"
+        accessibilityLabel="Modifier la zone d'intervention"
+        style={({ pressed }) => [
+          styles.zoneBox,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+          pressed && styles.pressed,
+        ]}
       >
-        <Card variant="flat" style={styles.zoneCard} padding={spacing.md}>
-          <View style={styles.zoneRow}>
-            <Ionicons name="location-outline" size={16} color={colors.primary} />
-            <Text style={[styles.zoneText, { color: colors.textSecondary }]}>{location}</Text>
-            <View style={[styles.dot, { backgroundColor: colors.borderStrong }]} />
-            <Ionicons name="radio-button-on" size={14} color={colors.primary} />
-            <Text style={[styles.zoneText, { color: colors.textSecondary }]}>{radius} km</Text>
-            <View style={styles.editIcon}>
-              <Ionicons name="pencil-outline" size={14} color={colors.textTertiary} />
-            </View>
-          </View>
-        </Card>
+        <Ionicons name="location" color={colors.primary} size={20} />
+        <View style={styles.zoneCopy}>
+          <Text style={[styles.zoneLabel, { color: colors.textTertiary }]}>Zone d'intervention</Text>
+          <Text style={[styles.zoneValue, { color: colors.text }]}>{location} · {radius} km</Text>
+        </View>
+        <Ionicons name="chevron-forward" color={colors.textTertiary} size={18} />
       </Pressable>
 
       {isLoading ? (
@@ -120,13 +130,33 @@ export function WorkerHomeScreen() {
             <View style={styles.actions}>
               <AppButton
                 label="Accepter"
-                onPress={() => navigation.navigate("MissionTracking", { source: "worker" })}
+                loading={respondToAssignment.isPending}
+                onPress={() => {
+                  if (!req.assignmentId) return;
+                  respondToAssignment.mutate(
+                    { assignmentId: req.assignmentId, response: "accepted" },
+                    {
+                      onSuccess: () =>
+                        navigation.navigate("MissionTracking", {
+                          requestId: req.id,
+                          source: "worker",
+                        }),
+                    }
+                  );
+                }}
                 style={styles.actionBtn}
               />
               <AppButton
                 label="Refuser"
                 variant="outline"
-                onPress={() => {}}
+                loading={respondToAssignment.isPending}
+                onPress={() => {
+                  if (!req.assignmentId) return;
+                  respondToAssignment.mutate({
+                    assignmentId: req.assignmentId,
+                    response: "declined",
+                  });
+                }}
                 style={styles.actionBtn}
               />
             </View>
@@ -138,7 +168,11 @@ export function WorkerHomeScreen() {
         visible={zoneModalVisible}
         currentLocation={location}
         currentRadius={radius}
-        onConfirm={(loc, r) => { setLocation(loc); setRadius(r); }}
+        onConfirm={(loc, r) => {
+          setLocation(loc);
+          setRadius(r);
+          updateWorkerProfile.mutate({ base_city: loc, service_radius_km: r });
+        }}
         onClose={() => setZoneModalVisible(false)}
       />
     </Screen>
@@ -147,11 +181,19 @@ export function WorkerHomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { paddingTop: spacing.lg },
-  zoneCard: { marginBottom: spacing.xl },
-  zoneRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  dot: { width: 3, height: 3, borderRadius: 2 },
-  zoneText: { ...typography.caption },
-  editIcon: { marginLeft: "auto" },
+  zoneBox: {
+    height: 60,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  zoneCopy: { flex: 1 },
+  zoneLabel: { ...typography.overline },
+  zoneValue: { ...typography.bodyMedium, marginTop: 2 },
   pressed: { opacity: 0.85 },
   requestCard: { marginBottom: spacing.md },
   reqHeader: {
