@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Switch, Text, View, ActivityIndicator } from "react-native";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useToggleAvailability, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useIdDocumentUpload } from "@/features/worker/hooks/useIdDocumentUpload";
 import { AppButton } from "@/shared/components/AppButton";
 import { Card } from "@/shared/components/Card";
 import { ProfileIdentityCard } from "@/shared/components/ProfileIdentityCard";
@@ -15,9 +16,6 @@ import { useColors } from "@/shared/theme/ThemeContext";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { VerificationStatus } from "@/shared/types/database";
-
-const SKILLS = ["Plomberie", "Installation", "Réparation"];
-const ZONES = ["Ratoma", "Kipé", "Nongo"];
 
 const VERIFICATION_PILL: Record<VerificationStatus, { label: string; variant: "neutral" | "success" | "danger" | "warning" }> = {
   pending:  { label: "À vérifier", variant: "warning" },
@@ -65,6 +63,10 @@ export function WorkerProfileScreen() {
   const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile();
   const toggleAvailability = useToggleAvailability();
+  const uploadIdDocument = useIdDocumentUpload();
+
+  const workerServices = workerProfile?.services ?? [];
+  const workerCity = workerProfile?.base_city ?? profile?.city ?? null;
 
   const displayName = profile?.full_name ?? "—";
   const displayCity = profile?.city ?? "Conakry";
@@ -114,39 +116,82 @@ export function WorkerProfileScreen() {
         <ConfigRow
           icon="wallet-outline"
           label="Mode de paiement"
-          value="Orange Money"
+          value={workerProfile?.payment_method ?? "Non défini"}
         />
 
         <View style={[styles.divider, { backgroundColor: colors.border }]} />
 
-        <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Services</Text>
-        <View style={[styles.chipRow, styles.chipRowSpaced]}>
-          {SKILLS.map((skill) => (
-            <View key={skill} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
-              <Text style={[styles.chipText, { color: colors.text }]}>{skill}</Text>
+        {workerServices.length > 0 && (
+          <>
+            <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Services</Text>
+            <View style={[styles.chipRow, styles.chipRowSpaced]}>
+              {workerServices.map((svc) => (
+                <View key={svc} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
+                  <Text style={[styles.chipText, { color: colors.text }]}>{svc}</Text>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
-        <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Zones</Text>
-        <View style={styles.chipRow}>
-          {ZONES.map((zone) => (
-            <View key={zone} style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
-              <Text style={[styles.chipText, { color: colors.text }]}>{zone}</Text>
+          </>
+        )}
+        {workerCity && (
+          <>
+            <Text style={[styles.subLabel, { color: colors.textTertiary }]}>Zone de base</Text>
+            <View style={styles.chipRow}>
+              <View style={[styles.chip, { backgroundColor: colors.surfaceAlt }]}>
+                <Text style={[styles.chipText, { color: colors.text }]}>{workerCity}</Text>
+              </View>
             </View>
-          ))}
-        </View>
+          </>
+        )}
       </Card>
 
       <Card style={styles.card}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Vérification d'identité</Text>
-        <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
-          Soumettez une pièce d'identité valide pour accéder aux missions vérifiées.
-        </Text>
-        <View style={styles.documentRow}>
-          <Ionicons name="id-card-outline" color={colors.textTertiary} size={20} />
-          <Text style={[styles.documentLabel, { color: colors.text }]}>Pièce d'identité</Text>
-          <StatusPill label="Reçu" variant="active" />
+        <View style={styles.identityHeader}>
+          <Text style={[styles.sectionTitle, styles.sectionTitleInline, { color: colors.text }]}>{"Vérification d'identité"}</Text>
+          {verificationStatus === "verified" ? (
+            <StatusPill label="Profil vérifié" variant="success" icon="checkmark-circle" />
+          ) : verificationStatus === "rejected" ? (
+            <StatusPill label="Document refusé" variant="danger" />
+          ) : (
+            <StatusPill label="À vérifier" variant="warning" />
+          )}
         </View>
+
+        {verificationStatus === "verified" ? (
+          <View style={styles.documentRow}>
+            <Ionicons name="id-card" color={colors.success} size={20} />
+            <Text style={[styles.documentLabel, { color: colors.text }]}>Identité confirmée</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={[styles.bodyText, { color: colors.textSecondary }]}>
+              {verificationStatus === "rejected"
+                ? "Votre document a été refusé. Soumettez une pièce d'identité valide (CNI, passeport)."
+                : workerProfile?.identity_document_url
+                  ? "Document reçu, en attente de vérification par notre équipe."
+                  : "Soumettez une pièce d'identité valide (CNI, passeport) pour vérifier votre profil."}
+            </Text>
+            {workerProfile?.identity_document_url ? (
+              <View style={styles.documentRow}>
+                <Ionicons name="id-card-outline" color={colors.textTertiary} size={20} />
+                <Text style={[styles.documentLabel, { color: colors.text }]}>{"Pièce d'identité"}</Text>
+                <StatusPill label="Soumis" variant="active" />
+              </View>
+            ) : (
+              <AppButton
+                label={uploadIdDocument.isPending ? "Envoi en cours…" : "Ajouter un document d'identité"}
+                variant="outline"
+                size="small"
+                style={styles.idButton}
+                disabled={uploadIdDocument.isPending}
+                onPress={() => uploadIdDocument.mutate()}
+              />
+            )}
+            {uploadIdDocument.isPending && (
+              <ActivityIndicator size="small" color={colors.primary} style={styles.idSpinner} />
+            )}
+          </>
+        )}
       </Card>
 
       <AppButton
@@ -164,6 +209,7 @@ const styles = StyleSheet.create({
   card: { marginBottom: spacing.md },
   cta: { marginBottom: spacing.xl },
   sectionTitle: { ...typography.h2, marginBottom: spacing.md },
+  sectionTitleInline: { marginBottom: 0 },
   bodyText: { ...typography.body, marginBottom: spacing.md },
 
   configRow: {
@@ -190,6 +236,12 @@ const styles = StyleSheet.create({
   },
   chipText: { ...typography.captionStrong },
 
+  identityHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
+  },
   documentRow: {
     minHeight: 48,
     flexDirection: "row",
@@ -197,4 +249,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   documentLabel: { flex: 1, ...typography.bodyMedium },
+  idButton: {},
+  idSpinner: { marginTop: spacing.sm },
 });

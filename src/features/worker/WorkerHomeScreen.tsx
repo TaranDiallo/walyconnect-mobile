@@ -84,7 +84,7 @@ export function WorkerHomeScreen() {
       >
         <Ionicons name="location" color={colors.primary} size={20} />
         <View style={styles.zoneCopy}>
-          <Text style={[styles.zoneLabel, { color: colors.textTertiary }]}>Zone d'intervention</Text>
+          <Text style={[styles.zoneLabel, { color: colors.textTertiary }]}>{"Zone d'intervention"}</Text>
           <Text style={[styles.zoneValue, { color: colors.text }]}>{location} · {radius} km</Text>
         </View>
         <Ionicons name="chevron-forward" color={colors.textTertiary} size={18} />

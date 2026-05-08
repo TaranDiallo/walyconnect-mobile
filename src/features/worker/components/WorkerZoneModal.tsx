@@ -73,7 +73,7 @@ export function WorkerZoneModal({ visible, currentLocation, currentRadius, onCon
         <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
           <View style={[styles.handle, { backgroundColor: colors.borderStrong }]} />
 
-          <Text style={[styles.title, { color: colors.text }]}>Zone d'intervention</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{"Zone d'intervention"}</Text>
 
           <Text style={[styles.label, { color: colors.textTertiary }]}>Lieu de base</Text>
           <View style={[styles.inputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>

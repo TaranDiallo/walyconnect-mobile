@@ -69,7 +69,7 @@ export function LocationPickerModal({ visible, current, onConfirm, onClose }: Pr
         <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
           <View style={[styles.handle, { backgroundColor: colors.borderStrong }]} />
 
-          <Text style={[styles.title, { color: colors.text }]}>Lieu d'intervention</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{"Lieu d'intervention"}</Text>
 
           <View style={[styles.inputRow, { backgroundColor: colors.background, borderColor: colors.border }]}>
             <Ionicons name="location-outline" size={18} color={colors.textTertiary} />

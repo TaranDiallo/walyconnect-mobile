@@ -318,7 +318,7 @@ export function RequestDetailsScreen() {
 
       {/* Address */}
       <View style={styles.field}>
-        <Text style={[styles.fieldLabel, { color: colors.text }]}>Adresse d'intervention</Text>
+        <Text style={[styles.fieldLabel, { color: colors.text }]}>{"Adresse d'intervention"}</Text>
         <View style={[styles.inputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Ionicons name="location-outline" color={colors.textTertiary} size={18} />
           <TextInput
