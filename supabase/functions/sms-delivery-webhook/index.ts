@@ -32,6 +32,13 @@ const supabaseAdmin = createClient(
 );
 
 Deno.serve(async (req: Request) => {
+  // Nimba sends a GET to verify the URL is reachable before registering the webhook
+  if (req.method === "GET") {
+    return new Response(JSON.stringify({ ok: true }), {
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
       status: 405,
