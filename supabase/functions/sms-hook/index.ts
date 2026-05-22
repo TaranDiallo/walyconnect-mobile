@@ -3,15 +3,10 @@ import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 
 const NIMBA_API_URL = "https://api.nimbasms.com/v1/messages";
 
-interface NimbaMessage {
-  messageid?: string;
-  contact?: string;
-  status?: string;
-}
-
 interface NimbaResponse {
-  messages?: NimbaMessage[];
-  batch_id?: string;
+  messageid?: string;
+  message_cost?: number;
+  url?: string;
 }
 
 const supabaseAdmin = createClient(
@@ -25,7 +20,6 @@ async function logSms(fields: {
   message: string;
   sender_name: string;
   message_id?: string;
-  batch_id?: string;
   status: "sent" | "failed";
   error?: string;
   sent_at?: string;
@@ -138,8 +132,7 @@ Deno.serve(async (req: Request) => {
     recipient: phone,
     message,
     sender_name: senderName,
-    message_id: nimbaData.messages?.[0]?.messageid,
-    batch_id: nimbaData.batch_id,
+    message_id: nimbaData.messageid,
     status: "sent",
     sent_at: new Date().toISOString(),
   });
