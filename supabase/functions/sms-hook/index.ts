@@ -5,9 +5,7 @@ const NIMBA_API_URL = "https://api.nimbasms.com/v1/messages";
 Deno.serve(async (req: Request) => {
   const payload = await req.text();
 
-  // Supabase signs the hook payload using Standard Webhooks (v1,whsec_... secret).
-  // Strip the prefix to get the raw base64 key, then verify signature + headers.
-  let user: { phone: string };
+  let user: { id?: string; phone: string };
   let sms: { otp: string };
 
   try {
@@ -15,7 +13,7 @@ Deno.serve(async (req: Request) => {
     const base64Secret = rawSecret.replace("v1,whsec_", "");
     const wh = new Webhook(base64Secret);
     const verified = wh.verify(payload, Object.fromEntries(req.headers)) as {
-      user: { phone: string };
+      user: { id?: string; phone: string };
       sms: { otp: string };
     };
     user = verified.user;
@@ -34,11 +32,20 @@ Deno.serve(async (req: Request) => {
     });
   }
 
-  const serviceId = Deno.env.get("NIMBA_SERVICE_ID") ?? "";
-  const secretToken = Deno.env.get("NIMBA_SECRET_TOKEN") ?? "";
+  // Nimba expects bare digits without leading + (e.g. "224623..." not "+224623...")
+  const phone = user.phone.replace(/^\+/, "");
+  if (!phone) {
+    return new Response(JSON.stringify({ error: "Invalid phone" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const accountSid = Deno.env.get("NIMBA_ACCOUNT_SID") ?? "";
+  const authToken = Deno.env.get("NIMBA_AUTH_TOKEN") ?? "";
   const senderName = Deno.env.get("NIMBA_SENDER_NAME") ?? "WalyConn";
 
-  const basicAuth = btoa(`${serviceId}:${secretToken}`);
+  const basicAuth = btoa(`${accountSid}:${authToken}`);
 
   let nimbaRes: Response;
   try {
@@ -49,7 +56,7 @@ Deno.serve(async (req: Request) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        to: [user.phone],
+        to: [phone],
         message: `Votre code WalyConnect : ${sms.otp}`,
         sender_name: senderName,
       }),
