@@ -76,8 +76,8 @@ export function useCancelRequest() {
         .eq("id", requestId);
       if (error) throw error;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["mission-tracking"] });
+    onSuccess: (_, requestId) => {
+      queryClient.invalidateQueries({ queryKey: ["mission-tracking", requestId] });
       queryClient.invalidateQueries({ queryKey: ["missionHistory"] });
     },
   });
