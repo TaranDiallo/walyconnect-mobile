@@ -85,6 +85,35 @@ const TODAY_SLOTS = [
   { label: "Soir", sub: "17h – 20h", value: "evening" },
 ];
 
+// ── Utilities ─────────────────────────────────────────────────────────────────
+
+function computeScheduledFor(
+  urgency: UrgencyLevel,
+  nowSlot: string,
+  todaySlot: string,
+  scheduledDate: Date,
+  scheduledHour: number,
+): string | undefined {
+  if (urgency === "now") {
+    const hours = parseInt(nowSlot, 10);
+    const d = new Date();
+    d.setHours(d.getHours() + hours, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (urgency === "today") {
+    const hourMap: Record<string, number> = { morning: 8, afternoon: 12, evening: 17 };
+    const d = new Date();
+    d.setHours(hourMap[todaySlot] ?? 8, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (urgency === "scheduled") {
+    const d = new Date(scheduledDate);
+    d.setHours(scheduledHour, 0, 0, 0);
+    return d.toISOString();
+  }
+  return undefined;
+}
+
 // ── Screen ────────────────────────────────────────────────────────────────────
 
 export function RequestDetailsScreen() {
@@ -116,6 +145,7 @@ export function RequestDetailsScreen() {
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
 
   // Category sheet
   const [categorySheetVisible, setCategorySheetVisible] = useState(false);
@@ -238,9 +268,7 @@ export function RequestDetailsScreen() {
         description: description.trim(),
         address: address.trim(),
         urgency,
-        scheduledFor: urgency === "scheduled"
-          ? (() => { const d = new Date(scheduledDate); d.setHours(scheduledHour, 0, 0, 0); return d.toISOString(); })()
-          : undefined,
+        scheduledFor: computeScheduledFor(urgency, nowSlot, todaySlot, scheduledDate, scheduledHour),
         preferredWorkerId: params.workerId,
         clientBudget: Number.isNaN(parsedBudget) ? undefined : parsedBudget,
       });
@@ -453,64 +481,84 @@ export function RequestDetailsScreen() {
         )}
       </View>
 
-      {/* Budget */}
-      <View style={styles.field}>
-        <Text style={[styles.fieldLabel, { color: colors.text }]}>Budget estimé <Text style={[styles.optional, { color: colors.textTertiary }]}>(optionnel)</Text></Text>
-        <View style={[styles.inputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <Ionicons name="cash-outline" color={colors.textTertiary} size={18} />
-          <TextInput
-            placeholder="Ex : 100 000"
-            placeholderTextColor={colors.textTertiary}
-            style={[styles.inputInner, { color: colors.text }]}
-            value={budget}
-            onChangeText={setBudget}
-            keyboardType="numeric"
-            returnKeyType="done"
-          />
-          <Text style={[styles.currencyLabel, { color: colors.textTertiary }]}>GNF</Text>
-        </View>
-      </View>
-
-      {/* Photo */}
-      <View style={styles.field}>
-        <Text style={[styles.fieldLabel, { color: colors.text }]}>
-          Photos{" "}
-          <Text style={[styles.optional, { color: colors.textTertiary }]}>
-            (optionnelles · {photoUris.length}/3)
-          </Text>
+      {/* Accordion options supplémentaires */}
+      <Pressable
+        onPress={() => setShowExtras((v) => !v)}
+        style={({ pressed }) => [styles.extrasToggle, pressed && styles.pressed]}
+      >
+        <Text style={[styles.extrasLabel, { color: colors.primary }]}>
+          {showExtras ? "Moins d'options" : "Budget · Photos (optionnel)"}
         </Text>
-        <View style={styles.photoGrid}>
-          {photoUris.map((uri, index) => (
-            <View key={uri} style={styles.photoThumb}>
-              <Image source={{ uri }} style={styles.thumbImage} resizeMode="cover" />
-              <Pressable
-                style={styles.thumbRemove}
-                onPress={() => removePhoto(index)}
-                hitSlop={4}
-              >
-                <Ionicons name="close" size={12} color="#fff" />
-              </Pressable>
+        <Ionicons
+          name={showExtras ? "chevron-up" : "chevron-down"}
+          size={16}
+          color={colors.primary}
+        />
+      </Pressable>
+
+      {showExtras && (
+        <>
+          {/* Budget */}
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>
+              Budget estimé{" "}
+              <Text style={[styles.optional, { color: colors.textTertiary }]}>(optionnel)</Text>
+            </Text>
+            <View style={[styles.inputRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Ionicons name="cash-outline" color={colors.textTertiary} size={18} />
+              <TextInput
+                placeholder="Ex : 100 000"
+                placeholderTextColor={colors.textTertiary}
+                style={[styles.inputInner, { color: colors.text }]}
+                value={budget}
+                onChangeText={setBudget}
+                keyboardType="numeric"
+                returnKeyType="done"
+              />
+              <Text style={[styles.currencyLabel, { color: colors.textTertiary }]}>GNF</Text>
             </View>
-          ))}
-          {photoUris.length < 3 && (
-            <Pressable
-              style={({ pressed }) => [
-                styles.photoAdd,
-                { borderColor: colors.border, backgroundColor: colors.surface },
-                pressed && styles.pressed,
-              ]}
-              onPress={handlePickPhoto}
-            >
-              <Ionicons name="camera-outline" size={22} color={colors.textTertiary} />
-              {photoUris.length === 0 && (
-                <Text style={[styles.photoAddText, { color: colors.textTertiary }]}>
-                  Ajouter
-                </Text>
+          </View>
+
+          {/* Photo */}
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>
+              Photos{" "}
+              <Text style={[styles.optional, { color: colors.textTertiary }]}>
+                (optionnelles · {photoUris.length}/3)
+              </Text>
+            </Text>
+            <View style={styles.photoGrid}>
+              {photoUris.map((uri, index) => (
+                <View key={uri} style={styles.photoThumb}>
+                  <Image source={{ uri }} style={styles.thumbImage} resizeMode="cover" />
+                  <Pressable
+                    style={styles.thumbRemove}
+                    onPress={() => removePhoto(index)}
+                    hitSlop={4}
+                  >
+                    <Ionicons name="close" size={12} color="#fff" />
+                  </Pressable>
+                </View>
+              ))}
+              {photoUris.length < 3 && (
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.photoAdd,
+                    { borderColor: colors.border, backgroundColor: colors.surface },
+                    pressed && styles.pressed,
+                  ]}
+                  onPress={handlePickPhoto}
+                >
+                  <Ionicons name="camera-outline" size={22} color={colors.textTertiary} />
+                  {photoUris.length === 0 && (
+                    <Text style={[styles.photoAddText, { color: colors.textTertiary }]}>Ajouter</Text>
+                  )}
+                </Pressable>
               )}
-            </Pressable>
-          )}
-        </View>
-      </View>
+            </View>
+          </View>
+        </>
+      )}
 
       {error ? (
         <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
@@ -940,6 +988,16 @@ const styles = StyleSheet.create({
   },
   timeSlotLabel: { ...typography.captionStrong },
   timeSlotSub: { ...typography.caption, marginTop: 2 },
+
+  // Accordion extras toggle
+  extrasToggle: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  extrasLabel: { ...typography.captionStrong },
 
   // Geolocation button
   locateButton: {
