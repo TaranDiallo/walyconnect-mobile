@@ -96,20 +96,12 @@ export function WorkerHomeScreen() {
       />
 
       <View style={[styles.availabilityRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={styles.availabilityCopy}>
-          <Text style={[styles.availabilityTitle, { color: colors.text }]}>
-            {isAvailable ? "En ligne" : "Hors ligne"}
-          </Text>
-          <Text style={[styles.availabilitySub, { color: colors.textSecondary }]}>
-            {isAvailable ? "Vous recevez des demandes" : "Activez pour recevoir des demandes"}
-          </Text>
-        </View>
+        <Text style={[styles.availabilityLabel, { color: colors.text }]}>Je suis disponible</Text>
         <Switch
           value={isAvailable}
           onValueChange={(value) => toggleAvailability.mutate(value)}
           trackColor={{ false: colors.border, true: colors.primary }}
           thumbColor="#fff"
-          disabled={toggleAvailability.isPending}
         />
       </View>
 
@@ -143,7 +135,7 @@ export function WorkerHomeScreen() {
           description={
             isAvailable
               ? "Les nouvelles demandes dans votre zone apparaîtront ici."
-              : "Activez votre disponibilité dans l'onglet Métier pour recevoir des demandes."
+              : "Activez votre disponibilité pour recevoir des demandes."
           }
         />
       ) : (
@@ -353,9 +345,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     gap: spacing.md,
   },
-  availabilityCopy: { flex: 1 },
-  availabilityTitle: { ...typography.bodyMedium },
-  availabilitySub: { ...typography.caption, marginTop: 2 },
+  availabilityLabel: { ...typography.bodyMedium, flex: 1 },
 
   historySectionTitle: { ...typography.h2, marginBottom: spacing.md, marginTop: spacing.lg },
   historyCard: { marginBottom: spacing.xl },

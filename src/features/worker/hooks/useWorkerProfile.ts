@@ -39,7 +39,22 @@ export function useToggleAvailability() {
         .eq("user_id", user.id);
       if (error) throw error;
     },
-    onSuccess: () => {
+    onMutate: async (isAvailable) => {
+      if (!user) return;
+      await queryClient.cancelQueries({ queryKey: ["workerProfile", user.id] });
+      const prev = queryClient.getQueryData(["workerProfile", user.id]);
+      queryClient.setQueryData(
+        ["workerProfile", user.id],
+        (old: WorkerProfile | null) => (old ? { ...old, is_available: isAvailable } : old),
+      );
+      return { prev };
+    },
+    onError: (_, __, context) => {
+      if (user && context?.prev !== undefined) {
+        queryClient.setQueryData(["workerProfile", user.id], context.prev);
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["workerProfile"] });
     },
   });
