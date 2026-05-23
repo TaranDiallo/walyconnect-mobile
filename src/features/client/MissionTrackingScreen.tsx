@@ -1,5 +1,5 @@
 import { RouteProp, useNavigation, useRoute } from "@react-navigation/native";
-import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from "react-native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Ionicons } from "@expo/vector-icons";
 import { AppButton } from "@/shared/components/AppButton";
@@ -237,7 +237,13 @@ export function MissionTrackingScreen() {
           style={styles.validateButton}
           loading={updateStatus.isPending}
           onPress={() =>
-            updateStatus.mutate({ requestId, status: workerTransition.next })
+            updateStatus.mutate(
+              { requestId, status: workerTransition.next },
+              {
+                onError: () =>
+                  Alert.alert("Erreur", "Impossible de mettre à jour le statut. Réessayez."),
+              },
+            )
           }
         />
       )}
