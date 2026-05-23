@@ -2,12 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useIncomingRequests } from "@/features/worker/hooks/useIncomingRequests";
 import { useWorkerMissionHistory } from "@/features/worker/hooks/useWorkerMissionHistory";
 import { useRespondToAssignment } from "@/features/worker/hooks/useRespondToAssignment";
 import { useExpressAvailability } from "@/features/worker/hooks/useExpressAvailability";
-import { useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
+import { useToggleAvailability, useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { useWorkerLocationSync } from "@/features/worker/hooks/useWorkerLocationSync";
 import { WorkerZoneModal } from "@/features/worker/components/WorkerZoneModal";
 import { useProfile } from "@/features/profile/hooks/useProfile";
@@ -63,6 +63,7 @@ export function WorkerHomeScreen() {
   const { unreadCount } = useNotifications();
 
   const updateWorkerProfile = useUpdateWorkerProfile();
+  const toggleAvailability = useToggleAvailability();
 
   const [zoneModalVisible, setZoneModalVisible] = useState(false);
   const [location, setLocation] = useState(workerProfile?.base_city ?? profile?.city ?? "Conakry");
@@ -93,6 +94,24 @@ export function WorkerHomeScreen() {
         hasUnread={unreadCount > 0}
         style={{ marginBottom: spacing.sm }}
       />
+
+      <View style={[styles.availabilityRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={styles.availabilityCopy}>
+          <Text style={[styles.availabilityTitle, { color: colors.text }]}>
+            {isAvailable ? "En ligne" : "Hors ligne"}
+          </Text>
+          <Text style={[styles.availabilitySub, { color: colors.textSecondary }]}>
+            {isAvailable ? "Vous recevez des demandes" : "Activez pour recevoir des demandes"}
+          </Text>
+        </View>
+        <Switch
+          value={isAvailable}
+          onValueChange={(value) => toggleAvailability.mutate(value)}
+          trackColor={{ false: colors.border, true: colors.primary }}
+          thumbColor="#fff"
+          disabled={toggleAvailability.isPending}
+        />
+      </View>
 
       <Pressable
         onPress={() => setZoneModalVisible(true)}
@@ -323,6 +342,20 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: 10 },
   actionBtn: { flex: 1 },
   detailBtn: {},
+
+  availabilityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: radii.md,
+    borderWidth: 1,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.md,
+    gap: spacing.md,
+  },
+  availabilityCopy: { flex: 1 },
+  availabilityTitle: { ...typography.bodyMedium },
+  availabilitySub: { ...typography.caption, marginTop: 2 },
 
   historySectionTitle: { ...typography.h2, marginBottom: spacing.md, marginTop: spacing.lg },
   historyCard: { marginBottom: spacing.xl },
