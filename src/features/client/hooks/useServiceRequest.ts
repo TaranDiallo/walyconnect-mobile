@@ -65,3 +65,20 @@ export function useCreateServiceRequest() {
     },
   });
 }
+
+export function useCancelRequest() {
+  return useMutation({
+    mutationFn: async (requestId: string) => {
+      if (!hasSupabaseConfig || !supabase) return;
+      const { error } = await supabase
+        .from("service_requests")
+        .update({ status: "cancelled" })
+        .eq("id", requestId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mission-tracking"] });
+      queryClient.invalidateQueries({ queryKey: ["missionHistory"] });
+    },
+  });
+}
