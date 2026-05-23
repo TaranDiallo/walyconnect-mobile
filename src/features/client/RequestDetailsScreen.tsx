@@ -95,9 +95,11 @@ function computeScheduledFor(
   scheduledHour: number,
 ): string | undefined {
   if (urgency === "now") {
-    const hours = parseInt(nowSlot, 10);
+    const hourMap: Record<string, number> = { "1h": 1, "2h": 2, "3h": 3 };
+    const hours = hourMap[nowSlot] ?? 1;
     const d = new Date();
-    d.setHours(d.getHours() + hours, 0, 0, 0);
+    d.setHours(d.getHours() + hours);
+    d.setSeconds(0, 0);
     return d.toISOString();
   }
   if (urgency === "today") {
