@@ -31,6 +31,13 @@ const STATUS_STEP: Record<string, number> = {
 const MAP_STATUSES = new Set(["accepted", "en_route", "arrived", "in_progress", "worker_done"]);
 const SEARCHING_STATUSES = new Set(["draft", "searching", "proposed"]);
 
+const WORKER_TRANSITIONS: Partial<Record<string, { label: string; next: string }>> = {
+  accepted:    { label: "Je suis en route",     next: "en_route"    },
+  en_route:    { label: "Je suis arrivé",       next: "arrived"     },
+  arrived:     { label: "Commencer le travail", next: "in_progress" },
+  in_progress: { label: "Travail terminé",      next: "worker_done" },
+};
+
 function getStepState(stepIndex: number, status: string): "done" | "active" | "pending" {
   const current = STATUS_STEP[status] ?? 0;
   if (current < 0) return "pending";
@@ -72,12 +79,6 @@ export function MissionTrackingScreen() {
   const canValidate = status === "worker_done";
   const canGoBack = navigation.canGoBack();
 
-  const WORKER_TRANSITIONS: Partial<Record<string, { label: string; next: string }>> = {
-    accepted:    { label: "Je suis en route",     next: "en_route"    },
-    en_route:    { label: "Je suis arrivé",       next: "arrived"     },
-    arrived:     { label: "Commencer le travail", next: "in_progress" },
-    in_progress: { label: "Travail terminé",      next: "worker_done" },
-  };
   const workerTransition = WORKER_TRANSITIONS[status];
 
   return (
@@ -207,6 +208,8 @@ export function MissionTrackingScreen() {
           onPress={() =>
             cancelRequest.mutate(requestId, {
               onSuccess: () => navigation.goBack(),
+              onError: () =>
+                Alert.alert("Erreur", "Impossible d'annuler la demande. Réessayez."),
             })
           }
         />
@@ -224,7 +227,11 @@ export function MissionTrackingScreen() {
             if (!canValidate) return;
             updateStatus.mutate(
               { requestId, status: "client_confirmed" },
-              { onSuccess: () => navigation.goBack() },
+              {
+                onSuccess: () => navigation.goBack(),
+                onError: () =>
+                  Alert.alert("Erreur", "Impossible de valider le travail. Réessayez."),
+              },
             );
           }}
         />
