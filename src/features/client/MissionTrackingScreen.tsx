@@ -10,6 +10,8 @@ import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
 import { fixedActiveMission } from "@/data/fixtures";
 import { useMissionTracking } from "@/features/client/hooks/useMissionTracking";
+import { useUpdateMissionStatus } from "@/features/client/hooks/useUpdateMissionStatus";
+import { useCancelRequest } from "@/features/client/hooks/useServiceRequest";
 import { useColors } from "@/shared/theme/ThemeContext";
 import { spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
@@ -50,6 +52,8 @@ export function MissionTrackingScreen() {
   const source = route.params?.source ?? "client";
   const requestId = route.params?.requestId;
   const { data: missionData, isLoading } = useMissionTracking(requestId);
+  const updateStatus = useUpdateMissionStatus();
+  const cancelRequest = useCancelRequest();
 
   // Fall back to fixture when no requestId (demo mode)
   const demo = !requestId;
@@ -67,6 +71,14 @@ export function MissionTrackingScreen() {
   const isSearching = SEARCHING_STATUSES.has(status);
   const canValidate = status === "worker_done";
   const canGoBack = navigation.canGoBack();
+
+  const WORKER_TRANSITIONS: Partial<Record<string, { label: string; next: string }>> = {
+    accepted:    { label: "Je suis en route",     next: "en_route"    },
+    en_route:    { label: "Je suis arrivé",       next: "arrived"     },
+    arrived:     { label: "Commencer le travail", next: "in_progress" },
+    in_progress: { label: "Travail terminé",      next: "worker_done" },
+  };
+  const workerTransition = WORKER_TRANSITIONS[status];
 
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
@@ -91,7 +103,7 @@ export function MissionTrackingScreen() {
                 Recherche en cours…
               </Text>
               <Text style={[styles.searchingSub, { color: colors.textSecondary }]}>
-                Nous cherchons un prestataire disponible près de vous
+                Nous cherchons un prestataire disponible près de vous · 5 à 15 min
               </Text>
             </View>
           </View>
@@ -185,12 +197,60 @@ export function MissionTrackingScreen() {
         })}
       </Card>
 
-      <AppButton
-        label="Valider le travail"
-        variant="secondary"
-        style={styles.validateButton}
-        disabled={!canValidate}
-      />
+      {/* Annuler la demande — client uniquement pendant la recherche */}
+      {source !== "worker" && requestId && isSearching && (
+        <AppButton
+          label="Annuler la demande"
+          variant="outline"
+          style={styles.validateButton}
+          loading={cancelRequest.isPending}
+          onPress={() =>
+            cancelRequest.mutate(requestId, {
+              onSuccess: () => navigation.goBack(),
+            })
+          }
+        />
+      )}
+
+      {/* Valider le travail — client uniquement quand worker_done */}
+      {source !== "worker" && requestId && (
+        <AppButton
+          label="Valider le travail"
+          variant="secondary"
+          style={styles.validateButton}
+          disabled={!canValidate || updateStatus.isPending}
+          loading={updateStatus.isPending}
+          onPress={() => {
+            if (!canValidate) return;
+            updateStatus.mutate(
+              { requestId, status: "client_confirmed" },
+              { onSuccess: () => navigation.goBack() },
+            );
+          }}
+        />
+      )}
+
+      {/* Action contextuelle worker — bouton unique, libellé selon le statut */}
+      {source === "worker" && requestId && workerTransition && (
+        <AppButton
+          label={workerTransition.label}
+          style={styles.validateButton}
+          loading={updateStatus.isPending}
+          onPress={() =>
+            updateStatus.mutate({ requestId, status: workerTransition.next })
+          }
+        />
+      )}
+
+      {/* Worker — attente validation client */}
+      {source === "worker" && status === "worker_done" && (
+        <AppButton
+          label="En attente de validation client"
+          variant="outline"
+          style={styles.validateButton}
+          disabled
+        />
+      )}
     </Screen>
   );
 }
