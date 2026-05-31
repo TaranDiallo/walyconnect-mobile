@@ -37,10 +37,10 @@ export type RootStackParamList = {
   MissionDetail: {
     missionId: string;
     title: string;
-    category: string;
-    categoryIcon: string;
+    category?: string;
+    categoryIcon?: string;
     address: string;
-    date: string;
+    date?: string;
     status: string;
     workerName?: string;
   };
@@ -56,4 +56,5 @@ export type RootStackParamList = {
     isDirect: boolean;
   };
   WorkerPublicProfile: { workerId: string };
+  NearbyMap: { location?: string } | undefined;
 };

@@ -61,10 +61,10 @@ export function MissionDetailScreen() {
   const display = STATUS_DISPLAY[params.status] ?? { label: params.status, variant: "neutral" as PillVariant };
 
   const detailRows = [
-    { icon: "calendar-outline" as const, label: "Date", value: params.date },
+    params.date ? { icon: "calendar-outline" as const, label: "Date", value: params.date } : null,
     { icon: "location-outline" as const, label: "Adresse", value: params.address },
-    { icon: "grid-outline" as const, label: "Catégorie", value: params.category },
-  ];
+    params.category ? { icon: "grid-outline" as const, label: "Catégorie", value: params.category } : null,
+  ].filter(Boolean) as { icon: "calendar-outline" | "location-outline" | "grid-outline"; label: string; value: string }[];
 
   return (
     <Screen scroll={false} padded={false} contentStyle={styles.screenRoot}>
@@ -92,14 +92,14 @@ export function MissionDetailScreen() {
           <View style={styles.missionIdentity}>
             <View style={[styles.iconWrap, { backgroundColor: colors.primarySubtle }]}>
               <Ionicons
-                name={params.categoryIcon as keyof typeof Ionicons.glyphMap}
+                name={(params.categoryIcon ?? "briefcase-outline") as keyof typeof Ionicons.glyphMap}
                 size={28}
                 color={colors.primary}
               />
             </View>
             <View style={styles.missionCopy}>
               <Text style={[styles.missionTitle, { color: colors.text }]}>{params.title}</Text>
-              <Text style={[styles.missionCategory, { color: colors.textSecondary }]}>{params.category}</Text>
+              {params.category ? <Text style={[styles.missionCategory, { color: colors.textSecondary }]}>{params.category}</Text> : null}
             </View>
           </View>
         </View>

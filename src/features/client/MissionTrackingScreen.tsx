@@ -290,27 +290,35 @@ export function MissionTrackingScreen() {
         {/* Bottom sheet */}
         <View style={[sS.sheet, { backgroundColor: colors.surface, paddingBottom: insets.bottom + spacing.lg }]}>
           <View style={[sS.handle, { backgroundColor: colors.borderStrong }]} />
-          <Text style={[sS.sheetLabel, { color: colors.textTertiary }]}>{"VOTRE DEMANDE"}</Text>
-          <Text style={[sS.sheetTitle, { color: colors.text }]} numberOfLines={2}>
-            {demoCategory ? `${title} · ${demoCategory}` : title}
-          </Text>
-          <View style={sS.sheetMeta}>
-            <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
-            <Text style={[sS.metaText, { color: colors.textSecondary }]}>{"Maintenant"}</Text>
-            {addressShort ? (
-              <>
-                <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
-                <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-                <Text style={[sS.metaText, { color: colors.textSecondary }]}>{addressShort}</Text>
-              </>
-            ) : null}
-            {demo ? (
-              <>
-                <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
-                <Text style={[sS.metaBold, { color: colors.text }]}>{"80k GNF"}</Text>
-              </>
-            ) : null}
-          </View>
+          <Pressable
+            onPress={() => requestId
+              ? navigation.navigate("MissionDetail", { missionId: requestId, title, address, status })
+              : undefined
+            }
+            style={({ pressed }) => pressed && sS.pressed}
+          >
+            <Text style={[sS.sheetLabel, { color: colors.textTertiary }]}>{"VOTRE DEMANDE  ›"}</Text>
+            <Text style={[sS.sheetTitle, { color: colors.text }]} numberOfLines={2}>
+              {demoCategory ? `${title} · ${demoCategory}` : title}
+            </Text>
+            <View style={sS.sheetMeta}>
+              <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
+              <Text style={[sS.metaText, { color: colors.textSecondary }]}>{"Maintenant"}</Text>
+              {addressShort ? (
+                <>
+                  <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
+                  <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+                  <Text style={[sS.metaText, { color: colors.textSecondary }]}>{addressShort}</Text>
+                </>
+              ) : null}
+              {demo ? (
+                <>
+                  <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
+                  <Text style={[sS.metaBold, { color: colors.text }]}>{"80k GNF"}</Text>
+                </>
+              ) : null}
+            </View>
+          </Pressable>
           <Pressable
             style={({ pressed }) => [sS.cancelBtn, { borderColor: colors.border }, pressed && sS.pressed]}
             onPress={() => {
@@ -427,16 +435,22 @@ export function MissionTrackingScreen() {
             </View>
           )}
 
-          {/* Résumé mission */}
-          <View style={[tS.missionCard, { borderColor: colors.border }]}>
+          {/* Résumé mission — cliquable → MissionDetail */}
+          <Pressable
+            style={({ pressed }) => [tS.missionCard, { borderColor: colors.border }, pressed && { opacity: 0.85 }]}
+            onPress={() => requestId
+              ? navigation.navigate("MissionDetail", { missionId: requestId, title, address, status, workerName: worker?.name })
+              : undefined
+            }
+          >
             <View style={tS.missionInfo}>
               <Text style={[tS.missionTitle, { color: colors.text }]} numberOfLines={1}>{title}</Text>
               <Text style={[tS.missionMeta, { color: colors.textSecondary }]}>
                 {[demo ? fixedActiveMission.category : null, addressShort].filter(Boolean).join(" · ")}
               </Text>
             </View>
-            <Text style={[tS.missionBudget, { color: colors.text }]}>{"80k"}</Text>
-          </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
+          </Pressable>
 
           {/* Valider si worker_done */}
           {canValidate && (
