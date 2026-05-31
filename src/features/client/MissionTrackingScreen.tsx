@@ -277,14 +277,18 @@ export function MissionTrackingScreen() {
 
         {/* Carte de statut flottante */}
         <View style={[sS.topCard, { top: insets.top + spacing.sm, backgroundColor: colors.surface }]}>
-          <Animated.View style={[sS.pulsingDot, { transform: [{ scale: dotAnim }], backgroundColor: colors.primary }]} />
+          <Animated.View style={[sS.pulsingDot, { transform: [{ scale: dotAnim }], backgroundColor: status === "proposed" ? colors.warning : colors.primary }]} />
           <View style={sS.topCardText}>
-            <Text style={[sS.topCardTitle, { color: colors.text }]} numberOfLines={1}>{"Recherche de pros..."}</Text>
+            <Text style={[sS.topCardTitle, { color: colors.text }]} numberOfLines={1}>
+              {status === "proposed" ? "Professionnel notifié…" : "Recherche de pros…"}
+            </Text>
             <Text style={[sS.topCardSub, { color: colors.textSecondary }]} numberOfLines={1}>
-              {`${workerCount} professionnel${workerCount !== 1 ? "s" : ""} disponible${workerCount !== 1 ? "s" : ""} à proximité`}
+              {status === "proposed"
+                ? "En attente de confirmation du prestataire"
+                : `${workerCount} professionnel${workerCount !== 1 ? "s" : ""} disponible${workerCount !== 1 ? "s" : ""} à proximité`}
             </Text>
           </View>
-          <Text style={[sS.timerText, { color: colors.primary }]}>{formatElapsed(elapsed)}</Text>
+          <Text style={[sS.timerText, { color: status === "proposed" ? colors.warning : colors.primary }]}>{formatElapsed(elapsed)}</Text>
         </View>
 
         {/* Bottom sheet */}
@@ -301,23 +305,12 @@ export function MissionTrackingScreen() {
             <Text style={[sS.sheetTitle, { color: colors.text }]} numberOfLines={2}>
               {demoCategory ? `${title} · ${demoCategory}` : title}
             </Text>
-            <View style={sS.sheetMeta}>
-              <Ionicons name="time-outline" size={14} color={colors.textSecondary} />
-              <Text style={[sS.metaText, { color: colors.textSecondary }]}>{"Maintenant"}</Text>
-              {addressShort ? (
-                <>
-                  <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
-                  <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-                  <Text style={[sS.metaText, { color: colors.textSecondary }]}>{addressShort}</Text>
-                </>
-              ) : null}
-              {demo ? (
-                <>
-                  <View style={[sS.metaDot, { backgroundColor: colors.textTertiary }]} />
-                  <Text style={[sS.metaBold, { color: colors.text }]}>{"80k GNF"}</Text>
-                </>
-              ) : null}
-            </View>
+            {addressShort ? (
+              <View style={sS.sheetMeta}>
+                <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+                <Text style={[sS.metaText, { color: colors.textSecondary }]}>{addressShort}</Text>
+              </View>
+            ) : null}
           </Pressable>
           <Pressable
             style={({ pressed }) => [sS.cancelBtn, { borderColor: colors.border }, pressed && sS.pressed]}
@@ -372,7 +365,7 @@ export function MissionTrackingScreen() {
 
         {/* Overlay haut */}
         <View style={[tS.topOverlay, { paddingTop: insets.top + spacing.sm }]}>
-          <BackButton onPress={() => navigation.goBack()} />
+          {canGoBack && <BackButton onPress={() => navigation.goBack()} />}
           <View style={[tS.statusPill, { backgroundColor: colors.surface }]}>
             <View style={[tS.statusDot, { backgroundColor: colors.primary }]} />
             <Text style={[tS.statusPillText, { color: colors.text }]}>{statusLabel}</Text>
@@ -638,19 +631,16 @@ export function MissionTrackingScreen() {
       )}
 
       {/* Valider le travail — client uniquement quand worker_done */}
-      {source !== "worker" && requestId && (
+      {source !== "worker" && requestId && canValidate && (
         <AppButton
           label="Valider le travail"
-          variant="secondary"
           style={styles.validateButton}
-          disabled={!canValidate || updateStatus.isPending}
           loading={updateStatus.isPending}
           onPress={() => {
-            if (!canValidate) return;
             updateStatus.mutate(
               { requestId, status: "client_confirmed" },
               {
-                onSuccess: () => navigation.goBack(),
+                onSuccess: () => setRatingVisible(true),
                 onError: () =>
                   Alert.alert("Erreur", "Impossible de valider le travail. Réessayez."),
               },
@@ -686,6 +676,30 @@ export function MissionTrackingScreen() {
           disabled
         />
       )}
+
+      <RatingModal
+        visible={ratingVisible}
+        workerName={worker?.name ?? "le prestataire"}
+        loading={submitRating.isPending}
+        onSubmit={(rating) => {
+          if (!requestId) { navigation.navigate("ClientMissions" as never); return; }
+          submitRating.mutate(
+            { requestId, rating },
+            { onSuccess: () => { setRatingVisible(false); navigation.navigate("ClientMissions" as never); } },
+          );
+        }}
+        onSkip={() => {
+          setRatingVisible(false);
+          if (requestId) {
+            updateStatus.mutate(
+              { requestId, status: "closed" },
+              { onSuccess: () => navigation.navigate("ClientMissions" as never) },
+            );
+          } else {
+            navigation.navigate("ClientMissions" as never);
+          }
+        }}
+      />
     </Screen>
   );
 }
