@@ -63,11 +63,7 @@ function NotificationItem({
     <Swipeable ref={swipeRef} renderRightActions={renderRightActions} overshootRight={false}>
       <Pressable
         onPress={onPress}
-        style={[
-          styles.item,
-          { borderBottomColor: colors.border },
-          !notification.read && { backgroundColor: colors.surface },
-        ]}
+        style={[styles.item, { borderBottomColor: colors.border }]}
       >
         <Ionicons
           name={iconName}
