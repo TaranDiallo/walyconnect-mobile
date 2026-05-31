@@ -8,19 +8,20 @@ const ACTIVE_STATUSES = new Set(["accepted", "en_route", "arrived", "in_progress
 
 export function useWorkerLocationBroadcast(missionStatus: string | undefined) {
   const { user } = useAuth();
+  const userId = user?.id;
   const subRef = useRef<Location.LocationSubscription | null>(null);
 
   useEffect(() => {
     const isActive = !!missionStatus && ACTIVE_STATUSES.has(missionStatus);
 
-    if (!isActive || !user || !hasSupabaseConfig || !supabase) {
+    if (!isActive || !userId || !hasSupabaseConfig || !supabase) {
       subRef.current?.remove();
       subRef.current = null;
       return;
     }
 
     const sb = supabase;
-    const uid = user.id;
+    const uid = userId;
 
     void (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -49,5 +50,5 @@ export function useWorkerLocationBroadcast(missionStatus: string | undefined) {
       subRef.current?.remove();
       subRef.current = null;
     };
-  }, [missionStatus, user?.id]);
+  }, [missionStatus, userId]);
 }
