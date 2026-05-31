@@ -30,7 +30,7 @@ begin
                  'title',   new.title,
                  'body',    new.body,
                  'data',    coalesce(new.data, '{}'::jsonb)
-               )::text,
+               ),
     headers := jsonb_build_object(
                  'Content-Type',  'application/json',
                  'Authorization', 'Bearer ' || v_key
