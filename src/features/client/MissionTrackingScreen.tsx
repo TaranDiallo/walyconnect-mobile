@@ -24,6 +24,8 @@ import { colors as themeColors } from "@/shared/theme/colors";
 import { radii, spacing } from "@/shared/theme/spacing";
 import { typography } from "@/shared/theme/typography";
 import type { RootStackParamList } from "@/core/navigation/types";
+import { RatingModal } from "@/shared/components/RatingModal";
+import { useSubmitRating } from "@/features/client/hooks/useSubmitRating";
 
 const steps = ["Demande confirmée", "Travailleur en route", "Validation"];
 type MissionRoute = RouteProp<RootStackParamList, "MissionTracking">;
@@ -155,6 +157,8 @@ export function MissionTrackingScreen() {
   const { data: missionData, isLoading } = useMissionTracking(requestId);
   const updateStatus = useUpdateMissionStatus();
   const cancelRequest = useCancelRequest();
+  const submitRating = useSubmitRating();
+  const [ratingVisible, setRatingVisible] = useState(false);
   const insets = useSafeAreaInsets();
   const { data: nearbyWorkersData } = useNearbyWorkers();
   const [elapsed, setElapsed] = useState(0);
@@ -439,13 +443,47 @@ export function MissionTrackingScreen() {
             <AppButton
               label="Valider le travail"
               loading={updateStatus.isPending}
-              onPress={() =>
-                requestId
-                  ? updateStatus.mutate({ requestId, status: "client_confirmed" }, { onSuccess: () => navigation.goBack() })
-                  : undefined
-              }
+              onPress={() => {
+                if (!requestId) return;
+                updateStatus.mutate(
+                  { requestId, status: "client_confirmed" },
+                  { onSuccess: () => setRatingVisible(true) },
+                );
+              }}
             />
           )}
+
+          <RatingModal
+            visible={ratingVisible}
+            workerName={worker?.name ?? "le prestataire"}
+            loading={submitRating.isPending}
+            onSubmit={(rating) => {
+              if (!requestId) {
+                navigation.navigate("ClientMissions" as never);
+                return;
+              }
+              submitRating.mutate(
+                { requestId, rating },
+                {
+                  onSuccess: () => {
+                    setRatingVisible(false);
+                    navigation.navigate("ClientMissions" as never);
+                  },
+                },
+              );
+            }}
+            onSkip={() => {
+              setRatingVisible(false);
+              if (requestId) {
+                updateStatus.mutate(
+                  { requestId, status: "closed" },
+                  { onSuccess: () => navigation.navigate("ClientMissions" as never) },
+                );
+              } else {
+                navigation.navigate("ClientMissions" as never);
+              }
+            }}
+          />
         </View>
       </View>
     );
