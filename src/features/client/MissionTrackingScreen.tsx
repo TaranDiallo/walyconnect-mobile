@@ -445,8 +445,26 @@ export function MissionTrackingScreen() {
             <Ionicons name="chevron-forward" size={16} color={colors.textTertiary} />
           </Pressable>
 
-          {/* Valider si worker_done */}
-          {canValidate && (
+          {/* Worker — avancer le statut de la mission */}
+          {source === "worker" && workerTransition && (
+            <AppButton
+              label={workerTransition.label}
+              loading={updateStatus.isPending}
+              onPress={() =>
+                requestId && updateStatus.mutate(
+                  { requestId, status: workerTransition.next },
+                  { onError: () => Alert.alert("Erreur", "Impossible de mettre à jour le statut. Réessayez.") },
+                )
+              }
+            />
+          )}
+
+          {source === "worker" && status === "worker_done" && (
+            <AppButton label="En attente de validation client" variant="outline" disabled />
+          )}
+
+          {/* Valider si worker_done — côté client uniquement */}
+          {source !== "worker" && canValidate && (
             <AppButton
               label="Valider le travail"
               loading={updateStatus.isPending}
@@ -496,10 +514,16 @@ export function MissionTrackingScreen() {
     );
   }
 
+  const fallbackTitle =
+    status === "cancelled" ? "Mission annulée" :
+    status === "disputed"  ? "Mission en litige" :
+    status === "closed" || status === "client_confirmed" ? "Mission terminée" :
+    "Mission en cours";
+
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
       <ScreenHeader
-        title="Mission en cours"
+        title={fallbackTitle}
         subtitle={address}
         onBack={canGoBack ? () => navigation.goBack() : undefined}
       />
@@ -508,43 +532,6 @@ export function MissionTrackingScreen() {
         <View style={styles.loadingRow}>
           <ActivityIndicator color={colors.primary} />
         </View>
-      )}
-
-      {isSearching && (
-        <Card style={styles.searchingCard}>
-          <View style={styles.searchingRow}>
-            <ActivityIndicator color={colors.primary} size="small" />
-            <View style={styles.searchingCopy}>
-              <Text style={[styles.searchingTitle, { color: colors.text }]}>
-                Recherche en cours…
-              </Text>
-              <Text style={[styles.searchingSub, { color: colors.textSecondary }]}>
-                Nous cherchons un prestataire disponible près de vous · 5 à 15 min
-              </Text>
-            </View>
-          </View>
-        </Card>
-      )}
-
-      {showMap && (
-        <ArrivalMap workerLocation={workerLocation} clientLocation={clientLocation} />
-      )}
-
-      {showMap && worker && (
-        <Card style={styles.etaCard}>
-          <View style={styles.etaRow}>
-            <Ionicons name="time-outline" size={20} color={colors.primary} />
-            <View style={styles.etaCopy}>
-              <Text style={[styles.etaLabel, { color: colors.text }]}>Arrivée estimée</Text>
-              <Text style={[styles.etaSub, { color: colors.textSecondary }]}>
-                {getEtaSubtitle(worker.name, status)}
-              </Text>
-            </View>
-            <Text style={[styles.etaValue, { color: colors.primary }]}>
-              {etaMinutes != null ? `${etaMinutes} min` : "--"}
-            </Text>
-          </View>
-        </Card>
       )}
 
       {worker && (
@@ -612,70 +599,6 @@ export function MissionTrackingScreen() {
           );
         })}
       </Card>
-
-      {/* Annuler la demande — client uniquement pendant la recherche */}
-      {source !== "worker" && requestId && isSearching && (
-        <AppButton
-          label="Annuler la demande"
-          variant="outline"
-          style={styles.validateButton}
-          loading={cancelRequest.isPending}
-          onPress={() =>
-            cancelRequest.mutate(requestId, {
-              onSuccess: () => navigation.goBack(),
-              onError: () =>
-                Alert.alert("Erreur", "Impossible d'annuler la demande. Réessayez."),
-            })
-          }
-        />
-      )}
-
-      {/* Valider le travail — client uniquement quand worker_done */}
-      {source !== "worker" && requestId && canValidate && (
-        <AppButton
-          label="Valider le travail"
-          style={styles.validateButton}
-          loading={updateStatus.isPending}
-          onPress={() => {
-            updateStatus.mutate(
-              { requestId, status: "client_confirmed" },
-              {
-                onSuccess: () => setRatingVisible(true),
-                onError: () =>
-                  Alert.alert("Erreur", "Impossible de valider le travail. Réessayez."),
-              },
-            );
-          }}
-        />
-      )}
-
-      {/* Action contextuelle worker — bouton unique, libellé selon le statut */}
-      {source === "worker" && requestId && workerTransition && (
-        <AppButton
-          label={workerTransition.label}
-          style={styles.validateButton}
-          loading={updateStatus.isPending}
-          onPress={() =>
-            updateStatus.mutate(
-              { requestId, status: workerTransition.next },
-              {
-                onError: () =>
-                  Alert.alert("Erreur", "Impossible de mettre à jour le statut. Réessayez."),
-              },
-            )
-          }
-        />
-      )}
-
-      {/* Worker — attente validation client */}
-      {source === "worker" && status === "worker_done" && (
-        <AppButton
-          label="En attente de validation client"
-          variant="outline"
-          style={styles.validateButton}
-          disabled
-        />
-      )}
 
       <RatingModal
         visible={ratingVisible}

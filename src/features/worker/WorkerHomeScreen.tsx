@@ -27,6 +27,8 @@ import { typography } from "@/shared/theme/typography";
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
+const WORKER_ACTIVE_STATUSES = new Set(["accepted", "en_route", "arrived", "in_progress", "worker_done"]);
+
 const URGENCY_VARIANT: Record<string, "danger" | "warning" | "neutral"> = {
   "Maintenant": "danger",
   "Aujourd'hui": "warning",
@@ -85,6 +87,8 @@ export function WorkerHomeScreen() {
   const isAvailable = workerProfile?.is_available ?? false;
   useWorkerLocationSync(isAvailable);
 
+  const activeMission = (history ?? []).find((m) => WORKER_ACTIVE_STATUSES.has(m.status));
+
   return (
     <Screen contentStyle={styles.screen} floatingTabBar>
       <HomeHeader
@@ -122,6 +126,33 @@ export function WorkerHomeScreen() {
         </View>
         <Ionicons name="chevron-forward" color={colors.textTertiary} size={18} />
       </Pressable>
+
+      {/* Mission en cours — accès direct depuis WorkerHome */}
+      {activeMission && (
+        <Pressable
+          onPress={() => navigation.navigate("MissionTracking", { requestId: activeMission.id, source: "worker" })}
+          style={({ pressed }) => [
+            styles.activeMissionCard,
+            { backgroundColor: colors.primarySubtle, borderColor: colors.primary },
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={[styles.activeMissionIcon, { backgroundColor: colors.surface }]}>
+            <Ionicons name="briefcase" size={18} color={colors.primary} />
+          </View>
+          <View style={styles.activeMissionCopy}>
+            <Text style={[styles.activeMissionEyebrow, { color: colors.primary }]}>{"MISSION EN COURS"}</Text>
+            <Text style={[styles.activeMissionTitle, { color: colors.primaryText }]} numberOfLines={1}>
+              {activeMission.title}
+            </Text>
+            <Text style={[styles.activeMissionMeta, { color: colors.textSecondary }]}>
+              {HISTORY_STATUS[activeMission.status]?.label ?? activeMission.status}
+              {activeMission.address ? ` · ${activeMission.address.split(",")[0]}` : ""}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+        </Pressable>
+      )}
 
       {isLoading ? (
         <>
@@ -314,6 +345,24 @@ const styles = StyleSheet.create({
   zoneLabel: { ...typography.overline },
   zoneValue: { ...typography.bodyMedium, marginTop: 2 },
   pressed: { opacity: 0.85 },
+  activeMissionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    borderWidth: 1,
+    borderRadius: radii.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  activeMissionIcon: {
+    width: 40, height: 40, borderRadius: radii.md,
+    alignItems: "center", justifyContent: "center", flexShrink: 0,
+  },
+  activeMissionCopy: { flex: 1 },
+  activeMissionEyebrow: { ...typography.overline, marginBottom: 2 },
+  activeMissionTitle: { ...typography.bodyMedium },
+  activeMissionMeta: { ...typography.caption, marginTop: 2 },
   requestCard: { marginBottom: spacing.md },
   reqTop: {
     flexDirection: "row",
