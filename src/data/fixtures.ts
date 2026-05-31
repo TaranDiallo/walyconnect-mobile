@@ -22,7 +22,10 @@ export type WorkerPreview = {
   etaMinutes: number;
   priceHint: string;
   available: boolean;
+  yearsExperience?: number;
   verificationStatus?: "pending" | "verified" | "rejected";
+  latitude?: number;
+  longitude?: number;
 };
 
 export type RequestPreview = {
@@ -64,9 +67,10 @@ export const fixedServiceCategories = [
 ];
 
 export const fixedNearbyWorkers: WorkerPreview[] = [
-  { id: "worker-alpha", name: "Mamadou Diallo", trade: "Plombier", categoryId: "plumbing", rating: 4.9, completedJobs: 128, distanceKm: 1.2, etaMinutes: 14, priceHint: "À partir de 80 000 GNF", available: true },
-  { id: "worker-beta", name: "Aïssatou Camara", trade: "Électricienne", categoryId: "electricity", rating: 4.8, completedJobs: 96, distanceKm: 2.4, etaMinutes: 22, priceHint: "À partir de 100 000 GNF", available: true },
-  { id: "worker-gamma", name: "Ibrahima Barry", trade: "Menuisier", categoryId: "carpentry", rating: 4.7, completedJobs: 73, distanceKm: 3.1, etaMinutes: 31, priceHint: "Devis sur place", available: false },
+  { id: "worker-alpha", name: "Mamadou Diallo", trade: "Plombier", categoryId: "plumbing", rating: 4.9, completedJobs: 132, distanceKm: 0.4, etaMinutes: 7, priceHint: "À partir de 80 000 GNF", available: true, yearsExperience: 8 },
+  { id: "worker-beta", name: "Aïssatou Camara", trade: "Électricienne", categoryId: "electricity", rating: 4.8, completedJobs: 96, distanceKm: 1.2, etaMinutes: 14, priceHint: "À partir de 100 000 GNF", available: true, yearsExperience: 5 },
+  { id: "worker-gamma", name: "Ibrahima Barry", trade: "Menuisier", categoryId: "carpentry", rating: 4.7, completedJobs: 73, distanceKm: 1.7, etaMinutes: 21, priceHint: "Devis sur place", available: true, yearsExperience: 12 },
+  { id: "worker-delta", name: "Fatoumata Bah", trade: "Peintre", categoryId: "painting", rating: 4.6, completedJobs: 45, distanceKm: 0.8, etaMinutes: 10, priceHint: "À partir de 60 000 GNF", available: true, yearsExperience: 3 },
 ];
 
 export const fixedIncomingRequests: RequestPreview[] = [
@@ -81,7 +85,7 @@ export const fixedActiveMission = {
   status: "en_route" as const,
   workerName: "Mamadou Diallo",
   workerTrade: "Plombier",
-  etaMinutes: 12,
+  etaMinutes: 7,
   address: "Nongo, Conakry",
   priceHint: "80 000 - 120 000 GNF",
 };

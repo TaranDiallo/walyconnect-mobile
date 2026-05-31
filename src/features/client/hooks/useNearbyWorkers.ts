@@ -6,9 +6,10 @@ import { inferCategorySlug } from "@/features/worker/utils/inferCategory";
 
 // Approximate GPS coords for each demo worker (Conakry quarters)
 const DEMO_COORDS: Record<string, { lat: number; lng: number }> = {
-  "worker-alpha": { lat: 9.5831, lng: -13.5835 }, // Nongo
+  "worker-alpha": { lat: 9.5374, lng: -13.6773 }, // Kaloum (centre)
   "worker-beta":  { lat: 9.5569, lng: -13.6079 }, // Kipé
   "worker-gamma": { lat: 9.5702, lng: -13.6224 }, // Ratoma
+  "worker-delta": { lat: 9.5430, lng: -13.6820 }, // Almamya
 };
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -33,6 +34,8 @@ type RpcRow = {
   distance_m: number;
   verification_status: string;
   primary_category_id: string | null;
+  worker_lat: number | null;
+  worker_lng: number | null;
 };
 
 function toWorkerPreview(w: RpcRow): WorkerPreview {
@@ -50,6 +53,8 @@ function toWorkerPreview(w: RpcRow): WorkerPreview {
       : "Devis sur place",
     available: true,
     verificationStatus: w.verification_status as WorkerPreview["verificationStatus"],
+    latitude: w.worker_lat ?? undefined,
+    longitude: w.worker_lng ?? undefined,
   };
 }
 
@@ -69,11 +74,18 @@ export function useNearbyWorkers(categoryId?: string) {
       }
 
       if (!hasSupabaseConfig || !supabase) {
-        // Demo mode: compute real haversine distances if GPS available
+        // Demo mode: only compute real distances when the device is physically in Guinea
+        // (lat 7–13, lng −15 to −8). Simulators report non-Guinea coords (e.g. San Francisco)
+        // which would push all workers thousands of km away and break the radius filter.
+        const inGuinea =
+          loc !== null &&
+          loc.coords.latitude > 7 && loc.coords.latitude < 13 &&
+          loc.coords.longitude > -15 && loc.coords.longitude < -8;
+
         return fixedNearbyWorkers
           .filter((w) => w.available)
           .map((w) => {
-            if (!loc) return w;
+            if (!inGuinea || !loc) return w;
             const coords = DEMO_COORDS[w.id];
             if (!coords) return w;
             return {
