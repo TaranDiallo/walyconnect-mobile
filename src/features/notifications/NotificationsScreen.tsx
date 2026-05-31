@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native";
@@ -100,6 +100,11 @@ export function NotificationsScreen() {
   const { query, unreadCount, markRead, markAllRead, deleteOne, deleteAll } =
     useNotifications();
   const notifications = query.data ?? [];
+
+  // Marquer tout comme lu dès l'ouverture de l'écran
+  useEffect(() => {
+    if (unreadCount > 0) markAllRead.mutate();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleDeleteAll() {
     Alert.alert(
