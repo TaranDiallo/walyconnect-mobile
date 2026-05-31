@@ -17,20 +17,24 @@ export function useAvatarUpload() {
       });
 
       if (result.canceled || !result.assets[0]) return null;
-      const { uri } = result.assets[0];
+      const { uri, mimeType } = result.assets[0];
 
       // Demo mode: display local URI without persisting
       if (!user || !hasSupabaseConfig || !supabase) return uri;
 
+      // Résoudre le MIME type correct (l'extension "jpg" ≠ MIME "image/jpeg")
+      const contentType = mimeType ?? "image/jpeg";
+      const extMap: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+      const ext = extMap[contentType] ?? "jpg";
+      const filePath = `${user.id}.${ext}`;
+
       // Upload to Supabase Storage
       const response = await fetch(uri);
       const blob = await response.blob();
-      const ext = uri.split(".").pop()?.toLowerCase() ?? "jpg";
-      const filePath = `${user.id}.${ext}`;
 
       const { error: uploadError } = await supabase.storage
         .from("avatars")
-        .upload(filePath, blob, { upsert: true, contentType: `image/${ext}` });
+        .upload(filePath, blob, { upsert: true, contentType });
       if (uploadError) throw uploadError;
 
       const { data: { publicUrl } } = supabase.storage
