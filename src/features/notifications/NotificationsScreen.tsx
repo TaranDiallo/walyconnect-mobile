@@ -139,7 +139,7 @@ export function NotificationsScreen() {
     ) : undefined;
 
   return (
-    <Screen>
+    <Screen scroll={false} padded={false} contentStyle={{ flex: 1 }}>
       <ScreenHeader
         title="Notifications"
         onBack={() => navigation.goBack()}
