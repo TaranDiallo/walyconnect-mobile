@@ -9,6 +9,7 @@ import { hasSupabaseConfig, supabase } from "@/core/supabase/client";
 import { inferCategorySlug } from "@/features/worker/utils/inferCategory";
 import { AppButton } from "@/shared/components/AppButton";
 import { BackButton } from "@/shared/components/BackButton";
+import { CityPickerField } from "@/shared/components/CityPickerField";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
 import { useColors } from "@/shared/theme/ThemeContext";
@@ -147,13 +148,10 @@ export function SignupWorkerScreen() {
           placeholder="Ex: Nongo, Kipé, Ratoma…"
           autoCapitalize="words"
         />
-        <Input
+        <CityPickerField
           label="Ville"
-          leftIcon="business-outline"
           value={city}
-          onChangeText={setCity}
-          placeholder="Ex: Conakry"
-          autoCapitalize="words"
+          onChange={setCity}
         />
         <Input
           label="Adresse e-mail (facultatif)"
