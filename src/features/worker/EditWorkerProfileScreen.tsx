@@ -15,9 +15,13 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useAuth } from "@/core/auth/AuthProvider";
+import { useAvatarUpload } from "@/features/profile/hooks/useAvatarUpload";
 import { useProfile } from "@/features/profile/hooks/useProfile";
+import { useIdDocumentUpload } from "@/features/worker/hooks/useIdDocumentUpload";
 import { useUpdateWorkerProfile, useWorkerProfile } from "@/features/worker/hooks/useWorkerProfile";
 import { AppButton } from "@/shared/components/AppButton";
+import { Avatar } from "@/shared/components/Avatar";
+import { CityPickerField } from "@/shared/components/CityPickerField";
 import { Input } from "@/shared/components/Input";
 import { Screen } from "@/shared/components/Screen";
 import { ScreenHeader } from "@/shared/components/ScreenHeader";
@@ -41,6 +45,20 @@ export function EditWorkerProfileScreen() {
   const { data: profile } = useProfile();
   const { data: workerProfile } = useWorkerProfile();
   const updateWorkerProfile = useUpdateWorkerProfile();
+  const uploadAvatar = useAvatarUpload();
+  const uploadIdDocument = useIdDocumentUpload();
+  const [avatarUri, setAvatarUri] = useState<string | null>(
+    profile?.avatar_url ?? null,
+  );
+
+  const handleAvatarPress = async () => {
+    const newUri = await uploadAvatar.mutateAsync();
+    if (newUri) setAvatarUri(newUri);
+  };
+
+  const handleIdUpload = async () => {
+    await uploadIdDocument.mutateAsync();
+  };
 
   const [headline, setHeadline] = useState(workerProfile?.headline ?? "");
   const [bio, setBio] = useState(workerProfile?.bio ?? "");
@@ -118,6 +136,18 @@ export function EditWorkerProfileScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
+        {/* Avatar */}
+        <Pressable onPress={handleAvatarPress} style={styles.avatarWrap}>
+          <Avatar
+            name={profile?.full_name ?? ""}
+            size={80}
+            uri={avatarUri ?? undefined}
+          />
+          <View style={[styles.avatarEditBadge, { backgroundColor: colors.primary }]}>
+            <Ionicons name="camera" size={14} color="#fff" />
+          </View>
+        </Pressable>
+
         <Input
           label="Titre professionnel"
           leftIcon="briefcase-outline"
@@ -139,13 +169,10 @@ export function EditWorkerProfileScreen() {
 
         {/* Zone */}
         <Text style={[styles.groupLabel, { color: colors.textTertiary }]}>Zone</Text>
-        <Input
-          label="Zone de base"
-          leftIcon="location-outline"
+        <CityPickerField
+          label="Ville d'intervention"
           value={baseCity}
-          onChangeText={setBaseCity}
-          placeholder="Ex : Ratoma, Conakry"
-          autoCapitalize="words"
+          onChange={setBaseCity}
         />
         <Input
           label="Rayon d'intervention (km)"
@@ -254,6 +281,38 @@ export function EditWorkerProfileScreen() {
           >
             <Ionicons name="add" size={18} color={colors.textInverse} />
           </Pressable>
+        </View>
+
+        {/* Pièce d'identité */}
+        <View style={[styles.idSection, { borderColor: colors.border }]}>
+          <Text style={[styles.idTitle, { color: colors.text }]}>
+            {"Pièce d'identité"}
+          </Text>
+          {workerProfile?.identity_document_url ? (
+            <View style={styles.idStatus}>
+              <Ionicons
+                name={workerProfile.verification_status === "verified" ? "checkmark-circle" : "time-outline"}
+                size={16}
+                color={workerProfile.verification_status === "verified" ? colors.success : colors.warning}
+              />
+              <Text style={[styles.idStatusText, {
+                color: workerProfile.verification_status === "verified" ? colors.success : colors.warning
+              }]}>
+                {workerProfile.verification_status === "verified"
+                  ? "Document vérifié"
+                  : workerProfile.verification_status === "rejected"
+                    ? "Document rejeté — à renouveler"
+                    : "Document soumis · En attente de vérification"}
+              </Text>
+            </View>
+          ) : (
+            <AppButton
+              label="Ajouter un document d'identité"
+              variant="outline"
+              loading={uploadIdDocument.isPending}
+              onPress={handleIdUpload}
+            />
+          )}
         </View>
 
         {error ? <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text> : null}
@@ -419,4 +478,31 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
 
   errorText: { ...typography.caption, textAlign: "center" },
+
+  // Avatar
+  avatarWrap: {
+    alignSelf: "center",
+    marginBottom: spacing.xl,
+  },
+  avatarEditBadge: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  // ID document section
+  idSection: {
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  idTitle: { ...typography.label },
+  idStatus: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  idStatusText: { ...typography.body, flex: 1 },
 });
