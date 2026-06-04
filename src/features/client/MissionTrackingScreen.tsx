@@ -478,6 +478,85 @@ export function MissionTrackingScreen() {
             />
           )}
 
+          {/* Annuler la mission — client uniquement quand pas encore terminé */}
+          {source !== "worker" && requestId && !canValidate && (
+            <Pressable
+              style={({ pressed }) => [tS.dangerLink, pressed && { opacity: 0.7 }]}
+              onPress={() =>
+                Alert.alert(
+                  "Annuler la mission ?",
+                  "Le prestataire sera notifié. Cette action est irréversible.",
+                  [
+                    { text: "Non, continuer", style: "cancel" },
+                    {
+                      text: "Oui, annuler",
+                      style: "destructive",
+                      onPress: () =>
+                        cancelRequest.mutate(requestId, {
+                          onSuccess: () => navigation.navigate("ClientMissions" as never),
+                        }),
+                    },
+                  ]
+                )
+              }
+            >
+              <Text style={[tS.dangerLinkText, { color: colors.danger }]}>{"Annuler la mission"}</Text>
+            </Pressable>
+          )}
+
+          {/* Abandonner — worker uniquement, hors worker_done */}
+          {source === "worker" && requestId && status !== "worker_done" && (
+            <Pressable
+              style={({ pressed }) => [tS.dangerLink, pressed && { opacity: 0.7 }]}
+              onPress={() =>
+                Alert.alert(
+                  "Abandonner la mission ?",
+                  "Le client sera notifié. Votre gain pour cette mission sera annulé.",
+                  [
+                    { text: "Non, continuer", style: "cancel" },
+                    {
+                      text: "Oui, abandonner",
+                      style: "destructive",
+                      onPress: () =>
+                        cancelRequest.mutate(requestId, {
+                          onSuccess: () => navigation.navigate("AppTabs" as never),
+                        }),
+                    },
+                  ]
+                )
+              }
+            >
+              <Text style={[tS.dangerLinkText, { color: colors.danger }]}>{"Abandonner la mission"}</Text>
+            </Pressable>
+          )}
+
+          {/* Signaler un problème — les deux parties, sauf si déjà disputed */}
+          {requestId && status !== "disputed" && (
+            <Pressable
+              style={({ pressed }) => [tS.dangerLink, pressed && { opacity: 0.7 }]}
+              onPress={() =>
+                Alert.alert(
+                  "Signaler un problème ?",
+                  "La mission passera en litige. Le support WalyConnect va intervenir.",
+                  [
+                    { text: "Annuler", style: "cancel" },
+                    {
+                      text: "Signaler",
+                      style: "destructive",
+                      onPress: () =>
+                        updateStatus.mutate(
+                          { requestId, status: "disputed" },
+                          { onSuccess: () => navigation.navigate("ClientMissions" as never) },
+                        ),
+                    },
+                  ]
+                )
+              }
+            >
+              <Text style={[tS.dangerLinkText, { color: colors.textSecondary }]}>{"Signaler un problème"}</Text>
+            </Pressable>
+          )}
+
           <RatingModal
             visible={ratingVisible}
             workerName={worker?.name ?? "le prestataire"}
@@ -527,6 +606,18 @@ export function MissionTrackingScreen() {
         subtitle={address}
         onBack={canGoBack ? () => navigation.goBack() : undefined}
       />
+
+      {status === "disputed" && (
+        <View style={[styles.disputeBanner, { backgroundColor: colors.surface, borderColor: colors.danger }]}>
+          <Ionicons name="warning-outline" size={18} color={colors.danger} />
+          <View style={styles.disputeCopy}>
+            <Text style={[styles.disputeTitle, { color: colors.danger }]}>{"Mission en litige"}</Text>
+            <Text style={[styles.disputeSub, { color: colors.textSecondary }]}>
+              {"Le support WalyConnect va vous contacter. Conservez les preuves (photos, messages)."}
+            </Text>
+          </View>
+        </View>
+      )}
 
       {isLoading && !missionData && !demo && (
         <View style={styles.loadingRow}>
@@ -673,6 +764,18 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
   },
   validateButton: { marginTop: spacing.xs },
+  disputeBanner: {
+    flexDirection: "row",
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    marginBottom: spacing.lg,
+    marginHorizontal: spacing.lg,
+  },
+  disputeCopy: { flex: 1 },
+  disputeTitle: { ...typography.bodyMedium, marginBottom: 2 },
+  disputeSub: { ...typography.caption },
 });
 
 // ── Searching layout styles ────────────────────────────────────────────────────
@@ -890,4 +993,13 @@ const tS = StyleSheet.create({
   missionTitle: { ...typography.bodyMedium, fontWeight: "700" },
   missionMeta: { ...typography.caption, marginTop: 2 },
   missionBudget: { ...typography.h3, fontWeight: "700" },
+  dangerLink: {
+    alignItems: "center",
+    paddingVertical: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  dangerLinkText: {
+    ...typography.caption,
+    textDecorationLine: "underline",
+  },
 });
