@@ -17,12 +17,14 @@ import { MissionHistoryScreen } from "@/features/client/MissionHistoryScreen";
 import { EditProfileScreen } from "@/features/profile/EditProfileScreen";
 import { EditWorkerProfileScreen } from "@/features/worker/EditWorkerProfileScreen";
 import { WorkerRequestDetailScreen } from "@/features/worker/WorkerRequestDetailScreen";
+import { NearbyMapScreen } from "@/features/client/NearbyMapScreen";
 import { WorkerPublicProfileScreen } from "@/features/worker/WorkerPublicProfileScreen";
 import { NotificationsScreen } from "@/features/notifications/NotificationsScreen";
 import { ProfileScreen } from "@/features/profile/ProfileScreen";
 import { WorkerHomeScreen } from "@/features/worker/WorkerHomeScreen";
 import { WorkerProfileScreen } from "@/features/worker/WorkerProfileScreen";
 import { WorkerWalletScreen } from "@/features/worker/WorkerWalletScreen";
+import { NotificationDeepLinkHandler } from "@/core/notifications/NotificationDeepLinkHandler";
 import { FloatingTabBar } from "./FloatingTabBar";
 import { tabIcon } from "./tabIcon";
 import type {
@@ -62,10 +64,12 @@ function AppTabs() {
   const isWorker = demoRole === "worker" || accountType === "worker";
 
   return (
-    <AppTab.Navigator
-      tabBar={(props) => <FloatingTabBar {...props} />}
-      screenOptions={{ headerShown: false }}
-    >
+    <>
+      <NotificationDeepLinkHandler />
+      <AppTab.Navigator
+        tabBar={(props) => <FloatingTabBar {...props} />}
+        screenOptions={{ headerShown: false }}
+      >
       {isWorker ? (
         <>
           <AppTab.Screen
@@ -103,7 +107,8 @@ function AppTabs() {
         component={ProfileScreen}
         options={{ title: isWorker ? "Compte" : "Profil", tabBarIcon: tabIcon("person-circle", "person-circle-outline") }}
       />
-    </AppTab.Navigator>
+      </AppTab.Navigator>
+    </>
   );
 }
 
@@ -132,6 +137,7 @@ export function RootNavigator() {
           <Stack.Screen name="MissionDetail" component={MissionDetailScreen} />
           <Stack.Screen name="WorkerRequestDetail" component={WorkerRequestDetailScreen} />
           <Stack.Screen name="WorkerPublicProfile" component={WorkerPublicProfileScreen} />
+          <Stack.Screen name="NearbyMap" component={NearbyMapScreen} />
         </>
       )}
     </Stack.Navigator>
