@@ -105,8 +105,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut: async () => {
         setDemoRole(null);
         if (hasSupabaseConfig && supabase) {
+          // Clear push token before session is invalidated so the update
+          // still passes RLS (user is still authenticated at this point).
+          const uid = session?.user?.id;
+          if (uid) {
+            await supabase
+              .from("profiles")
+              .update({ expo_push_token: null })
+              .eq("user_id", uid);
+          }
           await supabase.auth.signOut();
-          // onAuthStateChange handles clearing session, accountType, onboardingComplete atomically
+          // onAuthStateChange clears session, accountType, onboardingComplete atomically.
         } else {
           setSession(null);
           setAccountType(null);
