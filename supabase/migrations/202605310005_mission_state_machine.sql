@@ -20,9 +20,10 @@ declare
 begin
   select * into v_req
   from   public.service_requests
-  where  id = p_request_id;
+  where  id = p_request_id
+  for update;
 
-  if v_req is null then
+  if not found then
     raise exception 'Mission introuvable';
   end if;
 
@@ -230,3 +231,5 @@ drop trigger if exists on_mission_status_change on public.service_requests;
 create trigger on_mission_status_change
   after update on public.service_requests
   for each row execute function public.handle_mission_earning();
+
+grant execute on function public.transition_mission_status(uuid, text) to authenticated;
