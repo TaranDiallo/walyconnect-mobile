@@ -70,15 +70,16 @@ export function useCancelRequest() {
   return useMutation({
     mutationFn: async (requestId: string) => {
       if (!hasSupabaseConfig || !supabase) return;
-      const { error } = await supabase
-        .from("service_requests")
-        .update({ status: "cancelled" })
-        .eq("id", requestId);
+      const { error } = await supabase.rpc("transition_mission_status", {
+        p_request_id: requestId,
+        p_new_status: "cancelled",
+      });
       if (error) throw error;
     },
     onSuccess: (_, requestId) => {
       queryClient.invalidateQueries({ queryKey: ["mission-tracking", requestId] });
       queryClient.invalidateQueries({ queryKey: ["missionHistory"] });
+      queryClient.invalidateQueries({ queryKey: ["workerMissionHistory"] });
     },
   });
 }

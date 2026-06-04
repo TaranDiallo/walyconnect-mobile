@@ -12,10 +12,10 @@ export function useUpdateMissionStatus() {
       status: string;
     }) => {
       if (!hasSupabaseConfig || !supabase) return;
-      const { error } = await supabase
-        .from("service_requests")
-        .update({ status })
-        .eq("id", requestId);
+      const { error } = await supabase.rpc("transition_mission_status", {
+        p_request_id: requestId,
+        p_new_status: status,
+      });
       if (error) throw error;
     },
     onSuccess: (_, { requestId }) => {
