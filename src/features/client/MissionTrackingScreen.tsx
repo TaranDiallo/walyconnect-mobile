@@ -494,6 +494,7 @@ export function MissionTrackingScreen() {
                       onPress: () =>
                         cancelRequest.mutate(requestId, {
                           onSuccess: () => navigation.navigate("ClientMissions" as never),
+                          onError: () => Alert.alert("Erreur", "Impossible d'annuler. Réessayez."),
                         }),
                     },
                   ]
@@ -520,6 +521,7 @@ export function MissionTrackingScreen() {
                       onPress: () =>
                         cancelRequest.mutate(requestId, {
                           onSuccess: () => navigation.navigate("AppTabs" as never),
+                          onError: () => Alert.alert("Erreur", "Impossible d'abandonner. Réessayez."),
                         }),
                     },
                   ]
