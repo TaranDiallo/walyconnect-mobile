@@ -2,9 +2,10 @@ import { useEffect, useRef } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { CommonActions, useIsFocused, useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { RootStackParamList } from "@/core/navigation/types";
 import { useMissionHistory } from "@/features/client/hooks/useMissionHistory";
+import { useRetryServiceRequest } from "@/features/client/hooks/useRetryServiceRequest";
 import { AppButton } from "@/shared/components/AppButton";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { Screen } from "@/shared/components/Screen";
@@ -42,6 +43,9 @@ export function ClientMissionsScreen() {
   const recent = missions
     .filter((m) => !ACTIVE_STATUSES.includes(m.status))
     .slice(0, 3);
+
+  const retryRequest = useRetryServiceRequest();
+  const cancelledMission = missions.find((m) => m.status === "cancelled");
 
   const isFocused = useIsFocused();
   // Ref pour éviter la boucle : on auto-redirige une seule fois par mission.
@@ -129,6 +133,37 @@ export function ClientMissionsScreen() {
               style={styles.findButton}
             />
           </>
+        )}
+
+        {/* Relancer la recherche si dernière demande annulée */}
+        {!activeMission && cancelledMission && (
+          <View style={[styles.retryCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Ionicons name="refresh-circle-outline" size={20} color={colors.primary} />
+            <View style={styles.retryCopy}>
+              <Text style={[styles.retryTitle, { color: colors.text }]} numberOfLines={1}>
+                {cancelledMission.title}
+              </Text>
+              <Text style={[styles.retrySub, { color: colors.textSecondary }]}>
+                {"Demande annulée · Relancer la recherche ?"}
+              </Text>
+            </View>
+            <AppButton
+              label="Relancer"
+              size="small"
+              loading={retryRequest.isPending}
+              onPress={() =>
+                retryRequest.mutate(cancelledMission.id, {
+                  onSuccess: (newRequestId) =>
+                    navigation.navigate("MissionTracking", {
+                      source: "client",
+                      requestId: newRequestId,
+                    }),
+                  onError: (e) =>
+                    Alert.alert("Erreur", e instanceof Error ? e.message : "Impossible de relancer"),
+                })
+              }
+            />
+          </View>
         )}
 
         {/* ── Historique ── */}
@@ -267,4 +302,18 @@ const styles = StyleSheet.create({
   historyItemTitle: { ...typography.bodyMedium },
   historyItemMeta: { ...typography.caption, marginTop: 2 },
   pressed: { opacity: 0.85 },
+
+  retryCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    borderWidth: 1,
+    borderRadius: radii.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  retryCopy: { flex: 1 },
+  retryTitle: { ...typography.bodyMedium },
+  retrySub: { ...typography.caption, marginTop: 2 },
 });
