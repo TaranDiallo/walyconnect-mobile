@@ -48,8 +48,7 @@ export function SignupWorkerScreen() {
 
     const validation = signupWorkerSchema.safeParse({ fullName, trade, neighborhood, city, email });
     if (!validation.success) {
-      const firstError = validation.error.issues[0];
-      setError(firstError?.message || "Erreur de validation");
+      setError(validation.error.issues[0]?.message ?? "Erreur de validation");
       return;
     }
 
@@ -58,7 +57,7 @@ export function SignupWorkerScreen() {
       return;
     }
     if (!user) {
-      console.error("[SignupWorkerScreen] handleSubmit called with no authenticated user");
+      setError("Session expirée. Veuillez vous reconnecter.");
       return;
     }
 
@@ -81,7 +80,6 @@ export function SignupWorkerScreen() {
         .eq("user_id", user.id);
       if (profileError) throw profileError;
 
-      // Try to match the trade to a known service category and store its UUID
       let categoryIds: string[] = [];
       const inferredSlug = inferCategorySlug(validation.data.trade);
       if (inferredSlug) {
@@ -104,7 +102,7 @@ export function SignupWorkerScreen() {
         },
         { onConflict: "user_id" }
       );
-      if (wpError) console.warn("[SignupWorkerScreen] worker_profiles upsert:", wpError.message);
+      if (wpError) throw wpError;
 
       completeOnboarding("worker");
     } catch (e) {
