@@ -1,6 +1,8 @@
+import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useAuth } from "@/core/auth";
+import { useColors } from "@/shared/theme/ThemeContext";
 import { ClientHomeScreen } from "@/features/client/ClientHomeScreen";
 import { ClientMissionsScreen } from "@/features/client/ClientMissionsScreen";
 import { MissionTrackingScreen } from "@/features/client/MissionTrackingScreen";
@@ -38,6 +40,26 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const OnboardingStack = createNativeStackNavigator<OnboardingStackParamList>();
 const AppTab = createBottomTabNavigator<AppTabParamList>();
+
+function SplashView() {
+  const colors = useColors();
+  return (
+    <View style={[splashStyles.container, { backgroundColor: colors.surface }]}>
+      <Image
+        source={require("../../../assets/logos/walyConnect_logo.png")}
+        style={splashStyles.logo}
+        resizeMode="contain"
+      />
+      <ActivityIndicator color={colors.primary} style={splashStyles.spinner} />
+    </View>
+  );
+}
+
+const splashStyles = StyleSheet.create({
+  container: { flex: 1, alignItems: "center", justifyContent: "center" },
+  logo: { width: 200, height: 48, marginBottom: 32 },
+  spinner: {},
+});
 
 function AuthNavigator() {
   return (
@@ -115,7 +137,7 @@ function AppTabs() {
 export function RootNavigator() {
   const { session, demoRole, loading, onboardingComplete } = useAuth();
 
-  if (loading) return null;
+  if (loading) return <SplashView />;
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
