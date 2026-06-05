@@ -10,10 +10,26 @@ export function useNotificationPrefs() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then((val) => {
-      setEnabled(val === "true");
+    (async () => {
+      const [storedVal, permResult] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEY),
+        Platform.OS !== "web"
+          ? Notifications.getPermissionsAsync()
+          : Promise.resolve({ granted: false }),
+      ]);
+
+      const storedEnabled = storedVal === "true";
+      const osGranted = (permResult as { granted?: boolean }).granted ?? false;
+      // If stored says enabled but OS revoked, correct to false.
+      const actual = storedEnabled && osGranted;
+
+      if (actual !== storedEnabled) {
+        await AsyncStorage.setItem(STORAGE_KEY, String(actual));
+      }
+
+      setEnabled(actual);
       setLoading(false);
-    });
+    })();
   }, []);
 
   const toggle = useCallback(async (next: boolean) => {
